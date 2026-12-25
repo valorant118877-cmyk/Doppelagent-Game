@@ -2986,6 +2986,8 @@ function objMode(ny, nn) {
   if (duelOk && thr) return 'duel';
   return ny === nn ? 'coin' : 'majority';
 }
+/* Zu zweit führt ein Einspruch sofort ins Duell (Wunsch vom 25.12.2026). Nur mit „Streit-Duelle“ aus einigt man sich per Knopf. */
+const objTwoDuel = () => !multi() && optOf().duel !== false && typeof startDuel === 'function';
 /* Duell starten (Seite a = Korrektur, b = Bleibt so). Gibt false zurück, wenn kein Modul da ist oder der Start scheitert. */
 function objDuel(m, yes, no) {
   if (typeof startDuel !== 'function') return false;
@@ -3027,6 +3029,8 @@ function objSrc(kind) {
 }
 const objBefore = s => s.kind === 'cel' ? s.before : (s.kind === 'mis' || s.kind === 'role') ? ruleGains(s.kind, s.k, s.st) : s.kind === 'sus' ? susGains(s.a, s.t, s.marks) : S.f.res[s.j].r.map((y, p) => ({w: p, n: y.d}));
 const objAfter = s => s.kind === 'cel' ? s.after : (s.kind === 'mis' || s.kind === 'role') ? ruleGains(s.kind, s.k, s.nst) : s.kind === 'sus' ? susGains(s.a, s.t, s.nmarks) : finGains(s.j, s.flips, s.nvoid);
+/* Verliert durch die Korrektur nur die Einspruch-Person selbst (und niemand gewinnt oder verliert Wir-Punkte)? */
+const objSelfFix = (k, b, a) => { const d = objDiff(b, a); return d.length > 0 && d.every(x => x.w === k && x.a < x.b); };
 const objDiff = (b, a) => { const ws = [...new Set(b.concat(a).map(g => g.w))]; return ws.map(w => ({w, b: gOf(b, w), a: gOf(a, w)})).filter(x => x.a !== x.b); };
 const diffText = (b, a) => { const d = objDiff(b, a); return d.length ? d.map(x => '<b>' + gName(x.w) + '</b> ' + sgn(x.b) + ' → ' + sgn(x.a)).join(', ') : 'noch keine Änderung'; };
 const objMark = x => x ? '<p class="objmark ' + (x === 'ok' ? 'ok' : 'no') + '">' + (x === 'ok' ? '⚖ Korrigiert nach Einspruch' : '⚖ Einspruch abgelehnt') + '</p>' : '';
@@ -3153,7 +3157,7 @@ function vObj() {
     const rule = pen ? 'Angenommen: Die Punkte werden korrigiert, wer dadurch verliert, zahlt −' + pen + '. Abgelehnt: −' + pen + ' für die Einspruch-Person' + (M ? ' und die Marke ist weg.' : '.') : 'Schulmodus: Einspruch ohne Minuspunkte, nur die Korrektur selbst.';
     h = '<h2>Einspruch</h2><p>Gegen die Wertung: <b>' + s.title + '</b>. Wer erhebt Einspruch?</p><div class="col">' +
       ids().map(i => '<button class="pbtn" data-a="obj-who" data-v="' + i + '"' + (canObj(i) ? '' : ' disabled') + '>' + av(i, 34) + '<span>' + N(i) + '<small>' + sub(i) + '</small></span></button>').join('') +
-      '</div><p class="muted">' + rule + (M ? '' : ' Zu zweit gibt es keine Marken: Ihr einigt euch, oder das Duell entscheidet.') + '</p><div class="row">' + backBtn('obj-x') + '</div>';
+      '</div><p class="muted">' + rule + (M ? '' : (objTwoDuel() ? ' Zu zweit entscheidet sofort das Duell: Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.' : ' Zu zweit gibt es keine Marken: Ihr einigt euch.')) + '</p><div class="row">' + backBtn('obj-x') + '</div>';
   } else if (m.stage === 'fix') {
     const b = objBefore(s), a = objAfter(s), changed = objDiff(b, a).length > 0;
     let body = '';
@@ -3174,7 +3178,7 @@ function vObj() {
         '<button class="opt' + (s.nvoid ? ' on' : '') + '" data-a="obj-void" aria-pressed="' + s.nvoid + '">' + (s.nvoid ? 'Frage ist gestrichen, keine Punkte' : 'Frage streichen, keine Punkte') + '</button></div>';
     }
     h = '<h2>Einspruch von ' + N(m.k) + '</h2><p><b>' + s.title + '</b>: Stell ein, wie es richtig wäre.</p>' + body +
-      '<p class="muted">So würde es werden: ' + diffText(b, a) + '.</p><div class="row">' + backBtn('obj-back') + '<button class="pri" data-a="obj-vote-go"' + (changed ? '' : ' disabled') + '>' + (M ? 'Hände hoch!' : 'Einigt euch') + '</button></div>';
+      '<p class="muted">So würde es werden: ' + diffText(b, a) + '.</p><div class="row">' + backBtn('obj-back') + '<button class="pri" data-a="obj-vote-go"' + (changed ? '' : ' disabled') + '>' + (M ? 'Hände hoch!' : !objTwoDuel() ? 'Einigt euch' : objSelfFix(m.k, b, a) ? 'Punkte korrigieren' : '⚔️ Ab ins Duell!') + '</button></div>';
   } else if (m.stage === 'vote') {
     /* Hände hoch: eine Person tippt die Avatare an, die für die Korrektur sind. Alle anderen zählen als „Bleibt so“. */
     const ny = m.votes.filter(v => v === 1).length, nn = NP() - ny, mode = objMode(ny, nn), losers = objLosers(m.prop);
@@ -3188,13 +3192,11 @@ function vObj() {
         losers.length === 1 ? '<div class="row"><button class="schere" data-a="obj-schere">✂️ Schere, mein Fehler<small>' + N(losers[0].w) + ' gibt den Fehler zu: Korrektur sofort, ohne Strafe.</small></button></div>' : '') +
       '<div class="row">' + btn('obj-eval', 'Auswerten', 'pri buzzer') + '</div>';
   } else if (m.stage === 'agree') {
-    /* Zu zweit: keine Abstimmung, die andere Person tippt. Duell nur freiwillig. */
+    /* Nur zu zweit mit „Streit-Duelle“ aus: keine Abstimmung, die andere Person tippt. */
     const o = 1 - m.k, pen = objPen(), losers = objLosers(m.prop), schere = losers.length === 1 && losers[0].w === o, selfFix = losers.length > 0 && losers.every(x => x.w === m.k);
-    const duelOk = optOf().duel !== false && typeof startDuel === 'function';
     h = '<h2>Einigt euch</h2><p><b>' + N(m.k) + '</b> schlägt vor: ' + diffText(m.prop.before, m.prop.after) + '.</p><p class="big">' + N(o) + ', stimmt das?</p>' +
       '<p class="muted">' + N(o) + ' tippt. ' + (schere ? 'Stimmst du zu, gibst du den Fehler selbst zu: Korrektur ohne Strafe (Schere).' : selfFix ? N(m.k) + ' korrigiert den eigenen Gewinn nach unten: Korrektur ohne Strafe.' + (pen ? ' Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : '') : pen ? 'Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : 'Schulmodus: keine Strafe, egal wie es ausgeht.') + '</p>' +
-      '<div class="row">' + btn('obj-agree', schere ? '✂️ Stimmt, mein Fehler' : 'Stimmt, Korrektur', 'pri', 1) + btn('obj-agree', 'Nein, bleibt so', '', 0) + '</div>' +
-      (duelOk ? '<div class="row">' + btn('obj-agree', '⚔️ Duell!', 'duelb', 2) + '</div><p class="muted">Keine Einigung? Dann entscheidet freiwillig ein kurzes Minispiel. Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.</p>' : '');
+      '<div class="row">' + btn('obj-agree', schere ? '✂️ Stimmt, mein Fehler' : 'Stimmt, Korrektur', 'pri', 1) + btn('obj-agree', 'Nein, bleibt so', '', 0) + '</div>';
   } else if (m.stage === 'coin') {
     const yesWin = m.win === 'a';
     h = '<h2>Münzwurf</h2><p>' + listN(m.sides.a) + ' gegen ' + listN(m.sides.b) + ': zu knapp für eine Mehrheit. Die Münze entscheidet.</p>' +
@@ -3230,6 +3232,14 @@ onAct('obj-vote-go', () => {
   if (multi()) S.obj.tok[m.k]--;
   S.obj.n[m.k]++;
   m.votes = ids().map(i => i === m.k ? 1 : 0);
+  if (objTwoDuel()) {
+    const o = 1 - m.k;
+    /* Nimmt man sich nur selbst Punkte weg, gibt es nichts zu streiten: sofort korrigiert, ohne Strafe. */
+    if (objSelfFix(m.k, b, a)) { m.votes = [1, 1]; m.sides = {a: ids(), b: []}; objFinish(m, true, {how: 'agree', noPen: true}); return; }
+    m.sides = {a: [m.k], b: [o]};
+    if (!objDuel(m, [m.k], [o])) { m.stage = 'coin'; m.win = coinFor(m) ? 'a' : 'b'; fx = coinFx(); return; }
+    if (typeof hammer === 'function') hammer(); buzz([40, 40, 80]); return;
+  }
   m.stage = multi() ? 'vote' : 'agree'; if (typeof hammer === 'function') hammer(); else beep(880, .08); buzz(30);
 });
 /* Hände hoch: Avatar antippen schaltet „für Korrektur“ um; die Einspruch-Person bleibt fest. */
@@ -3254,16 +3264,11 @@ onAct('obj-schere', () => {
   m.votes = ids().map(() => 1); m.sides = {a: ids(), b: []};
   objFinish(m, true, {how: 'schere', noPen: true});
 });
-/* Zu zweit: „Stimmt“ (1), „Nein“ (0) oder freiwillig „Duell!“ (2). Stimmt die verlierende Person selbst zu, zählt das als Schere. */
+/* Zu zweit ohne Streit-Duelle: „Stimmt“ (1) oder „Nein“ (0). Stimmt die verlierende Person selbst zu, zählt das als Schere. */
 onAct('obj-agree', v => {
   const m = S.modal;
   if (!m || m.stage !== 'agree') return false;
   const o = 1 - m.k;
-  if (v === '2') {
-    m.sides = {a: [m.k], b: [o]};
-    if (objDuel(m, [m.k], [o])) return;
-    m.stage = 'coin'; m.win = coinFor(m) ? 'a' : 'b'; fx = coinFx(); return;
-  }
   const ok = v === '1', losers = objLosers(m.prop), schere = ok && losers.length === 1 && losers[0].w === o;
   m.votes = ids().map(i => i === m.k || ok ? 1 : 0); m.sides = ok ? {a: ids(), b: []} : {a: [m.k], b: [o]};
   objFinish(m, ok, {how: schere ? 'schere' : 'agree', noPen: schere});
@@ -4396,7 +4401,7 @@ function optHtml() {
   const o = fixOpt(S.opt), school = !!S.school, diffs = optDiffs();
   const row = (id, on, label, hint, lock) => '<label class="chk opt' + (lock ? ' lock' : '') + '"><input type="checkbox" id="op-' + id + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
   return '<details class="setx" id="setx"' + (setOpen ? ' open' : '') + '><summary><b>Einstellungen</b><span class="muted">' + (diffs.length ? diffs.join(' · ') : 'Standard') + '</span></summary>' +
-    row('duel', o.duel !== false, 'Streit-Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel. Aus: Mehrheit entscheidet, bei Gleichstand die Münze.') +
+    row('duel', o.duel !== false, 'Streit-Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Aus: Mehrheit entscheidet, bei Gleichstand die Münze.') +
     row('wheel', o.wheel !== false, 'Glücksrad', 'Einmal pro Person ruft die Zentrale ans Rad.') +
     row('wild', !!o.wild, 'Wildes Rad', '±20 möglich, kann die Partie drehen.') +
     row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
@@ -4742,13 +4747,13 @@ function vRules() {
     '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
     '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
-    '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. Zu zweit einigt ihr euch, oder ihr wählt freiwillig das Duell.</li>' +
+    '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. <b>Zu zweit</b> führt jeder Einspruch sofort ins Duell. Nur wer sich selbst Punkte abzieht, korrigiert ohne Kampf.</li>' +
     '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze.</li></ul>' +
     '<h3>Glücksrad</h3><p>Einmal pro Partie ruft die Zentrale jede Person ans Glücksrad mit 12 Feldern: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
     '<h3>Serien</h3><p>Wer mehrere Runden hintereinander punktet, steigt auf: Warm, Heiß, Kocht, Delivert. Null-Runden kosten keine Punkte, aber die Figur rutscht vom Podest. Serien bringen Ruhm, keine Punkte.</p>' +
     '<h3>Teamkasse</h3><p>Vor dem Finale werden eure Wir-Punkte ausgezahlt: Die Hälfte geht gleichmäßig an alle, die andere Hälfte an die, die hinten liegen. Alle haben mitgesammelt, die Hinteren bekommen etwas mehr: höchstens ein Viertel vom Rückstand, und niemand wird dadurch überholt. Der Rest bleibt im Teamtitel.</p>' +
     '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
-    '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration sowie der Schulmodus.</p>' +
+    '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze, zu zweit einigt ihr euch), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration sowie der Schulmodus.</p>' +
     '<h3>Abwechseln und Zurück</h3><p>Die Runden kommen in zufälliger Reihenfolge. Wer zuerst schauen, erklären oder erzählen darf, wechselt sich ab. Mit „‹ Zurück“ oben links macht ihr den letzten Schritt rückgängig. Jedes Fenster hat auch einen eigenen Zurück-Knopf.</p>' +
     '<h3>Gedrückt halten</h3><p>Geheimes erscheint nur, solange man den Finger drauf hält. Die anderen schauen so lange weg.</p>' +
     '</div><div class="row">' + backBtn('rules-x') + btn('rules-x', 'Verstanden', 'pri') + '</div>') + '</div>';
