@@ -1101,7 +1101,7 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .in-top{width:100%;max-width:760px;display:flex;align-items:center;gap:14px;min-height:44px}
 .in-bars{flex:1;display:flex;gap:6px}
 .in-bars span{flex:1;height:7px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,currentColor 25%,transparent)}
-.in-bars i{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+.in-bars i{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
 .intro-ov .in-skip{min-height:44px;padding:0 6px;border:0;background:none;box-shadow:none;color:inherit;font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .intro-ov .in-skip[hidden]{display:none}
 .in-sc{flex:1;min-height:0;width:100%;max-width:760px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,4vh,36px)}
@@ -4410,7 +4410,7 @@ function vStart() {
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
     '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
   const school = !!S.school, mlist = Object.keys(MODES).filter(m => !(school && m === 'freaky'));
-  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen, knapp 20 Sekunden">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
+  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
   card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
@@ -7443,30 +7443,30 @@ function unlockAudio() {
 document.addEventListener('pointerdown', () => { unlockAudio(); keepAwake(); }, {once: true, passive: true});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock !== null) keepAwake(); });
 
-/* ---------- Kurz-Intro (seit 25.12.2026): Spielprinzip in fünf Szenen, knapp 20 Sekunden ---------- */
+/* ---------- Kurz-Intro (seit 25.12.2026): Spielprinzip in fünf Szenen ---------- */
 /* Läuft beim allerersten Öffnen auf einem Gerät einmal von selbst (Merker im Browser), danach über den Knopf „Intro“ auf der Startseite.
    Hängt direkt am body, damit ein Neuzeichnen des Spiels die Animation nicht neu startet. Tippen = weiter, linkes Drittel = zurück,
-   „Überspringen“ oder Esc = Ende. Die letzte Szene bleibt stehen, bis man „Los geht’s“ tippt. */
+   „Überspringen“ oder Esc = Ende. Nichts läuft von selbst weiter: Jede Szene bleibt stehen, bis man tippt (Wunsch vom 25.12.2026). */
 const INTRO_KEY = 'doppelagenten-intro';
 (function () {
   const D = document;
-  let el = null, k = 0, t = 0, tick = 0, back = null;
+  let el = null, k = 0, back = null;
   const crew = n => { const l = S && Array.isArray(S.ag) ? S.ag.slice() : []; AGS.forEach(a => { if (!l.includes(a)) l.push(a); }); return l.slice(0, n); };
   const w = (cls, d, html) => '<span class="' + cls + '" style="--d:' + d + 's">' + html + '</span>';
   const SC = [
-    {s: 3.4, c: 'yel', h: '2 bis 8 Agenten, ein Gerät', p: 'Ihr sitzt zusammen und gebt es reihum weiter.',
+    {c: 'yel', h: '2 bis 8 Agenten, ein Gerät', p: 'Ihr sitzt zusammen und gebt es reihum weiter.',
       v: () => '<div class="in-row">' + crew(4).map((a, i) => w('in-pop', .15 + i * .16, avId(a, 76))).join('') + '</div>' + w('in-phone', .9, '📱')},
-    {s: 4, c: 'sky', h: 'Ihr spielt kurze Runden', p: 'Mal alle zusammen für <nobr>Wir-Punkte</nobr>, mal jeder für sich.',
+    {c: 'sky', h: 'Ihr spielt kurze Runden', p: 'Mal alle zusammen für <nobr>Wir-Punkte</nobr>, mal jeder für sich.',
       v: () => '<div class="in-cards">' + ['taboo', 'stirn', 'panto', 'impo', 'sell', 'laugh'].map((x, i) => w('in-card', .1 + i * .15, '<i>' + TYPES[x].icon + '</i><b>' + TYPES[x].name + '</b>')).join('') + '</div>'},
-    {s: 4.6, c: 'dark', h: 'Nebenbei: geheime Aufträge', p: 'Erfülle deinen unauffällig. Wer dich durchschaut, ruft „Verdacht!“',
+    {c: 'dark', h: 'Nebenbei: geheime Aufträge', p: 'Erfülle deinen unauffällig. Wer dich durchschaut, ruft „Verdacht!“',
       v: () => w('in-file', .1, '<small>Dein Auftrag</small>Bring jemanden dazu, „Urlaub“ zu sagen.') + w('in-stamp', .8, 'Geheim') + w('in-catch', 2.3, 'Verdacht!')},
-    {s: 4, c: 'hot', h: 'Ihr streitet um Punkte', p: 'Einspruch! Alle stimmen ab. Wird es knapp, entscheidet ein Duell.',
+    {c: 'hot', h: 'Ihr streitet um Punkte', p: 'Einspruch! Alle stimmen ab. Wird es knapp, entscheidet ein Duell.',
       v: () => { const c = crew(2); return '<div class="in-vs">' + w('in-l', .1, avId(c[0], 104)) + w('in-boom', .55, 'VS') + w('in-r', .1, avId(c[1], 104)) + '</div>'; }},
-    {s: 3, c: 'yel', h: 'Das Finale entscheidet', p: 'Wer am Ende die meisten Agentenpunkte hat, gewinnt.',
+    {c: 'yel', h: 'Das Finale entscheidet', p: 'Wer am Ende die meisten Agentenpunkte hat, gewinnt.',
       v: () => { const c = crew(3); return '<div class="in-pod">' + [[1, 2, 62], [0, 1, 104], [2, 3, 50]].map(([i, n, h], j) => '<div>' + w('in-pop', .5 + [.15, .35, 0][j], (n === 1 ? '<em>👑</em>' : '') + avId(c[i], 66)) + w('in-step', [.15, .3, 0][j], '<b style="height:' + h + 'px">' + n + '</b>') + '</div>').join('') + '</div>'; }}
   ];
   function show(n) {
-    k = Math.max(0, Math.min(SC.length - 1, n)); t = 0;
+    k = Math.max(0, Math.min(SC.length - 1, n));
     const x = SC[k], last = k === SC.length - 1;
     el.className = 'intro-ov c-' + x.c;
     el.querySelector('.in-sc').innerHTML = '<div class="in-v" aria-hidden="true">' + x.v() + '</div><div class="in-t"><h2>' + x.h + '</h2><p>' + x.p + '</p></div>';
@@ -7475,16 +7475,11 @@ const INTRO_KEY = 'doppelagenten-intro';
     bars();
     if (navigator.userActivation && navigator.userActivation.hasBeenActive) beep(last ? 880 : 520 + k * 60, .07, 'triangle');
   }
-  function bars() { el.querySelectorAll('.in-bars i').forEach((b, i) => { b.style.transform = 'scaleX(' + (i < k ? 1 : i > k ? 0 : Math.min(1, t / SC[k].s)) + ')'; }); }
-  function step() {
-    if (!el || D.hidden) return;
-    t += .1; bars();
-    if (t >= SC[k].s) { if (k < SC.length - 1) show(k + 1); else { clearInterval(tick); tick = 0; } }
-  }
+  function bars() { el.querySelectorAll('.in-bars i').forEach((b, i) => { b.style.transform = 'scaleX(' + (i <= k ? 1 : 0) + ')'; }); }
   function next() { if (k < SC.length - 1) show(k + 1); else close(); }
   function close() {
     if (!el) return;
-    clearInterval(tick); tick = 0; el.remove(); el = null; D.documentElement.classList.remove('intro-on');
+    el.remove(); el = null; D.documentElement.classList.remove('intro-on');
     try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* ohne Speicher */ }
     const b = back && back.isConnected ? back : D.querySelector('[data-a=intro]'); if (b) b.focus({preventScroll: true});
   }
@@ -7498,10 +7493,9 @@ const INTRO_KEY = 'doppelagenten-intro';
       if (e.target.closest('.in-skip')) return close();
       if (e.target.closest('.in-go')) return next();
       if (e.clientX < innerWidth / 3) show(k - 1); else if (k < SC.length - 1) next();
-      if (!tick) tick = setInterval(step, 100);
     });
     D.body.appendChild(el); D.documentElement.classList.add('intro-on');
-    show(0); el.querySelector('.in-go').focus({preventScroll: true}); clearInterval(tick); tick = setInterval(step, 100);
+    show(0); el.querySelector('.in-go').focus({preventScroll: true});
   }
   /* Solange das Intro läuft, gehören alle Tasten ihm (sonst startet die Leertaste das Lauf-Spiel dahinter). */
   window.addEventListener('keydown', e => {
@@ -7509,7 +7503,7 @@ const INTRO_KEY = 'doppelagenten-intro';
     e.stopImmediatePropagation();
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); if (k < SC.length - 1) next(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(k - 1); if (!tick) tick = setInterval(step, 100); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(k - 1); }
     else if (e.key === 'Tab') { e.preventDefault(); const s = el.querySelector('.in-skip'), g = el.querySelector('.in-go'); (D.activeElement === g && !s.hidden ? s : g).focus(); }
   }, true);
   onAct('intro', () => { open(); return false; }, {nosnap: true});
