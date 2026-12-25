@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doppelagenten">
-<meta name="claude:search" content="Doppelagenten ist ein Partyspiel für zwei bis acht Personen an einem Handy, mit wählbaren Comic-Agenten. Man spielt zehn Arten kurzer Runden wie gleichzeitig dasselbe Wort sagen, Pantomime mit Handicap, auf den Rücken malen, Wortkette oder Lügengeschichten erraten, wählt Themen wie lustig, ernst, romantisch, freaky oder Brainrot, erfüllt nebenbei geheime Missionen und spielt heimlich Rollen gegeneinander, streitet mit Einspruch und Duell um Punkte, dreht einmal am Glücksrad und entscheidet alles in einem großen Finale mit geheimen Einsätzen. Spotlight-Comic-Look in Pflaume, Gelb und Creme mit Bühnenlicht, Stickern, Konfetti und Punkteshow nach jeder Runde. Ähnlich wie Paarspiele, Wortspiele und Bluffspiele.">
+<meta name="claude:search" content="Doppelagenten ist ein Partyspiel für zwei bis acht Personen an einem Handy, mit wählbaren Comic-Agenten. Man spielt dreizehn Arten kurzer Runden wie gleichzeitig dasselbe Wort sagen, Pantomime mit Handicap, auf den Rücken malen, Wortkette oder Lügengeschichten erraten, wählt Themen wie lustig, ernst, romantisch, freaky oder Brainrot, erfüllt nebenbei geheime Missionen und spielt heimlich Rollen gegeneinander, streitet mit Einspruch und Duell um Punkte, dreht einmal am Glücksrad und entscheidet alles in einem großen Finale mit geheimen Einsätzen. Spotlight-Comic-Look in Pflaume, Gelb und Creme mit Bühnenlicht, Stickern, Konfetti und Punkteshow nach jeder Runde. Ähnlich wie Paarspiele, Wortspiele und Bluffspiele.">
 <style>
 /* ---------- Design „Spotlight-Comic“ (V6): Tokens ----------
    Hell/Dunkel über light-dark(). Davor stehen Fallback-Zeilen (dunkle Palette) für alte Browser ohne light-dark():
@@ -259,7 +259,7 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 /* Dunkel: Rundenname in Gelb mit dunklem Schatten (Cremetext mit gelbem Schatten wirkt verwischt) */
 :root[data-theme=dark] .rname{color:var(--yel);-webkit-text-stroke:2px var(--line);paint-order:stroke fill;text-shadow:3px 3px 0 var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rname{color:var(--yel);-webkit-text-stroke:2px var(--line);paint-order:stroke fill;text-shadow:3px 3px 0 var(--line)}}
-/* ---- Handicap-Ersatzregel (Glücksrad-Handicap × Minispiel, 60-rounds.js hcHints): <div class="hc-rule">🎭 <div><p><avatar><b>Josi:</b> Satz</p></div></div>. Gelb wie das Handicap-Banner, Kante wie „So geht’s“. ---- */
+/* ---- Handicap-Ersatzregel (Glücksrad-Handicap × Minispiel, 60-rounds.js hcHints): <div class="hc-rule">🎭 <div><p><avatar><b>Name:</b> Satz</p></div></div>. Gelb wie das Handicap-Banner, Kante wie „So geht’s“. ---- */
 .hc-rule{display:flex;gap:10px;align-items:flex-start;margin:12px 0;border:3px solid var(--line);border-left:10px solid var(--hot);border-radius:6px 14px 14px 6px;background:var(--yel);color:var(--plum);box-shadow:3px 3px 0 var(--line);padding:10px 12px}
 .hc-rule .hc-ico{flex:none;font-size:28px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 .hc-rule>div{min-width:0;flex:1}
@@ -268,6 +268,31 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .hc-rule p .av{vertical-align:middle;margin-right:6px}
 .hc-rule b{font-weight:900}
 #app.nav .hc-rule{animation:fadein var(--t-in) var(--ease-out) both}
+/* Fragen-Imposter: Antworten untereinander */
+.im-list{display:grid;gap:8px;margin:12px 0}
+.im-a{display:flex;align-items:center;gap:12px;padding:9px 12px;border:3px solid var(--line);border-radius:14px;background:var(--tint);box-shadow:2px 2px 0 var(--line)}
+.im-a>div{flex:1}
+.im-a p{margin:0;font-size:19px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.im-a b{font-size:14px;color:var(--soft)}
+.im-qs{display:grid;gap:6px;text-align:left}
+/* Stirnraten: ganzer Bildschirm, riesiges Wort, zwei große Knöpfe */
+.sr-full{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:10px;background:var(--yel);color:var(--plum);
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none}
+.sr-top{display:flex;align-items:center;gap:14px;font-family:var(--f-display);font-size:34px;line-height:1}
+.sr-top .timer{flex:1;margin:0;background:#fff;border-color:var(--plum)}
+.sr-top .timer i{background:var(--plum)}
+.sr-top #tleft{min-width:1.3em}
+.sr-word{flex:1;display:grid;place-items:center;margin:0;text-align:center;font-family:var(--f-display);line-height:1.05;font-size:min(26vh,calc(178vw / var(--l)));overflow-wrap:break-word;min-height:0}
+.sr-btns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sr-btns button{min-height:clamp(64px,16vh,130px);font-size:clamp(22px,6vw,34px)}
+.sr-btns .pri{background:#177a44;color:#fff}
+.sr-how{padding-left:1.2em;margin:10px 0}
+.sr-how li{margin:6px 0}
+/* Verkauf mir das: Zwischenfrage */
+.sl-ask{margin:14px 0;padding:10px 14px;border:3px solid var(--line);border-radius:16px 16px 16px 4px;background:var(--sky);color:var(--plum);box-shadow:4px 4px 0 var(--line);animation:drop .35s var(--ease-drop) both}
+.sl-ask[hidden]{display:none}
+.sl-ask span{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.sl-ask p{margin:2px 0 0;font-size:22px;font-weight:800;line-height:1.25}
 /* Jubel */
 .cel{text-align:center}
 .cel .rh{text-align:left}
@@ -839,6 +864,32 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 /* Handys bis 560 px: eine Spalte, damit der volle Agentenname neben dem Avatar Platz hat (Feedback 24.12.) */
 @media (max-width:560px){.plist{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:420px){.cnt .opt{font-size:19px}}
+/* Sitzplan: Block auf der Startseite und Fenster zum Ziehen (81-seats.js) */
+.seatbox{display:flex;gap:14px;align-items:center;margin-top:18px;padding:12px 14px;border:3px dashed var(--line);border-radius:14px;background:var(--tint)}
+.seatbox.on{border-style:solid}
+.seatbox .sbt{flex:1}
+.seatbox p{margin:0 0 6px}
+.room{position:relative;width:100%;aspect-ratio:10/7;border:3px solid var(--line);border-radius:14px;background:var(--tint);overflow:hidden}
+#room{touch-action:none;margin-top:12px;max-height:56vh;max-width:80vh;margin-inline:auto}
+.mini-room{width:132px;flex:none;border-width:2px;background:var(--card)}
+.srt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stb{fill:var(--card);stroke:var(--line);stroke-width:.9}
+.mini-room .stb{fill:var(--tint);stroke-width:1.4}
+.sway{fill:none;stroke:var(--hot);stroke-width:1.1;stroke-dasharray:2.4 2;stroke-linejoin:round}
+.mini-room .sway{stroke-width:2}
+.sp{position:absolute;transform:translate(-50%,-50%)}
+button.sp{all:unset;box-sizing:border-box;position:absolute;transform:translate(-50%,-20px);display:grid;justify-items:center;gap:1px;cursor:grab;touch-action:none;z-index:1}
+button.sp .av{border-width:3px}
+button.sp.drag{cursor:grabbing;z-index:3}
+button.sp.drag .av{transform:scale(1.15);box-shadow:4px 4px 0 var(--line)}
+button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outline-offset:1px}
+.sn{max-width:76px;padding:0 6px;border-radius:999px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stpl .opt{min-height:44px;padding:6px 8px;font-size:14px;line-height:1.2}
+.stpl .opt.on{background:var(--yel);color:var(--plum)}
+.sline{font-size:15px;overflow-wrap:anywhere}
+@media (max-width:560px){.seatbox.on{align-items:flex-start;gap:12px;padding:12px 10px}.mini-room{width:112px}.seatbox .mini{padding:6px 10px;font-size:14px}.stpl{grid-template-columns:repeat(2,minmax(0,1fr))}.sn{max-width:62px;font-size:11px;padding:0 4px}}
+@media (min-width:700px){#room .sp .av{--s:54px !important}#room .sp{transform:translate(-50%,-27px)}.sn{max-width:110px;font-size:14px}}
 /* Duell und Minispiele. Zonenfarbe = Agentenfarbe (--c), Kopf in Pflaume, Gegner-Seite um 180° gedreht */
 .du-scr{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background-color:var(--bg);background-image:radial-gradient(ellipse 120% 55% at 50% -12%,var(--spot),transparent 62%),radial-gradient(var(--dot) 1.7px,transparent 1.9px);background-size:100% 100%,16px 16px;background-repeat:no-repeat,repeat;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .du-head{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--on)}
@@ -999,11 +1050,20 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 /* Dunkel: gelber Versatz hinter Cremetext wirkt verwischt, darum dunkler Versatz (wie h1) */
 :root[data-theme=dark] .du-tag,:root[data-theme=dark] .du-vsx{text-shadow:3px 3px 0 var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .du-tag,:root:not([data-theme=light]) .du-vsx{text-shadow:3px 3px 0 var(--line)}}
-/* Vollbild-Knopf: schwebt oben rechts, nur am PC (breite Fenster); auf dem Handy über das Spielmenü. */
+/* Vollbild-Knopf: schwebt am PC oben rechts (breites Fenster mit Maus). Überall sonst sitzt er auf der Startseite und in der Kopfleiste (.fs-in). */
 .fsbtn{display:none;position:fixed;top:12px;right:14px;z-index:4;min-height:38px;padding:6px 12px;font-size:14px;background:var(--card);opacity:.85}
 .fsbtn:hover,.fsbtn:focus-visible{opacity:1}
-@media (min-width:900px) and (hover:hover){.fsbtn:not([hidden]){display:inline-flex}}
 .fsbtn.on{opacity:.45}
+.fsbtn,.fs-in{align-items:center;gap:7px}
+.fs-in{display:inline-flex}
+.fs-in.ico{min-width:44px;padding:6px;justify-content:center;flex:none}
+.fsi{width:17px;height:17px;flex:none}
+@media (min-width:900px) and (hover:hover){.fsbtn:not([hidden]){display:inline-flex}.fs-in{display:none}}
+/* Altershinweis unter dem Titel, daneben auf kleinen Geräten der Vollbild-Knopf */
+.agefs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.age{display:inline-block;padding:5px 13px;border:3px solid var(--line);border-radius:999px;background:var(--yel);color:var(--plum);font-weight:800;font-size:16px;box-shadow:2px 2px 0 var(--line)}
+.fsol{padding-left:1.3em;margin:8px 0}
+.fsol li{margin:6px 0}
 /* Finisher (Modul 89-finisher.js): Bühne liegt im Abspann-Bildschirm (.cr-scr, z 5), kein eigenes z-index darüber.
    Nur transform und opacity bewegen sich; will-change nur auf den Figuren, solange die Szene läuft (.fn-live). */
 .fn-stage{position:absolute;inset:0;overflow:hidden;color:#fff;background-color:#2b1238;
@@ -1033,6 +1093,64 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .fn-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .fn-tap{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));margin:0;text-align:center;font-family:Rubik,system-ui,sans-serif;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
 .fn-tap.on{opacity:.6}
+/* Kurz-Intro: ganzer Bildschirm, eine Farbe je Szene. Nur transform und opacity werden animiert. */
+.intro-on,.intro-on body{overflow:hidden}
+.intro-ov{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--plum);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));transition:background-color .3s ease}
+.intro-ov.c-yel{background-color:#ffd84d}.intro-ov.c-sky{background-color:#7cd4ff}.intro-ov.c-hot{background-color:#ff8fb0}.intro-ov.c-dark{background-color:#2b1238;color:#fff3d6}
+.in-top{width:100%;max-width:760px;display:flex;align-items:center;gap:14px;min-height:44px}
+.in-bars{flex:1;display:flex;gap:6px}
+.in-bars span{flex:1;height:7px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,currentColor 25%,transparent)}
+.in-bars i{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+.intro-ov .in-skip{min-height:44px;padding:0 6px;border:0;background:none;box-shadow:none;color:inherit;font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.intro-ov .in-skip[hidden]{display:none}
+.in-sc{flex:1;min-height:0;width:100%;max-width:760px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,4vh,36px)}
+.in-v{position:relative;height:min(42vh,330px);display:grid;place-items:center}
+.in-t{text-align:center;animation:in-up .45s var(--ease-out) both}
+.in-t h2{font-size:clamp(36px,10.5vw,68px);color:inherit;text-shadow:none;-webkit-text-stroke:0;margin:0 0 10px;text-wrap:balance}
+.in-t p{margin:0 auto;max-width:30ch;font-size:clamp(18px,4.8vw,24px);line-height:1.35;font-weight:700;text-wrap:balance}
+.intro-ov .in-go{width:min(100%,420px);min-height:58px;font-size:20px;font-weight:900;border:3px solid #2b1238;border-radius:16px;background:#fff3d6;color:#2b1238;box-shadow:0 5px 0 #2b1238}
+.intro-ov .in-go.on{animation:in-pop .5s .5s var(--ease-pop) both}
+.c-dark .in-go{box-shadow:0 5px 0 #ff5c8d}
+.in-v span{display:inline-block;animation-delay:var(--d)!important}
+.in-v .av{animation:none}
+.in-row{display:flex;justify-content:center;gap:clamp(4px,2vw,16px)}
+.in-pop{animation:in-pop .5s var(--ease-pop) both;position:relative}
+.in-pop em{position:absolute;left:0;right:0;top:-34px;text-align:center;font-style:normal;font-size:34px;line-height:1}
+.in-phone{position:absolute;bottom:0;left:calc(50% - 34px);width:68px;text-align:center;font-size:62px;line-height:1;animation:in-pass 2.3s var(--ease-in-out) both}
+.in-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,460px)}
+.in-card{padding:10px 4px;border:3px solid #2b1238;border-radius:14px;background:#fff3d6;box-shadow:3px 3px 0 #2b1238;text-align:center;animation:in-card .5s var(--ease-out) both}
+.in-card i{display:block;font-style:normal;font-size:clamp(30px,6.4vh,46px);line-height:1.2}
+.in-card b{display:block;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.in-file{width:min(88%,360px);padding:24px 22px 30px;border:4px solid #1a0a24;border-radius:6px 18px 18px 18px;background:#ffd84d;color:#2b1238;font-size:clamp(21px,5.6vw,27px);line-height:1.25;font-weight:900;text-align:center;animation:in-file .6s var(--ease-out) both}
+.in-file small{display:block;margin-bottom:8px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+.in-stamp,.in-catch{position:absolute;font-family:var(--f-display);text-transform:uppercase;line-height:1.1}
+.in-stamp{right:4%;top:6%;padding:4px 14px;border:4px solid #c3123f;border-radius:8px;background:#fff3d6;color:#c3123f;font-size:30px;animation:in-stamp .35s var(--ease-out) both}
+.in-catch{left:4%;bottom:4%;padding:8px 18px;border:4px solid #1a0a24;border-radius:18px 18px 18px 4px;background:#ff8fb0;color:#2b1238;font-size:32px;animation:in-pop .45s var(--ease-pop) both}
+.in-vs{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,24px)}
+.in-l{--x:-60vw;animation:in-dash .5s var(--ease-out) both}
+.in-r{--x:60vw;animation:in-dash .5s var(--ease-out) both}
+.in-boom{font-family:var(--f-display);font-size:clamp(58px,17vw,92px);line-height:1;color:#2b1238;animation:in-stamp .35s var(--ease-out) both}
+.in-pod{align-self:end;display:flex;align-items:flex-end;gap:8px;overflow:visible}
+.in-pod>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.in-step{animation:in-up .4s var(--ease-out) both}
+.in-step b{display:grid;place-items:center;width:clamp(80px,24vw,110px);border:3px solid #2b1238;border-bottom-width:6px;border-radius:12px 12px 0 0;background:#fff3d6;font-family:var(--f-display);font-weight:400;font-size:30px}
+@keyframes in-pop{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
+@keyframes in-up{from{opacity:0;transform:translateY(18px)}}
+@keyframes in-card{from{opacity:0;transform:translateY(26px) rotate(-3deg)}}
+@keyframes in-file{from{opacity:0;transform:translateY(60px) rotate(-5deg)}}
+@keyframes in-stamp{from{opacity:0;transform:rotate(-7deg) scale(1.9)}to{transform:rotate(-7deg)}}
+@keyframes in-dash{from{opacity:0;transform:translateX(var(--x))}}
+@keyframes in-pass{0%{opacity:0;transform:translate(-130px,20px)}15%{opacity:1;transform:translate(-130px,0)}40%{transform:translate(-43px,0) rotate(-8deg)}65%{transform:translate(43px,0) rotate(8deg)}100%{transform:translate(130px,0)}}
+/* Querformat am Handy: Bild links, Text rechts */
+@media (max-height:480px){
+  .in-sc{flex-direction:row;align-items:center}.in-v,.in-t{flex:1;min-width:0}.in-v{height:100%;max-height:230px}
+  .in-t h2{font-size:34px}.in-t p{font-size:17px}.intro-ov .in-go{min-height:48px}.in-card i{font-size:24px}.in-card{padding:5px 4px}
+}
+@media (prefers-reduced-motion:reduce){.in-v *,.in-t,.intro-ov .in-go.on{animation:in-fade .2s both!important}.in-stamp,.in-boom{transform:rotate(-7deg)}}
+@keyframes in-fade{from{opacity:0}}
+/* Alter, Intro und Vollbild passen auf dem Handy in eine Zeile */
+@media (max-width:430px){.agefs{gap:7px}.agefs .mini,.agefs .age{padding-left:10px;padding-right:10px}}
 /* ---------- Abspann (Modul, FINISHER.md Abschnitt 4): Reel, Finisher-Host, Poster-Karte ----------
    .cr-scr liegt wie .du-scr auf z 5 über dem Spiel; Menü/Regeln (.ov, z 10), Konfetti (40) und Toast (45) bleiben darüber. */
 .cr-scr{position:fixed;inset:0;z-index:5;overflow:hidden;overscroll-behavior:contain;background-color:var(--bg);
@@ -1204,7 +1322,7 @@ body{font-size:18px}
 }
 @media (min-width:1500px){.gw main{zoom:1.3}body{font-size:19px}}
 
-/* Agenten-Auftritt am PC: Spruch größer und mit Luft unter dem Stempel (Niklas 24.12.: Texte verdeckt) */
+/* Agenten-Auftritt am PC: Spruch größer und mit Luft unter dem Stempel (Feedback 24.12.: Texte verdeckt) */
 @media (min-width:900px){.sel-tag{font-size:24px;max-width:32em}.sel-stamp{gap:20px}}
 </style>
 </head>
@@ -1386,6 +1504,8 @@ const HC_RULES = {
     back: {g: 'Hände auf dem Rücken? Dann malst du mit der Nase. Das Motiv hältst du auch mit der Nase gedrückt.'},
     lie: {g: 'Hände auf dem Rücken? Deinen Auftrag hältst du mit der Nase gedrückt. Erzählen geht zum Glück ohne Hände.', o: 'Hände auf dem Rücken? Statt Daumen: nicken für wahr, Kopf schütteln für gelogen.'},
     laugh: {g: 'Hände auf dem Rücken? Braucht die Aufgabe Hände, tipp auf „Andere Aufgabe“. Alles andere geht mit Gesicht und Stimme.'},
+    impo: 'Hände auf dem Rücken? Deine Antwort tippst du mit der Nase. Kurz halten lohnt sich.',
+    stirn: {g: 'Hände auf dem Rücken? Jemand hält dir das Gerät an die Stirn, die anderen tippen auf die Knöpfe.', o: 'Hände auf dem Rücken? Dann erklärst du nur mit Worten.'},
     five: 'Hände auf dem Rücken? Jemand anders tippt für dich auf „Aufgabe zeigen“ und „Fertig!“. Du rufst nur.',
     duel: 'Hände auf dem Rücken? Im Duell tippst und wischst du mit der Nase. Ja, wirklich.'
   },
@@ -1557,23 +1677,23 @@ const HARD_EX = {
   rot: [
     {q: 'Welches Brainrot-Wesen wärst du?', o: ['Taube mit Aura', 'Toastbrot mit Beinen', 'Sumo-Hamster', 'Supermoto-Krokodil']},
     {q: 'Wie viel Aura hast du wirklich?', o: ['Minus 1000', 'Null', 'Plus 1000', 'Unendlich']},
-    {q: 'Welchen Job würde dir Berufspfad vorschlagen?', o: ['Profi-Scroller', 'Tauben-Coach', 'Sumo-Schiedsrichter', 'Supermoto-Stuntdouble']},
+    {q: 'Welchen Job würde dir ein Horoskop vorschlagen?', o: ['Profi-Scroller', 'Tauben-Coach', 'Sumo-Schiedsrichter', 'Supermoto-Stuntdouble']},
     {q: 'Was löst bei dir den größten Crashout aus?', o: ['Leerer Akku', 'Langsames WLAN', 'Jemand isst deine Pommes', 'Ein verlorenes Spiel']}
   ]
 };
 /* Brainrot: absichtlich kompletter Schrott. */
 /* Brainrot-Inhalte, Stand 2026 (Ampel aus research/zielgruppe.md 3.3: nur 🟢-Wörter). Slang altert schnell, darum alles hier gebündelt und tauschbar. */
 const ROT = {
-  who: ['drei Stunden Brainrot-Videos schauen und es Weiterbildung nennen?','mit der Supermoto zum Bäcker fahren, obwohl der direkt nebenan ist?','sich mit einem Sumo-Ringer um das letzte Stück Pizza prügeln?','bei Berufspfad „Profi-Scroller“ als Traumberuf angeben?','bei der Zahl 67 komplett eskalieren und „sechs sieben“ schreien?','einen Crashout bekommen, weil der Akku bei 1 Prozent ist?','nachts um vier mit einer Taube über Aura diskutieren?','die eigene Oma fragen, ob sie Rizz hat?','im Supermarkt wie ein NPC immer denselben Satz sagen?','Josi den Stift klauen und behaupten, es war ein Sumo-Ringer?','beim Bewerbungsgespräch nur in Brainrot-Wörtern antworten?','ein Toastbrot heiraten, weil es so viel Aura hat?','einen Wheelie im Wohnzimmer versuchen?','sich für einen TokTok-Trend den Knöchel brechen?'],
-  sync: ['Ein Brainrot-Wort','Etwas mit unendlich Aura','Ein Geräusch, das eine Supermoto macht','Etwas, das ein Sumo-Ringer frühstückt','Ein Beruf, den es bei Berufspfad nie geben sollte','Etwas, das ein NPC sagt','Etwas, das man nach einem Crashout macht','Ein Tier mit Rizz'],
-  scale: [['NPC','Hauptcharakter'],['Null Aura','Unendlich Aura'],['Kleiner Crashout','Kompletter Crashout'],['Boomer','Brainrot-Profi'],['Tretroller','Supermoto im Wheelie'],['Federgewicht','Sumo-Ringer'],['Mieses Praktikum','Traumjob laut Berufspfad'],['Kein Rizz','Unendlich Rizz']],
+  who: ['drei Stunden Brainrot-Videos schauen und es Weiterbildung nennen?','mit der Supermoto zum Bäcker fahren, obwohl der direkt nebenan ist?','sich mit einem Sumo-Ringer um das letzte Stück Pizza prügeln?','im Bewerbungsgespräch „Profi-Scroller“ als Traumberuf angeben?','bei der Zahl 67 komplett eskalieren und „sechs sieben“ schreien?','einen Crashout bekommen, weil der Akku bei 1 Prozent ist?','nachts um vier mit einer Taube über Aura diskutieren?','die eigene Oma fragen, ob sie Rizz hat?','im Supermarkt wie ein NPC immer denselben Satz sagen?','jemandem den Stift klauen und behaupten, es war ein Sumo-Ringer?','beim Bewerbungsgespräch nur in Brainrot-Wörtern antworten?','ein Toastbrot heiraten, weil es so viel Aura hat?','einen Wheelie im Wohnzimmer versuchen?','sich für einen TokTok-Trend den Knöchel brechen?'],
+  sync: ['Ein Brainrot-Wort','Etwas mit unendlich Aura','Ein Geräusch, das eine Supermoto macht','Etwas, das ein Sumo-Ringer frühstückt','Ein Beruf, den es nie geben sollte','Etwas, das ein NPC sagt','Etwas, das man nach einem Crashout macht','Ein Tier mit Rizz'],
+  scale: [['NPC','Hauptcharakter'],['Null Aura','Unendlich Aura'],['Kleiner Crashout','Kompletter Crashout'],['Boomer','Brainrot-Profi'],['Tretroller','Supermoto im Wheelie'],['Federgewicht','Sumo-Ringer'],['Mieses Praktikum','Absoluter Traumjob'],['Kein Rizz','Unendlich Rizz']],
   lie: ['einem Video, wegen dem du nachts nicht schlafen konntest','deinem größten Crashout','dem dümmsten Trend, den du je mitgemacht hast','einem Mal, als du komplett NPC warst','einer Fahrt auf einem Motorrad oder Roller, die schiefging','einem Mal, als du richtig viel Aura verloren hast','dem absurdesten Job, den du dir je vorgestellt hast','einem Mal, als du mit einem Tier geredet hast, als wäre es ein Mensch'],
-  five: ['Brainrot-Wörter','Dinge mit unendlich Aura','Dinge in der Tasche eines Sumo-Ringers','Geräusche, die eine Supermoto macht','Absurde Berufe für Berufspfad','Sätze, die ein NPC sagt','Gründe für einen Crashout','Dinge, die eine Taube mit Aura klauen würde'],
-  final: [['unendlich Aura','unendlich Rizz'],['mit der Supermoto zur Arbeit','im Sumo-Ringer-Taxi zur Arbeit'],['für immer NPC','für immer Crashout'],['„sechs sieben“ als Wecker','Ragebait als Klingelton'],['mit Josis angekautem Stift schreiben','mit einer nassen Nudel schreiben'],['Job als Taubenflüsterer über Berufspfad','Job als professioneller Sumo-Schieber'],['nur noch Brainrot reden','nur noch Beamtendeutsch reden'],['all deine Aura verlieren','dein Handy verlieren'],['einmal Wheelie über die Autobahn','einmal Sumo gegen Oma'],['Toastbrot mit Beinen als Haustier','Taube mit Sonnenbrille als Haustier'],['jeden Satz mit „Bro“ anfangen','jeden Satz mit „sechs sieben“ beenden'],['ein Jahr TokTok-Verbot','ein Jahr nur noch TokTok']],
-  laugh: ['Erklär todernst wie ein Professor, was Aura ist.','Mach einen Supermoto-Wheelie nach, mit allen Geräuschen.','Spiel einen Sumo-Ringer, der Ballett tanzt.','Sag „sechs sieben“ in fünf verschiedenen Gefühlen.','Spiel einen NPC, der hängen bleibt.','Halte eine Bewerbungsrede bei Berufspfad als Brainrot-Influencer.'],
-  m: ['Bring {B} dazu, „Aura“ zu sagen.','Bring {B} dazu, „sechs sieben“ zu sagen.','Bring {B} dazu, „Bro“ zu sagen.','Bring {B} dazu, „Digga“ zu sagen.','Bring {B} dazu, „Sumo“ zu sagen.','Bring {B} dazu, über Motorräder zu reden.','Bring {B} dazu, „Berufspfad“ zu sagen.','Bring {B} dazu, ein Tiergeräusch zu machen.','Bring {B} dazu, „Cringe“ zu sagen.','Bring {B} dazu, ein Motorgeräusch zu machen.'],
-  role: ['Du bewertest alles in Aura-Punkten.','Du redest wie ein NPC mit nur drei Sätzen.','Du bist ein Sigma und zeigst null Gefühle.','Du machst bei jeder Gelegenheit leise Motorradgeräusche.','Du bist überzeugt, dass du ein Sumo-Ringer bist.','Du gibst jedem ungefragt Karrieretipps wie bei Berufspfad.','Du kaust auf allem rum wie Josi auf ihrem Stift.','Du redest nur noch in Brainrot-Wörtern.','Du filmst heimlich alles für dein TokTok.','Du bekommst bei jeder Kleinigkeit einen Mini-Crashout.'],
-  taboo: [['Aura',['Ausstrahlung','Punkte','cool','unendlich']],['Supermoto',['Motorrad','Wheelie','Gelände','Straße']],['Sumo',['Ringer','Japan','dick','schieben']],['Berufspfad',['Beruf','Karriere','Weg','Job']],['Rizz',['flirten','Charme','Date','Ausstrahlung']],['NPC',['Spiel','Figur','langweilig','Computer']],['Crashout',['ausrasten','Wut','eskalieren','Ausraster']],['Sechs sieben',['67','Zahl','Hände','Meme']],['Ragebait',['provozieren','absichtlich','Kommentare','Wut']],['TokTok',['App','Video','tanzen','Handy']],['Cringe',['peinlich','fremdschämen','unangenehm','Gänsehaut']],['Wheelie',['Hinterrad','Motorrad','Fahrrad','hochziehen']]],
+  five: ['Brainrot-Wörter','Dinge mit unendlich Aura','Dinge in der Tasche eines Sumo-Ringers','Geräusche, die eine Supermoto macht','Absurde Berufe','Sätze, die ein NPC sagt','Gründe für einen Crashout','Dinge, die eine Taube mit Aura klauen würde'],
+  final: [['unendlich Aura','unendlich Rizz'],['mit der Supermoto zur Arbeit','im Sumo-Ringer-Taxi zur Arbeit'],['für immer NPC','für immer Crashout'],['„sechs sieben“ als Wecker','Ragebait als Klingelton'],['mit einem fremden, angekauten Stift schreiben','mit einer nassen Nudel schreiben'],['Job als Taubenflüsterer','Job als professioneller Sumo-Schieber'],['nur noch Brainrot reden','nur noch Beamtendeutsch reden'],['all deine Aura verlieren','dein Handy verlieren'],['einmal Wheelie über die Autobahn','einmal Sumo gegen Oma'],['Toastbrot mit Beinen als Haustier','Taube mit Sonnenbrille als Haustier'],['jeden Satz mit „Bro“ anfangen','jeden Satz mit „sechs sieben“ beenden'],['ein Jahr TokTok-Verbot','ein Jahr nur noch TokTok']],
+  laugh: ['Erklär todernst wie ein Professor, was Aura ist.','Mach einen Supermoto-Wheelie nach, mit allen Geräuschen.','Spiel einen Sumo-Ringer, der Ballett tanzt.','Sag „sechs sieben“ in fünf verschiedenen Gefühlen.','Spiel einen NPC, der hängen bleibt.','Halte eine Bewerbungsrede als Brainrot-Influencer.'],
+  m: ['Bring {B} dazu, „Aura“ zu sagen.','Bring {B} dazu, „sechs sieben“ zu sagen.','Bring {B} dazu, „Bro“ zu sagen.','Bring {B} dazu, „Digga“ zu sagen.','Bring {B} dazu, „Sumo“ zu sagen.','Bring {B} dazu, über Motorräder zu reden.','Bring {B} dazu, „Traumjob“ zu sagen.','Bring {B} dazu, ein Tiergeräusch zu machen.','Bring {B} dazu, „Cringe“ zu sagen.','Bring {B} dazu, ein Motorgeräusch zu machen.'],
+  role: ['Du bewertest alles in Aura-Punkten.','Du redest wie ein NPC mit nur drei Sätzen.','Du bist ein Sigma und zeigst null Gefühle.','Du machst bei jeder Gelegenheit leise Motorradgeräusche.','Du bist überzeugt, dass du ein Sumo-Ringer bist.','Du gibst jedem ungefragt Karrieretipps.','Du kaust auf allem rum, was du in die Finger kriegst.','Du redest nur noch in Brainrot-Wörtern.','Du filmst heimlich alles für dein TokTok.','Du bekommst bei jeder Kleinigkeit einen Mini-Crashout.'],
+  taboo: [['Aura',['Ausstrahlung','Punkte','cool','unendlich']],['Supermoto',['Motorrad','Wheelie','Gelände','Straße']],['Sumo',['Ringer','Japan','dick','schieben']],['Traumjob',['Beruf','Karriere','Arbeit','Wunsch']],['Rizz',['flirten','Charme','Date','Ausstrahlung']],['NPC',['Spiel','Figur','langweilig','Computer']],['Crashout',['ausrasten','Wut','eskalieren','Ausraster']],['Sechs sieben',['67','Zahl','Hände','Meme']],['Ragebait',['provozieren','absichtlich','Kommentare','Wut']],['TokTok',['App','Video','tanzen','Handy']],['Cringe',['peinlich','fremdschämen','unangenehm','Gänsehaut']],['Wheelie',['Hinterrad','Motorrad','Fahrrad','hochziehen']]],
   panto: ['Aura Farming vor dem Spiegel','Sumo-Ringer beim Aufwärmen','Wheelie auf der Supermoto','Sigma-Blick in die Kamera','NPC, der hängen bleibt','„Sechs sieben“ mit den Händen','Crashout beim Schlossallee-Spiel','Taube mit unendlich Aura','Aura-Farming im Wind','Ein TokTok-Tanz, der schiefgeht'],
   back: ['Toilette','Motorrad','Taube','Sonnenbrille','Zahl 67','Krone']
 };
@@ -1736,7 +1856,7 @@ const AG = {
       '<path d="M33 46l6-2" stroke="#fff" stroke-width="2.4"/>' +
       '<path d="M35 63h30l-6 16H41z" fill="#e5392b"/>' +
       '<g fill="#2b1238" stroke="none"><circle cx="45" cy="70" r="1.6"/><circle cx="50" cy="70" r="1.6"/><circle cx="55" cy="70" r="1.6"/><circle cx="47.5" cy="74.5" r="1.6"/><circle cx="52.5" cy="74.5" r="1.6"/></g>'},
-  pfad: {name: 'Agent Berufspfad', short: 'Berufspfad', bg: '#ffb26b', tag: 'Kennt für jeden den richtigen Weg. Auch den zur Wahrheit.',
+  pfad: {name: 'Agent Kompass', short: 'Kompass', bg: '#ffb26b', tag: 'Kennt für jeden den richtigen Weg. Auch den zur Wahrheit.',
     svg: '<path d="M83 100V30" stroke="#8a5a2b" stroke-width="5"/>' +
       '<path d="M70 26h22l5 5-5 5H70z" fill="#fff" stroke-width="2"/><path d="M95 42H73l-5 5 5 5h22z" fill="#fff" stroke-width="2"/>' +
       '<path d="M74 31h14M78 47h13" stroke="#e5392b" stroke-width="2"/>' +
@@ -1829,10 +1949,10 @@ let S = null, H = [], busy = false, tick = null, lastSec = 0, ac = null, fx = nu
 const MAXP = 8;
 /* V6 Konstanten */
 const FLOOR = -10;                                   /* Unter diesen Stand fällt niemand („Tiefer geht der Keller nicht“) */
-const FIN_UNIT = 5, FIN_CMIN = 2, FIN_CMAX = 6;      /* Finale: Punkte Rückstand pro Einsatzstufe, kleinster und größter Deckel (CMIN bleibt 2 = Variante A, Entscheidung Niklas 22.12.2026) */
+const FIN_UNIT = 5, FIN_CMIN = 2, FIN_CMAX = 6;      /* Finale: Punkte Rückstand pro Einsatzstufe, kleinster und größter Deckel (CMIN bleibt 2 = Variante A, Entscheidung Feedback 22.12.2026) */
 const FIN_LADDER = {2: [1, 2], 3: [1, 2, 3], 4: [1, 2, 3, 4], 5: [1, 2, 3, 5], 6: [1, 2, 4, 6]};
 const FIN_HARD_WIN = 2, FIN_HARD_LOSS = 1;           /* Bonusfrage: Treffer +2×Einsatz, Fehler −1×Einsatz */
-const POT_BASE_SHARE = .5, POT_GAP_CAP = .25;        /* Teamkasse: Anteil für alle, höchstens ein Viertel des Rückstands („Teamkasse kleiner“, Niklas 22.12.2026) */
+const POT_BASE_SHARE = .5, POT_GAP_CAP = .25;        /* Teamkasse: Anteil für alle, höchstens ein Viertel des Rückstands („Teamkasse kleiner“, Feedback 22.12.2026) */
 const OBJ_TOKENS = 2, OBJ_MAX = 3, OBJ_PENALTY = 1;  /* Einspruch: Marken, Höchstzahl, Strafpunkt */
 const DUEL_MIN_SHARE = 1 / 3, DUEL_WIN = 1, DUEL_LOSS = -1;
 const WHEEL_SCALE = 1, WHEEL_N = 12, WHEEL_WILD = 2.5;
@@ -1912,7 +2032,7 @@ const outNow = () => S.flags && S.flags.out && S.flags.out.ri === S.ri ? S.flags
 /* Wer in dieser Runde mitspielt bzw. abstimmt (ohne Aussetzer). */
 const active = () => ids().filter(i => !isOut(i));
 const voters = g => others(g).filter(i => !isOut(i));
-const nextCur = c => { const n = NP(); let k = c; for (let j = 0; j < n; j++) { k = (k + 1) % n; if (!isOut(k)) return k; } return (c + 1) % n; };
+const nextCur = c => { const g = seatFrom(c); return g.slice(1).find(k => !isOut(k)) ?? g[1]; };
 const mtext = (text, o) => esc(text).split('{B}').join(N(o));
 const leaderOf = () => { const m = Math.max(...S.pts), w = ids().filter(i => S.pts[i] === m); return w.length === 1 ? w[0] : null; };
 const pctTeam = () => S.teamMax ? Math.min(100, Math.round(S.team / S.teamMax * 100)) : 0;
@@ -1967,13 +2087,12 @@ function drawPlan(list, hard, soft) {
   return draw(list, undefined, pool(list).filter(x => !src.includes(x)));
 }
 /* Wer schaut zuerst, wer erklärt, wer erzählt: immer die Person, die seltener dran war, reihum. */
-function lead() {
-  const t = S.turns, n = NP(), ok = active(), m = Math.min(...ok.map(i => t[i]));
-  let k = S.last < 0 ? S.first : S.last;
-  for (let j = 0; j < n; j++) { k = (k + 1) % n; if (t[k] === m && !isOut(k)) break; }
-  t[k]++; S.last = k;
-  return k;
+/* leadPick() schaut nur nach, lead() zählt den Einsatz. „Reihum“ folgt dem Sitzplan, falls es einen gibt (81-seats.js). */
+function leadPick() {
+  const t = S.turns, ok = active(), m = Math.min(...ok.map(i => t[i])), g = seatFrom(S.last < 0 ? S.first : S.last);
+  return g.slice(1).concat(g[0]).find(k => t[k] === m && !isOut(k)) ?? g[0];
 }
+function lead() { const k = leadPick(); S.turns[k]++; S.last = k; return k; }
 /* Geschlecht aus dem Vornamen, nur für die Mischung bei Rückenpost: erster Wortteil, Kleinbuchstaben, Listen GIRLS/BOYS.
    Unbekannt oder für beide üblich = null. Wird weder angezeigt noch gespeichert. */
 function genderOf(i) {
@@ -1997,7 +2116,7 @@ function partner(g, mixed) {
 /* Paar für einen Gedankensync-Versuch: wer dran ist (lead) und ein Partner. Nur ab drei Personen. */
 const syncPair = () => { const a = lead(); return [a, partner(a)]; };
 function makeQueue(acts) {
-  const keys = Object.keys(TYPES), cnt = {}, q = [], seen = S.seen || {};
+  const keys = Object.keys(TYPES).filter(k => NP() >= (TYPES[k].min || 2)), cnt = {}, q = [], seen = S.seen || {};
   keys.forEach(k => cnt[k] = 0);
   for (let a = 0; a < acts; a++) {
     const sc = {};
@@ -2184,7 +2303,7 @@ function toast(t, s) {
   document.querySelectorAll('.top, .wh-top, .wh-pts').forEach(e => { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.bottom < innerHeight * .5) base = Math.max(base, r.bottom); });
   if (base) o.style.setProperty('--base', Math.round(base + 6) + 'px');
   o.innerHTML = '<b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '');
-  /* Antippen räumt die Bauchbinde sofort weg (Niklas 24.12.: alles Eingeblendete muss wegtippbar sein). */
+  /* Antippen räumt die Bauchbinde sofort weg (Feedback 24.12.: alles Eingeblendete muss wegtippbar sein). */
   o.addEventListener('pointerdown', () => { o.remove(); layoutToasts(); });
   document.body.append(o);
   setTimeout(() => { if (o.isConnected) { o.remove(); layoutToasts(); } }, life);
@@ -2228,7 +2347,7 @@ function startState(p) {
   p = p || {};
   const names = p.names && p.names.length >= 2 ? p.names.slice(0, MAXP) : ['', ''];
   return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), acts: p.acts || 3, sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
-    modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt) };
+    modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null };
 }
 /* Jede Person hat einen eigenen Agenten. Fehlende werden der Reihe nach aufgefüllt. */
 function fixAg(n, ag) {
@@ -2250,13 +2369,13 @@ function makePlan() {
   return plan;
 }
 function startAct() {
-  const n = NP(), s = (S.first + S.act - 1) % n, p = S.plan[S.act - 1];
+  const p = S.plan[S.act - 1];
   S.tg = p.tg;
   S.actStart = S.pts.slice();
   emit('actStart', S.act);
   S.mis = ids().map(k => S.addons.mis ? {text: p.mis[k], st: 'aktiv', act: S.act} : null);
   S.rol = ids().map(k => S.addons.role ? {text: p.rol[k], st: 'aktiv', act: S.act} : null);
-  if (S.addons.mis || S.addons.role) { S.phase = 'hand'; S.h = {i: 0, order: ids().map(j => (s + j) % n), stage: 'pass'}; }
+  if (S.addons.mis || S.addons.role) { S.phase = 'hand'; S.h = {i: 0, order: seatFrom(seatStart()), stage: 'pass'}; }
   else S.phase = 'actintro';
 }
 function newGame() {
@@ -2264,7 +2383,7 @@ function newGame() {
   const school = !!S.school, modes = (S.modes || ['fun']).filter(m => !(school && m === 'freaky'));
   /* Einstellungen: im Schulmodus ist der sanfte Modus immer an. */
   const opt = fixOpt(S.opt); if (school) opt.soft = true;
-  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), acts: S.acts, sound: S.sound, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt,
+  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), acts: S.acts, sound: S.sound, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt, seat: seatOn() ? S.seat : null, seatEdit: null,
     act: 1, ri: 0, queue: [], team: 0, teamMax: 0, pts: z(), sus: Array(n).fill(2), mis: Array(n).fill(null), rol: Array(n).fill(null), tg: derange(n), mlog: [], rlog: [], badges: [],
     turns: z(), pt: z(), last: -1, first, streak: 0, tIdx: -1, leader: null,
     h: null, r: null, d: null, f: null, modal: null, menu: false, rules: false, pick: null,
@@ -2294,6 +2413,8 @@ function undo() {
   /* Der Auto-Start des Abspanns bleibt verbraucht, auch nach Zurück. */
   if (S && S.creditsAuto) s.creditsAuto = true;
   s.menu = false; s.rules = false;
+  /* Der Sitzplan ist kein Spielzug: Zurück ändert ihn nicht. */
+  if (S) { s.seat = S.seat || null; s.seatEdit = null; }
   if (s.phase === 'hand' && s.h && s.h.stage === 'show') s.h.stage = 'pass';
   if (s.phase === 'final' && s.f && (s.f.stage === 'secret' || s.f.stage === 'stake')) s.f.stage = 'pass';
   /* Ein festgelegter Einsatz bleibt fest, auch nach Zurück. Sonst könnte man nach dem Blick auf die Fragen umsetzen. */
@@ -2337,7 +2458,10 @@ const toOthers = (k, n) => others(k).forEach(i => addPts(i, n));
 /* ---------- Runden ---------- */
 function pickHandi(not) { let h; do { h = HANDI[rnd(HANDI.length)]; } while (h === not); return h; }
 function startRound() {
+  /* Fragen-Imposter braucht drei, die mitspielen. Setzt zu dritt jemand aus, kommt stattdessen „Lügner“. */
+  if (S.queue[S.ri] === 'impo' && active().length < 3) S.queue[S.ri] = 'lie';
   const t = S.queue[S.ri], r = {t, stage: 'ready'};
+  if (NEU[t]) Object.assign(r, NEU[t].start());
   /* Gedankensync: ab drei Personen spielt jeder Versuch ein neues Paar (Spieltest, Punkt 1; Wechsel in 'sync-no'). */
   if (t === 'sync') { Object.assign(r, {cat: draw('sync'), k: 1}); if (multi()) r.pp = syncPair(); }
   if (t === 'who') { const qs = [draw('who')]; qs.push(draw('who', qs[0])); qs.push(draw('who', qs[1])); Object.assign(r, {qs, k: 0, hits: 0}); }
@@ -2348,7 +2472,8 @@ function startRound() {
   if (t === 'lie') { const g = lead(); Object.assign(r, {g, topic: draw('lie'), truth: Math.random() < .5, stage: 'how', votes: ids().map(() => null)}); }
   if (t === 'laugh') { const g = lead(); Object.assign(r, {g, o: partner(g), task: draw('laugh'), stage: 'how'}); }
   if (t === 'chain') Object.assign(r, {g: lead(), word: draw('chain'), n: 0, stage: 'how'});
-  if (t === 'five') { const p = lead(), n = NP(); Object.assign(r, {g: p, order: multi() ? ids().map(j => (p + j) % n).filter(i => !isOut(i)) : [p, 1 - p, p, 1 - p], k: 0, res: ids().map(() => 0)}); }
+  /* Mit Sitzplan läuft „Fünf Sekunden“ andersherum: So landet das Gerät am Ende neben der Person, die danach dran ist. */
+  if (t === 'five') { const p = lead(); Object.assign(r, {g: p, order: multi() ? seatFrom(p, seatOn() ? -1 : 1).filter(i => !isOut(i)) : [p, 1 - p, p, 1 - p], k: 0, res: ids().map(() => 0)}); }
   S.r = r; S.phase = 'round';
 }
 /* Partner in Runden zu zweit (auch alte Spielstände ohne r.o). */
@@ -2408,6 +2533,7 @@ function timeUp() {
   if (r.t === 'taboo' || r.t === 'panto') wordsDone();
   else if (r.t === 'laugh') { const s = pOf(r); finishSolo([[s, 2]], 'Steinmiene!', '<p>' + N(s) + ' hat ' + Math.round((r.dur || 30000) / 1000) + ' Sekunden durchgehalten.</p>', [[s, 'Steinmiene']]); }
   else if (r.t === 'chain') chainEnd('Zeit um!');
+  else if (NEU[r.t] && NEU[r.t].time) NEU[r.t].time();
   else if (r.t === 'five') { r.stage = 'judge'; fx = {buzz: [180]}; } /* Ton: Buzzer kam schon aus onTick */
 }
 function prepOpts() {
@@ -2422,8 +2548,8 @@ function prepOpts() {
 function nextRound() {
   if (gate('next')) return;
   if ((S.ri + 1) % 3 === 0) {
-    const n = NP(), s = (S.first + S.act - 1) % n, steps = [];
-    ids().map(j => (s + j) % n).forEach(k => {
+    const steps = [];
+    seatFrom(seatStart()).forEach(k => {
       if (S.addons.mis && S.mis[k] && S.mis[k].act === S.act) steps.push({k, kind: 'mis'});
       if (S.addons.role && S.rol[k] && S.rol[k].act === S.act) steps.push({k, kind: 'role'});
     });
@@ -2442,7 +2568,7 @@ function initFinal() {
   const nul = () => ids().map(() => qs.map(() => null));
   /* Einsatz-Deckel nach Rückstand (nach der Teamkasse!): je weiter hinten, desto mehr darf man setzen. */
   const cap = ids().map(capFor);
-  S.f = {stage: 'show', qs, ft: derange(n), order: ids().map(j => (low + j) % n), i: 0, stake: ids().map(() => 0),
+  S.f = {stage: 'show', qs, ft: derange(n), order: seatFrom(low), i: 0, stake: ids().map(() => 0),
     own: nul(), guess: nul(), q: 0, open: false, res: [], before: L, start: S.pts.slice(), cap, lad: cap.map(ladderFor)};
   S.phase = 'final';
 }
@@ -2515,7 +2641,7 @@ function hcRole(r, k) {
   if (isOut(k)) return null;
   const t = r.t;
   if (t === 'sync') return !r.pp || r.pp.includes(k) ? 'all' : null;
-  if (t === 'who' || t === 'chain') return 'all';
+  if (t === 'who' || t === 'chain' || t === 'impo') return 'all';
   if (t === 'five') return r.order && r.order.includes(k) ? 'all' : null;
   if (t === 'back' || t === 'laugh') return k === r.g ? 'g' : k === pOf(r) ? 'o' : null;
   return k === r.g ? 'g' : 'o';
@@ -2637,6 +2763,204 @@ const potSound = () => {
 };
 onView('pot', vPot);
 onAct('pot-go', () => { initFinal(); fx = {snd: fanfare, buzz: [60, 80, 60]}; });
+/* ---------- Drei Runden seit 25.12.2026: Fragen-Imposter, Stirnraten, Verkauf mir das ---------- */
+/* Eigene Inhalte (Grundliste in BASE, Themen in EXTRA). Imposter: [Frage für alle, leicht andere Frage für den Imposter]. Beide müssen dieselbe Art Antwort haben
+   (Zahl, Ding, Ort …), sonst fliegt der Imposter sofort auf. Alles außer Freaky ist ab 12 geeignet. */
+const IMPO = [
+  ['Wie viele Stunden schläfst du in einer normalen Nacht?', 'Wie viele Stunden bist du am Tag am Handy?'],
+  ['Was isst du am liebsten zum Frühstück?', 'Was isst du am liebsten nachts um zwei?'],
+  ['Wohin würdest du gern in den Urlaub fahren?', 'Wo würdest du auf keinen Fall Urlaub machen?'],
+  ['Welches Tier hättest du gern als Haustier?', 'Vor welchem Tier hast du am meisten Respekt?'],
+  ['Was nimmst du auf eine einsame Insel mit?', 'Was nimmst du mit ins Bett?'],
+  ['Wie viele Kissen hast du im Bett?', 'Wie viele Tassen stehen gerade in deinem Zimmer?'],
+  ['Welche Superkraft hättest du gern?', 'Was würdest du gern besser können?'],
+  ['Was liegt gerade in deinem Kühlschrank?', 'Was gehört auf eine perfekte Pizza?'],
+  ['Wie viele Minuten brauchst du morgens im Bad?', 'Wie viele Minuten kommst du normalerweise zu spät?'],
+  ['Was kaufst du als Erstes nach einem Lottogewinn?', 'Was hast du zuletzt gekauft?'],
+  ['Welches Geräusch nervt dich am meisten?', 'Welches Geräusch magst du am liebsten?'],
+  ['Was machst du an einem perfekten Sonntag?', 'Was machst du, wenn dir langweilig ist?'],
+  ['Wovor hattest du als Kind Angst?', 'Was findest du richtig eklig?'],
+  ['Welche Farbe hat dein Lieblingspulli?', 'In welcher Farbe würdest du dein Auto lackieren?'],
+  ['Was würdest du aus einem brennenden Haus retten?', 'Was verlierst du ständig?'],
+  ['Wie viele Paar Schuhe besitzt du?', 'Wie viele Paar Schuhe sind zu viele?'],
+  ['Welches Getränk bestellst du im Restaurant?', 'Welches Getränk würdest du nie wieder trinken?'],
+  ['Welcher Beruf wäre nichts für dich?', 'Was wolltest du als Kind werden?'],
+  ['Was singst du heimlich unter der Dusche?', 'Welches Lied kannst du nicht mehr hören?'],
+  ['Was packst du als Erstes in den Koffer?', 'Was vergisst du immer beim Kofferpacken?'],
+  ['Welche Person von uns wäre der beste Chef?', 'Welche Person von uns kommt immer zu spät?'],
+  ['Wen von uns würdest du im Notfall nachts anrufen?', 'Wer von uns würde als Erstes einen Zombie-Angriff verlieren?'],
+  ['Wie viele Kugeln Eis sind perfekt?', 'Wie viele Stück Pizza schaffst du?'],
+  ['Was bringst du zu einer Party mit?', 'Was bringst du zu einem Krankenbesuch mit?'],
+  ['Was sagst du, wenn du dich verspätest?', 'Was sagst du, wenn du jemandes Namen vergessen hast?'],
+  ['Welches Gemüse magst du am liebsten?', 'Welches Gemüse würdest du abschaffen?'],
+  ['Was machst du als Letztes vor dem Einschlafen?', 'Was machst du als Erstes nach dem Aufwachen?'],
+  ['Welches Verkehrsmittel magst du am liebsten?', 'Womit würdest du gern mal eine Weltreise machen?'],
+  ['Was ist das beste Geschenk für einen Freund?', 'Was ist das schlimmste Geschenk, das man bekommen kann?'],
+  ['Wie viel Euro gibst du für einen Haarschnitt aus?', 'Wie viel Euro hast du gerade im Geldbeutel?'],
+  ['Was würdest du als König zuerst verbieten?', 'Was müsste in der Schule verboten werden?'],
+  ['Welche Jahreszeit magst du am liebsten?', 'In welcher Jahreszeit hast du die schlechteste Laune?'],
+  ['Was darf in keiner Küche fehlen?', 'Was darf in keinem Badezimmer fehlen?'],
+  ['Welche Sportart würdest du gern beherrschen?', 'Welche Sportart ist langweilig zum Zuschauen?'],
+  ['Beschreib dich in einem Wort.', 'Beschreib die Person rechts von dir in einem Wort.'],
+  ['Wie viele Wecker stellst du dir morgens?', 'Wie oft schaust du in den Spiegel, bevor du rausgehst?'],
+  ['Was würdest du mit einer Zeitmaschine zuerst anschauen?', 'Was würdest du gern noch einmal erleben?'],
+  ['Welches Möbelstück ist dir am wichtigsten?', 'Worauf bist du zuletzt mit dem Zeh gestoßen?'],
+  ['Welchen Snack gibt es bei dir im Kino?', 'Welchen Snack versteckst du vor den anderen?'],
+  ['Wie viele Leute lädst du zu deinem Geburtstag ein?', 'Wie viele ungelesene Nachrichten hast du ungefähr?']
+];
+/* Stirnraten: kurze Begriffe, die man gut erklären, nachmachen oder vorsummen kann. */
+const STIRN = ['Pinguin','Zahnbürste','Achterbahn','Pirat','Weihnachtsmann','Giraffe','Staubsauger','Vampir','Fußball','Regenschirm','Spaghetti','Feuerwehr','Känguru','Zahnarzt','Popcorn','Dinosaurier','Seifenblase','Friseur','Mumie','Toilette','Roboter','Kaktus','Gitarre','Schneemann','Trampolin','Oma','Hexe','Elefant','Rutsche','Sonnenbrand','Clown','Waschmaschine','Hai','Ritter','Kaugummi','Eiffelturm','Schluckauf','Zauberer','Wassermelone','Yoga','Fahrstuhl','Prinzessin','Ketchup','Wecker','Astronaut','Schnecke','Flugzeug','Zahnspange','Eichhörnchen','Skifahren','Gespenst','Hamster','Handstand','Bademeister','Stau','Zwiebel','Hängematte','Detektiv','Luftballon','Spinne','Tankstelle','Meerjungfrau','Schnarchen','Kamel','Lagerfeuer','Blitzer','Tango','Papagei','Rasenmäher','Cowboy','Zebrastreifen','Oktopus','Selfie','Sauna','Faultier','Klassenfahrt','Pfannkuchen','Marathon','Gummistiefel','Türsteher','Krokodil','Lichtschwert','Seilspringen','Ohrwurm','Klopapier','Superheld','Kuckucksuhr','Zuckerwatte','Einhorn','Fernbedienung'];
+const SELL = ['eine einzelne Socke','einen Regenschirm mit Löchern','eine leere Flasche','ein halbes Kaugummi','einen Wecker, der nie klingelt','eine Tüte warme Luft','einen Löffel ohne Mulde','einen Kaktus zum Kuscheln','eine Sonnenbrille aus Holz','ein Puzzle mit nur einem Teil','eine Taschenlampe, die nur im Hellen leuchtet','ein gebrauchtes Pflaster','einen Schlüssel ohne Schloss','ein Buch mit leeren Seiten','einen Stein','Wasser in Pulverform','einen aufblasbaren Dartpfeil','eine durchsichtige Zahnbürste ohne Borsten','ein Handy aus Käse','einen linken Handschuh','eine Fernbedienung ohne Batteriefach','einen Föhn mit Solarbetrieb','ein Kissen aus Beton','einen Kalender von 1987','eine Leiter mit einer Sprosse','einen nassen Teebeutel','ein Fahrrad ohne Räder','Socken für Fische','eine Pfanne mit Loch','einen Schneemann im Sommer','einen Einkaufszettel von gestern','eine Tür ohne Haus','einen Toaster für Suppe','ein Haar aus deiner Bürste','einen Papierkorb ohne Boden','ein Schloss aus Butter','einen Stuhl mit zwei Beinen','eine Luftgitarre','eine Wanduhr ohne Zeiger','eine Schere, die nichts schneidet'];
+const SELL_Q = ['„Geht das auch in Grün?“','„Und was, wenn es regnet?“','„Mein Nachbar hat das billiger bekommen.“','„Ist das vegan?“','„Warum riecht das so?“','„Kann das explodieren?“','„Gibt es darauf Garantie?“','„Passt das in eine Handtasche?“','„Was sagt Ihre Mutter dazu?“','„Und das soll zeitgemäß sein?“','„Kann mein Hund das auch benutzen?“','„Warum brauche ich davon gleich drei?“','„Ist das nicht verboten?“','„Hat das WLAN?“'];
+Object.assign(BASE, {impo: IMPO, stirn: STIRN, sell: SELL});
+NEUTRAL.add('stirn');
+const NEU_EX = {
+  deep: {impo: [['Wofür bist du dankbar?', 'Was nimmst du viel zu oft für selbstverständlich?'], ['Welche Eigenschaft magst du an dir?', 'Welche Eigenschaft hättest du gern?'], ['Was macht dich wütend?', 'Was macht dich traurig?'], ['Was willst du in zehn Jahren geschafft haben?', 'Was hast du dir schon dreimal vorgenommen und nie gemacht?'], ['Wem würdest du alles verzeihen?', 'Bei wem solltest du dich mal wieder melden?'], ['Was ist dir wichtiger als Geld?', 'Wofür gibst du zu viel Geld aus?']],
+    sell: ['einen Eimer voll Reue','eine zweite Chance, leicht gebraucht','ein Schweigen von fünf Minuten','deine schlechte Laune von heute früh','eine Erinnerung, die keiner mehr will']},
+  love: {impo: [['Was gehört zu einem perfekten Date?', 'Was ruiniert jedes Date?'], ['Welchen Kosenamen findest du schön?', 'Welcher Kosename ist dir peinlich?'], ['Wo wäre der schönste Ort für einen Antrag?', 'Wo wäre der peinlichste Ort für eine Trennung?'], ['Was macht jemanden sofort sympathisch?', 'Was macht jemanden sofort unsympathisch?'], ['Welcher Film ist was fürs Herz?', 'Bei welchem Film bist du eingeschlafen?']],
+    stirn: ['Heiratsantrag','Liebesbrief','Händchen halten','Hochzeitstorte','Schmetterlinge im Bauch','Romeo und Julia','Amor','Brautstrauß'], sell: ['einen verwelkten Rosenstrauß','einen Liebesbrief an jemand anderen','einen halben Ehering','ein Herzkissen, das schreit']},
+  retro: {impo: [['Was war deine liebste Süßigkeit als Kind?', 'Was musstest du als Kind immer aufessen?'], ['Welches Schulfach mochtest du am liebsten?', 'In welchem Schulfach hast du am meisten geschlafen?'], ['Was war dein liebstes Spielzeug?', 'Was hast du als Kind kaputt gemacht?'], ['Welche Serie hast du als Kind geschaut?', 'Welche Serie war dir als Kind zu gruselig?'], ['Wie alt warst du bei deinem ersten Handy?', 'Wie alt warst du, als du zuletzt ein Kuscheltier gekauft hast?']],
+    stirn: ['Kassette','Freundebuch','Topfschlagen','Murmeln','Wählscheibe','Gummitwist','Pausenbrot','Zeugnis'], sell: ['eine Videokassette ohne Band','ein ausgefülltes Freundebuch','einen gebrauchten Radiergummi','ein Schulbrot vom letzten Jahr']},
+  chaos: {impo: [['Womit würdest du gegen einen Bären kämpfen?', 'Womit würdest du einen Bären beruhigen?'], ['Was findest du in einer Drachenhöhle?', 'Was findest du unter deinem Bett?'], ['Wie viele Enten könntest du tragen?', 'Wie viele Enten wären dir unheimlich?'], ['Welches Tier wäre der beste Bundeskanzler?', 'Welches Tier wäre der schlechteste Pilot?'], ['Was baust du auf dem Mond als Erstes?', 'Was fehlt dir im Keller?']],
+    stirn: ['Zombie-Hamster','Tornado','Gurkenflugzeug','Wackelpudding','Vulkanausbruch','Außerirdischer','Kettensäge','Tanzender Toaster'], sell: ['einen unsichtbaren Hund','eine Tüte Schwerkraft','einen Vulkan für den Balkon','ein Ei, das zurückredet','einen gebrauchten Meteoriten']},
+  rot: {impo: [['Wie viele Stunden Kurzvideos schaust du am Tag?', 'Wie viele Stunden hältst du ohne WLAN aus?'], ['Was gibt sofort plus 1000 Aura?', 'Was gibt sofort minus 1000 Aura?'], ['Welches Wort sagst du zu oft?', 'Welches Wort kannst du nicht mehr hören?'], ['Womit fährst du beim Date vor?', 'Womit fährst du in den Crashout?']],
+    stirn: ['Supermoto','Sumo-Ringer','Wheelie','NPC','Aura','Ragebait','Influencer','Sechs sieben'], sell: ['zehn Gramm Aura','einen gebrauchten Wheelie','einen NPC mit nur zwei Sätzen','den Schweiß eines Sumo-Ringers','ein Abo für Crashouts']},
+  freaky: {impo: [['Was macht dich sofort schwach?', 'Was ist der größte Abtörner?'], ['Wo war dein aufregendster Kuss?', 'Wo wurdest du mal fast erwischt?'], ['Was trägst du nachts im Bett?', 'Was trägst du für ein heißes Date?'], ['Was sagst du beim Flirten?', 'Was sagst du, um jemanden loszuwerden?'], ['Wie viele Dates braucht es bis zum ersten Kuss?', 'Wie viele Minuten dauert der perfekte Kuss?']],
+    stirn: ['Striptease','Handschellen','Knutschfleck','One-Night-Stand','Dessous','Massageöl','Wasserbett','Dirty Talk'], sell: ['eine einzelne Handschelle','ein benutztes Wasserbett','einen Knutschfleck zum Aufkleben','Schlagsahne, leicht angebrochen','einen Gutschein für einen schlechten Striptease']}
+};
+Object.keys(NEU_EX).forEach(m => { EXTRA[m] = EXTRA[m] || {}; Object.keys(NEU_EX[m]).forEach(l => { EXTRA[m][l] = NEU_EX[m][l]; }); });
+Object.assign(TYPES, {
+  impo: {name: 'Fragen-Imposter', icon: '🕵️', team: false, min: 3, blurb: 'Eine Person hatte eine andere Frage. Wer?'},
+  stirn: {name: 'Stirnraten', icon: '📱', team: true, max: 5, blurb: 'Handy an die Stirn, die anderen erklären.'},
+  sell: {name: 'Verkauf mir das', icon: '🧦', team: false, blurb: '30 Sekunden Werbung für etwas Sinnloses.'}
+});
+
+/* ---- Bausteine der drei Runden: start() liefert die Felder von S.r, view() die Karte, time() läuft bei Ablauf der Uhr. ---- */
+const NEU = {
+  impo: {
+    start: () => { const order = seatFrom(leadPick()).filter(i => !isOut(i)), im = order[rnd(order.length)]; return {q: draw('impo'), im, order, k: 0, ans: ids().map(() => ''), stage: 'how'}; },
+    view: vImpo
+  },
+  stirn: {start: () => ({g: lead(), item: null, got: 0, skip: 0, log: [], stage: 'how'}), view: vStirn, time: stirnEnd},
+  sell: {start: () => ({g: lead(), item: draw('sell'), ask: SELL_Q[rnd(SELL_Q.length)], buy: ids().map(() => 0), stage: 'how'}), view: vSell, time: () => { S.r.stage = 'judge'; fx = {buzz: [180]}; }}
+};
+
+/* ---- Fragen-Imposter (ab drei Personen) ---- */
+function vImpo() {
+  const r = S.r, cur = r.order[r.k], n = '<p class="muted">Antwort ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
+  if (r.stage === 'done') return vCel();
+  if (r.stage === 'how') return card(head() + howBox() + '<p>Das Gerät geht einmal herum. Jede Person liest ihre Frage und tippt eine kurze Antwort. <b>Eine Person bekommt eine leicht andere Frage</b> und weiß davon nichts, bis alle Antworten aufgedeckt werden.</p>' +
+    '<p class="muted">Imposter erwischt: +1 für alle anderen. Nicht erwischt: +2 für den Imposter.</p><div class="row">' + btn('im-go', 'Los geht’s', 'pri') + '</div>');
+  if (r.stage === 'pass') return passCard(cur, 'Fragen-Imposter: ' + N(cur) + ' beantwortet heimlich eine Frage', 'im-show');
+  if (r.stage === 'secret') return card(head() + lookAwayFor(cur) + n + '<p class="big">' + esc(r.q[cur === r.im ? 1 : 0]) + '</p><label class="lab-in" for="im-a">' + N(cur) + ', deine Antwort in wenigen Worten</label>' +
+    '<input type="text" id="im-a" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.ans[cur] || '') + '"><p class="muted">Behalte die Frage für dich, auch wenn sie dir komisch vorkommt.</p>' +
+    '<div class="row"><button class="pri" data-a="im-ok"' + (r.ans[cur] ? '' : ' disabled') + '>Antwort abgeben</button></div>');
+  const list = '<p class="muted">Die Frage war</p><p class="big">' + esc(r.q[0]) + '</p><div class="im-list">' + r.order.map(i => '<div class="im-a">' + av(i, 40) + '<div><b>' + N(i) + '</b><p>' + esc(r.ans[i]) + '</p></div></div>').join('') + '</div>';
+  if (r.stage === 'show') return card(head() + list + '<p><b>Eine Person hatte eine andere Frage.</b> Fragt nach: Wer eine komische Antwort hat, muss sie jetzt verteidigen. Auch der Imposter merkt es erst hier und redet sich raus.</p>' +
+    '<p class="muted">Genug diskutiert? Auf „Jetzt!“ zeigen alle gleichzeitig auf die Person, die sie verdächtigen.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
+  return card(head() + list + '<p class="big">Auf wen zeigen die meisten?</p><div class="col">' + r.order.map(i => '<button class="pbtn" data-a="im-v" data-v="' + i + '">' + av(i, 34) + ' ' + N(i) + '</button>').join('') + '</div><div class="row">' + btn('im-v', 'Gleichstand', '', -1) + '</div>');
+}
+onAct('im-go', () => { S.r.stage = 'pass'; });
+onAct('im-show', () => { S.r.stage = 'secret'; });
+onAct('im-ok', () => {
+  const r = S.r, el = document.getElementById('im-a'), cur = r.order[r.k], a = (el ? el.value : r.ans[cur] || '').trim();
+  if (!a) return false;
+  r.ans[cur] = a; beep(700, .06); buzz(20);
+  if (r.k < r.order.length - 1) { r.k++; r.stage = 'pass'; } else r.stage = 'show';
+});
+onAct('im-v', v => {
+  const r = S.r, k = +v, im = r.im, hit = k === im, rest = r.order.filter(i => i !== im);
+  const qs = '<p class="im-qs"><span><b>Alle:</b> ' + esc(r.q[0]) + '</span><span><b>' + N(im) + ':</b> ' + esc(r.q[1]) + '</span></p>';
+  finishSolo(hit ? rest.map(i => [i, 1]) : [[im, 2]], hit ? N(im) + ' ist aufgeflogen!' : N(im) + ' war der Imposter!',
+    '<p>' + (hit ? 'Ihr hattet den richtigen Riecher.' : k < 0 ? 'Ihr wart euch nicht einig, ' + N(im) + ' kommt davon.' : 'Ihr habt ' + N(k) + ' verdächtigt. Völlig zu Unrecht.') + '</p>' + qs, hit ? [] : [[im, 'Undercover']]);
+});
+/* Live-Eingabe sichern, damit nach einem Neuladen nichts weg ist. Enter gibt ab. */
+app.addEventListener('input', e => {
+  if (e.target.id !== 'im-a' || !S.r || S.r.t !== 'impo') return;
+  const r = S.r, b = document.querySelector('[data-a=im-ok]');
+  r.ans[r.order[r.k]] = e.target.value; if (b) b.disabled = !e.target.value.trim(); save();
+});
+app.addEventListener('keydown', e => { if (e.target.id === 'im-a' && e.key === 'Enter' && e.target.value.trim() && !busy) { e.preventDefault(); e.target.blur(); act('im-ok'); } });
+
+/* ---- Stirnraten ---- */
+/* Kippen wie bei den bekannten Charade-Apps: Bildschirm zum Boden = erraten, zur Decke = weiter. u = Anteil, mit dem der Bildschirm nach oben zeigt
+   (1 = liegt mit Bild nach oben, 0 = senkrecht an der Stirn, −1 = Bild nach unten), gilt in jeder Haltung. Erst nach dem Aufrichten zählt der nächste Kipp.
+   iPhone fragt einmal um Erlaubnis. Ohne Sensor (PC) oder ohne Erlaubnis tippen die anderen auf die großen Knöpfe. */
+let stTilt = false, stArm = false, stLast = 0;
+const stRun = () => S && S.phase === 'round' && S.r && S.r.t === 'stirn' && S.r.stage === 'run';
+function stOrient(e) {
+  if (e.beta === null || e.gamma === null || e.beta === undefined) return;
+  stTilt = true;
+  if (!stRun() || busy) { stArm = false; return; }
+  const R = Math.PI / 180, u = Math.cos(e.beta * R) * Math.cos(e.gamma * R);
+  if (Math.abs(u) < .35) { stArm = true; return; }
+  if (!stArm || Date.now() - stLast < 500 || S.r.endAt - Date.now() < 100) return;
+  if (u < -.65 || u > .65) { stArm = false; act(u < 0 ? 'sr-hit' : 'sr-skip'); }
+}
+window.addEventListener('deviceorientation', stOrient);
+function stirnNext(r) { r.item = draw('stirn', r.item === null ? undefined : r.item); stLast = Date.now(); }
+function stirnEnd() {
+  const r = S.r, hit = r.log.filter(x => x[1]).map(x => esc(x[0])), miss = r.log.filter(x => !x[1]).map(x => esc(x[0]));
+  finishTeam(Math.min(r.got, TYPES.stirn.max), r.got + (r.got === 1 ? ' Begriff' : ' Begriffe') + ' erraten',
+    '<p>' + (hit.length ? 'Erraten: ' + hit.join(', ') + '. ' : 'Das war wohl nichts. ') + (miss.length ? 'Übersprungen: ' + miss.join(', ') + '.' : '') + '</p>', r.got >= 6 ? 'Stirnleser' : null);
+}
+function vStirn() {
+  const r = S.r, g = r.g, M = multi();
+  if (r.stage === 'done') return vCel();
+  if (r.stage === 'run') return card(head() + '<p>' + N(g) + ' rät gerade.</p>');
+  return card(head() + howBox() + turnBox(g) + '<p class="big">' + secOf(60) + ' Sekunden</p>' +
+    '<p><b>' + N(g) + '</b> rät und sieht den Begriff nicht. ' + OTc(g) + (M ? ' erklären' : ' erklärt') + ' ihn, ohne das Wort zu sagen. Vormachen ist erlaubt.</p>' +
+    '<ul class="sr-how"><li><b>Am Handy:</b> Halt es dir an die Stirn, Bildschirm nach vorn. Erraten? Bildschirm kurz zum Boden kippen. Zu schwer? Kurz zur Decke kippen.</li><li><b>Am PC oder Tablet:</b> ' + N(g) + ' setzt sich mit dem Rücken zum Bildschirm. ' + OTc(g) + (M ? ' tippen' : ' tippt') + ' auf die Knöpfe.</li></ul>' +
+    '<p class="muted">Die Knöpfe gehen immer, auch wenn das Kippen nicht klappt.</p><div class="row">' + btn('sr-start', 'Bereit, Uhr starten', 'pri') + '</div>');
+}
+onOverlay(() => {
+  if (!stRun()) return '';
+  const r = S.r, left = Math.max(0, r.endAt - Date.now()), len = Math.max(4, ...String(r.item).split(/[\s-]+/).map(x => x.length));
+  return '<div class="sr-full" role="dialog" aria-label="Stirnraten"><div class="sr-top"><span id="tleft">' + Math.ceil(left / 1000) + '</span><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><span class="sr-got">✓ ' + r.got + '</span></div>' +
+    '<p class="sr-word" style="--l:' + len + '">' + esc(r.item) + '</p><div class="sr-btns">' + btn('sr-skip', 'Weiter') + btn('sr-hit', 'Erraten', 'pri') + '</div></div>';
+});
+onAct('sr-start', () => {
+  const go = () => { busy = false; if (!S.r || S.r.t !== 'stirn') return; countdown(() => { const r = S.r; r.got = 0; r.skip = 0; r.log = []; r.stage = 'run'; stArm = false; setTimer(r, 60); stirnNext(r); beep(990, .2); buzz(60); render(); }); };
+  const E = window.DeviceOrientationEvent;
+  if (E && typeof E.requestPermission === 'function' && !stTilt) { busy = true; try { E.requestPermission().then(go, go); } catch (e) { go(); } } else go();
+  return false;
+});
+onAct('sr-hit', () => { const r = S.r; if (!stRun()) return false; r.got++; r.log.push([r.item, 1]); stirnNext(r); beep(990, .1); buzz(40); }, {nosnap: true});
+onAct('sr-skip', () => { const r = S.r; if (!stRun()) return false; r.skip++; r.log.push([r.item, 0]); stirnNext(r); beep(300, .1, 'sawtooth'); buzz(20); }, {nosnap: true});
+
+/* ---- Verkauf mir das ---- */
+function vSell() {
+  const r = S.r, g = r.g, M = multi(), item = '<div class="dossier"><span class="stamp">Zu verkaufen</span><p class="mission">' + esc(r.item) + '</p></div>';
+  if (r.stage === 'done') return vCel();
+  if (r.stage === 'how') return card(head() + howBox() + turnBox(g) + item + '<p><b>' + N(g) + '</b> hat ' + secOf(30) + ' Sekunden, um ' + (M ? 'euch' : N(1 - g)) + ' genau das anzudrehen. Nach der Hälfte kommt eine Frage aus dem Publikum, die muss ' + N(g) + ' beantworten.</p>' +
+    '<p class="muted">' + (M ? 'Alle kaufen: +3. Mehr als die Hälfte: +2. Mindestens eine Person: +1.' : 'Kauft ' + N(1 - g) + ': +2 für ' + N(g) + ' und +1 Schnäppchen-Punkt für ' + N(1 - g) + '.') + '</p><div class="row">' + btn('sl-start', 'Uhr starten', 'pri') + btn('sl-reroll', 'Anderer Gegenstand') + '</div>');
+  if (r.stage === 'run') { const half = r.endAt - Date.now() <= r.dur / 2; return card(head() + timerHtml(r, N(g) + ' verkauft') + item + '<div class="sl-ask" id="sl-ask"' + (half ? '' : ' hidden') + '><span>Frage aus dem Publikum</span><p>' + esc(r.ask) + '</p></div><div class="row">' + btn('sl-stop', 'Fertig', 'pri') + '</div>'); }
+  if (!M) return card(head() + item + '<p class="big">' + N(1 - g) + ', gekauft?</p><div class="row">' + btn('sl-two', 'Gekauft!', 'pri', 1) + btn('sl-two', 'Nein danke', '', 0) + '</div>');
+  const vs = voters(g), nb = vs.filter(i => r.buy[i]).length;
+  return card(head() + item + '<p class="big">Wer kauft? Hände hoch!</p><p class="muted">Tippt alle an, die kaufen. Ehrlich sein: Es zählt, ob es euch überzeugt oder zum Lachen gebracht hat.</p>' +
+    '<div class="hands">' + vs.map(i => '<button class="hand' + (r.buy[i] ? ' on' : '') + '" data-a="sl-h" data-v="' + i + '" aria-pressed="' + !!r.buy[i] + '">' + av(i, 46) + '<span class="hn">' + N(i) + '</span><span class="hs">' + (r.buy[i] ? '✋ Kauft' : 'Kauft nicht') + '</span></button>').join('') + '</div>' +
+    '<div class="row">' + btn('sl-res', nb ? 'Verkauf abschließen (' + nb + ' von ' + vs.length + ')' : 'Keiner kauft', 'pri') + '</div>');
+}
+onAct('sl-reroll', () => { S.r.item = draw('sell', S.r.item); });
+onAct('sl-start', () => { const r = S.r; r.stage = 'run'; r.asked = false; setTimer(r, 30); beep(990, .2); buzz(60); });
+onAct('sl-stop', () => { S.r.stage = 'judge'; });
+onAct('sl-h', v => { S.r.buy[+v] = S.r.buy[+v] ? 0 : 1; }, {nosnap: true});
+onAct('sl-two', v => {
+  const r = S.r, g = r.g, o = 1 - g;
+  if (v === '1') finishSolo([[g, 2], [o, 1]], 'Verkauft!', '<p>' + N(o) + ' besitzt jetzt ' + esc(r.item) + '. Umtausch ausgeschlossen.</p>', [[g, 'Verkaufstalent']]);
+  else finishSolo([[g, 0]], 'Kein Geschäft', '<p>' + N(o) + ' hat dankend abgelehnt. ' + N(g) + ' behält ' + esc(r.item) + '.</p>', []);
+});
+onAct('sl-res', () => {
+  const r = S.r, g = r.g, vs = voters(g), b = vs.filter(i => r.buy[i]), p = !b.length ? 0 : b.length === vs.length ? 3 : b.length * 2 > vs.length ? 2 : 1;
+  finishSolo([[g, p]], ['Kein Geschäft', 'Ein kleiner Erfolg', 'Verkauft!', 'Ausverkauft!'][p], '<p>' + (b.length ? 'Gekauft: ' + listN(b) + '. Umtausch ausgeschlossen.' : 'Keiner wollte ' + esc(r.item) + ' haben.') + '</p>', p === 3 ? [[g, 'Verkaufstalent']] : []);
+});
+/* Zwischenfrage nach der halben Zeit, ohne neu zu zeichnen. */
+hook('tick', (r, left) => {
+  if (r.t !== 'sell' || r.asked || left > r.dur / 2) return;
+  r.asked = true;
+  const el = document.getElementById('sl-ask'); if (el) el.hidden = false;
+  beep(660, .12); setTimeout(() => beep(880, .12), 130); buzz(40);
+});
 /* ---------- Einspruch (Modal 'obj') ---------- */
 /* Überall, wo die Gruppe ein Ergebnis festgelegt hat, kann danach eine Person Einspruch erheben: Korrektur vorschlagen,
    alle stimmen ab. Mehrheit entscheidet; ab einem Drittel Widerspruch gibt es ein Duell (Duell-Modul) oder,
@@ -3011,7 +3335,10 @@ const HOW = {
   lie: ['Eine Person erfährt heimlich: Wahrheit oder Lüge.', 'Sie erzählt eine Geschichte zum Thema.', 'Die anderen tippen: wahr oder gelogen?'],
   laugh: ['Eine Person bringt die andere zum Lachen.', 'Die andere bleibt ernst, bis die Uhr abläuft.', 'Wer gewinnt, bekommt +2.'],
   chain: ['Reihum sagt jede Person ein Wort.', 'Es beginnt mit dem letzten Buchstaben des vorigen Worts.', 'Uhr abgelaufen oder Fehler = verloren.'],
-  five: ['Du siehst eine Aufgabe.', 'Nenne in fünf Sekunden drei passende Dinge.', 'Geschafft = +1.']
+  five: ['Du siehst eine Aufgabe.', 'Nenne in fünf Sekunden drei passende Dinge.', 'Geschafft = +1.'],
+  impo: ['Jede Person beantwortet heimlich eine Frage. Eine hat eine leicht andere.', 'Alle Antworten werden aufgedeckt, komische muss man verteidigen.', 'Alle zeigen gleichzeitig auf den Verdächtigen.'],
+  stirn: ['Eine Person hält sich das Gerät an die Stirn und rät.', 'Die anderen erklären das Wort, ohne es zu sagen.', 'Jeder erratene Begriff = Punkt.'],
+  sell: ['Du bekommst einen sinnlosen Gegenstand.', 'Preis ihn an, bis die Uhr abläuft.', 'Danach heben alle die Hand, die ihn kaufen.']
 };
 function howBox(t) {
   t = t || (S.r && S.r.t);
@@ -3081,6 +3408,141 @@ function lobby() {
   return '<div class="lobby"><div class="ltop"><span>Lobby</span><span>' + n + ' Agenten bereit</span></div>' + slots + '<p class="lhint">Tippe auf einen Agenten, um ihn zu wechseln</p>' + (typeof lobbyExtra === 'function' ? lobbyExtra() : '') + '</div>';
 }
 
+/* ---------- Sitzplan (ab drei Personen) ---------- */
+/* S.seat = null oder {tpl, p: [[x, y], …]}: Platz jeder Person im Raum, x 0 bis 100, y 0 bis 70 (Seitenverhältnis des Raums).
+   S.seatEdit = Entwurf, solange das Fenster offen ist. Aus den Plätzen wird der kürzeste Rundweg berechnet (seatRing).
+   An ihm hängen: Verteilen der Geheimakten, Fünf Sekunden, Finale, Lagebesprechung, Wortkette und wer als Nächstes dran ist.
+   Fairness bleibt unberührt: lead() nimmt weiter nur Personen mit den wenigsten Einsätzen, der Sitzplan entscheidet nur bei Gleichstand. */
+const SEAT_TPL = {rund: 'Runder Tisch', tafel: 'Langer Tisch', sofa: 'Sofa-Ecke', reihe: 'In einer Reihe'};
+const seatFits = s => !!(s && Array.isArray(s.p) && s.p.length === NP() && s.p.every(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])));
+const seatOn = () => multi() && seatFits(S.seat);
+function seatLayout(tpl, n) {
+  const at = (a, b, k, m) => m < 2 ? (a + b) / 2 : a + (b - a) * k / (m - 1), p = [];
+  if (tpl === 'tafel') { const o = Math.ceil(n / 2), u = n - o; for (let k = 0; k < o; k++) p.push([at(14, 86, k, o), 13]); for (let k = 0; k < u; k++) p.push([at(86, 14, k, u), 54]); }
+  else if (tpl === 'sofa') { for (let k = 0; k < n; k++) { const d = 152 * k / (n - 1); p.push(d <= 40 ? [13, 54 - d] : d <= 112 ? [13 + (d - 40) * 74 / 72, 14] : [87, 14 + d - 112]); } }
+  else if (tpl === 'reihe') { for (let k = 0; k < n; k++) p.push([at(10, 90, k, n), n > 5 ? (k % 2 ? 44 : 22) : 33]); }
+  else for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / n; p.push([50 + 38 * Math.cos(a), 32 + 23 * Math.sin(a)]); }
+  return p.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+}
+/* Kürzester Rundweg durch alle Plätze, alle Reihenfolgen geprüft (höchstens 5040). Der Exponent .9 bevorzugt viele kurze Wege zum Nachbarn. */
+function seatTour(e) {
+  /* In einer Reihe zählt nur links und rechts: Ab sechs Personen sind die Plätze nur fürs Bild versetzt gezeichnet. */
+  const p = e.tpl === 'reihe' ? e.p.map(q => [q[0], 0]) : e.p, n = p.length, D = p.map(a => p.map(b => Math.pow(Math.hypot(a[0] - b[0], a[1] - b[1]), .9)));
+  let best = null, bl = Infinity;
+  const go = (path, used, len) => {
+    if (len >= bl) return;
+    const l = path[path.length - 1];
+    if (path.length === n) { if (len + D[l][0] < bl - 1e-9) { bl = len + D[l][0]; best = path.slice(); } return; }
+    for (let k = 1; k < n; k++) if (!(used & (1 << k))) { path.push(k); go(path, used | (1 << k), len + D[l][k]); path.pop(); }
+  };
+  go([0], 1, 0);
+  if (!best) best = p.map((x, i) => i);
+  /* Immer im Uhrzeigersinn, so wie man es am Tisch gewohnt ist. */
+  let area = 0; best.forEach((k, j) => { const a = p[k], b = p[best[(j + 1) % n]]; area += a[0] * b[1] - b[0] * a[1]; });
+  return area < -1e-6 ? [best[0], ...best.slice(1).reverse()] : best;
+}
+/* Alle Personen reihum. Ohne Sitzplan: wie eingetragen. */
+const seatRing = () => seatOn() ? seatTour(S.seat) : ids();
+/* Reihum ab Person s, dir −1 = andersherum. */
+function seatFrom(s, dir) { const g = seatRing(), n = g.length, i = Math.max(0, g.indexOf(s)); return g.map((x, j) => g[(i + (dir === -1 ? n - j : j)) % n]); }
+/* Wer eine Runde aus lauter Personen eröffnet: mit Sitzplan die Person, die als Nächstes dran ist (das Gerät ist schon in ihrer Nähe), sonst wie bisher reihum je Akt. */
+const seatStart = () => seatOn() ? leadPick() : (S.first + S.act - 1) % NP();
+/* Personenzahl geändert: Vorlage neu verteilen, freie Pläne bei den verbliebenen Personen lassen. */
+function seatResize() {
+  const s = S.seat, n = NP();
+  if (!s || n < 3 || seatFits(s)) return;
+  S.seat = SEAT_TPL[s.tpl] ? {tpl: s.tpl, p: seatLayout(s.tpl, n)} : s.p && s.p.length > n ? {tpl: 'frei', p: s.p.slice(0, n)} : {tpl: 'rund', p: seatLayout('rund', n)};
+}
+const seatName = i => S.names[i] ? N(i) : 'Person ' + (i + 1);
+const seatWay = e => { const g = seatTour(e); return g.map(seatName).join(' → ') + ' → ' + seatName(g[0]); };
+/* In einer Reihe ohne die Linie zurück zum Anfang, die liefe sonst quer durchs Bild. */
+const seatPts = e => { const g = seatTour(e); return (e.tpl === 'reihe' ? g : g.concat(g[0])).map(k => e.p[k].join(',')).join(' '); };
+const seatSvg = (e, t = SEAT_TPL[e.tpl] ? e.tpl : e.tbl) => '<svg class="srt" viewBox="0 0 100 70" aria-hidden="true">' + (t === 'tafel' ? '<rect class="stb" x="12" y="25" width="76" height="17" rx="5"/>' : t === 'sofa' ? '<rect class="stb" x="33" y="32" width="34" height="18" rx="5"/>' : t === 'rund' ? '<ellipse class="stb" cx="50" cy="33" rx="21" ry="10"/>' : '') + '<polyline class="sway" points="' + seatPts(e) + '"/></svg>';
+const seatAt = q => 'left:' + q[0] + '%;top:' + (q[1] / 70 * 100) + '%';
+/* Block auf der Startseite, unter den Namen. */
+function seatBox() {
+  if (!multi()) return '';
+  const on = seatOn();
+  return '<div class="seatbox' + (on ? ' on' : '') + '">' + (on ? '<div class="room mini-room" aria-hidden="true">' + seatSvg(S.seat) + ids().map(i => '<span class="sp" style="' + seatAt(S.seat.p[i]) + '">' + av(i, 24) + '</span>').join('') + '</div>' : '') +
+    '<div class="sbt"><p class="lab">Sitzplan</p><p class="muted">' + (on ? 'Das Gerät geht von Platz zu Platz. Wer wie oft drankommt, bleibt fair verteilt.' : 'Zeigt dem Spiel, wer wo sitzt. Dann geht das Gerät zum Nachbarn statt quer durch den Raum.') + '</p>' + btn('seat-edit', on ? 'Sitzplan ändern' : 'Sitzplan festlegen', 'mini') + '</div></div>';
+}
+let seatSel = null;
+function seatOverlay() {
+  const e = S.seatEdit;
+  if (!e) return '';
+  if (!multi() || !seatFits(e)) { S.seatEdit = null; return ''; }
+  return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sitzplan">' + card('<h2>Wie sitzt ihr?</h2><p class="muted">Wählt eine Vorlage und zieht dann jede Person an ihren Platz. Auf eine andere Person gezogen: Plätze tauschen.</p>' +
+    '<div class="stpl" role="group" aria-label="Vorlage">' + Object.keys(SEAT_TPL).map(k => '<button class="opt' + (e.tpl === k ? ' on' : '') + '" data-a="seat-tpl" data-v="' + k + '" aria-pressed="' + (e.tpl === k) + '">' + SEAT_TPL[k] + '</button>').join('') + '</div>' +
+    '<div class="room" id="room">' + seatSvg(e) + ids().map(i => '<button type="button" class="sp' + (seatSel === i ? ' sel' : '') + '" data-seat="' + i + '" style="' + seatAt(e.p[i]) + '" aria-label="' + seatName(i) + ', mit den Pfeiltasten verschieben">' + av(i, NP() > 6 ? 34 : 40) + '<span class="sn">' + seatName(i) + '</span></button>').join('') + '</div>' +
+    '<p class="sline"><b>So geht das Gerät herum:</b> <span id="sway">' + seatWay(e) + '</span></p>' +
+    '<div class="row">' + btn('seat-ok', 'Fertig', 'pri') + (S.seat ? btn('seat-off', 'Ohne Plan') : '') + backBtn('seat-x') + '</div>') + '</div>';
+}
+onOverlay(seatOverlay);
+onAct('seat-edit', () => {
+  if (S.phase === 'start') readSetup();
+  S.menu = false; seatSel = null;
+  S.seatEdit = seatOn() ? JSON.parse(JSON.stringify(S.seat)) : {tpl: 'rund', p: seatLayout('rund', NP())};
+}, {nosnap: true});
+onAct('seat-tpl', v => { if (!S.seatEdit || !SEAT_TPL[v]) return false; seatSel = null; S.seatEdit = {tpl: v, p: seatLayout(v, NP())}; }, {nosnap: true});
+onAct('seat-ok', () => { if (S.seatEdit) S.seat = S.seatEdit; S.seatEdit = null; seatSel = null; beep(880, .08); buzz(30); }, {nosnap: true});
+onAct('seat-off', () => { S.seat = null; S.seatEdit = null; seatSel = null; }, {nosnap: true});
+onAct('seat-x', () => { S.seatEdit = null; seatSel = null; }, {nosnap: true});
+/* Zurück nimmt nur Spielschritte zurück, nie den Sitzplan (siehe undo() in 50-state.js). */
+/* Ziehen mit Finger oder Maus; nur Antippen wählt aus, der nächste Tipp setzt oder tauscht. */
+(function () {
+  let g = null;
+  const el = i => document.querySelector('#room [data-seat="' + i + '"]');
+  const place = i => { const b = el(i), q = S.seatEdit.p[i]; if (b) { b.style.left = q[0] + '%'; b.style.top = q[1] / 70 * 100 + '%'; } };
+  const lines = () => {
+    const e = S.seatEdit, w = document.querySelector('#room .sway'), t = document.getElementById('sway');
+    if (w) w.setAttribute('points', seatPts(e));
+    if (t) t.innerHTML = seatWay(e);
+  };
+  const marks = () => document.querySelectorAll('#room [data-seat]').forEach(b => b.classList.toggle('sel', +b.dataset.seat === seatSel));
+  const clamp = (x, y) => [Math.round(Math.max(7, Math.min(93, x)) * 10) / 10, Math.round(Math.max(8, Math.min(55, y)) * 10) / 10];
+  const pos = ev => { const r = document.getElementById('room').getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 70]; };
+  const near = (q, not) => { let b = -1, d = 9; S.seatEdit.p.forEach((o, k) => { const x = Math.hypot(o[0] - q[0], o[1] - q[1]); if (k !== not && x < d) { d = x; b = k; } }); return b; };
+  const swap = (a, b, from) => { const p = S.seatEdit.p, t = p[b]; p[b] = from || p[a]; p[a] = t; place(a); place(b); };
+  /* Frei verschoben: Die Vorlage gilt nicht mehr (Knopf aus), der gezeichnete Tisch bleibt stehen. */
+  const done = moved => { if (moved) { const e = S.seatEdit; if (SEAT_TPL[e.tpl]) e.tbl = e.tpl; e.tpl = 'frei'; document.querySelectorAll('.stpl .on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); } lines(); marks(); save(); };
+  app.addEventListener('pointerdown', ev => {
+    if (!S.seatEdit || !ev.target.closest('#room') || (ev.pointerType === 'mouse' && ev.button)) return;
+    const b = ev.target.closest('[data-seat]'), q = pos(ev);
+    if (!b) { if (seatSel !== null) { S.seatEdit.p[seatSel] = clamp(q[0], q[1]); place(seatSel); seatSel = null; done(true); } return; }
+    const i = +b.dataset.seat, o = S.seatEdit.p[i];
+    g = {i, id: ev.pointerId, b, off: [o[0] - q[0], o[1] - q[1]], from: o.slice(), x: ev.clientX, y: ev.clientY, mv: false};
+    try { b.setPointerCapture(ev.pointerId); } catch (x) { /* egal */ }
+  });
+  app.addEventListener('pointermove', ev => {
+    if (!g || ev.pointerId !== g.id || !S.seatEdit) return;
+    if (!g.mv && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 6) return;
+    if (!g.mv) { g.mv = true; seatSel = null; marks(); g.b.classList.add('drag'); }
+    const q = pos(ev);
+    S.seatEdit.p[g.i] = clamp(q[0] + g.off[0], q[1] + g.off[1]);
+    place(g.i); lines();
+  });
+  const end = ev => {
+    if (!g || ev.pointerId !== g.id) return;
+    const d = g; g = null; d.b.classList.remove('drag');
+    if (!S.seatEdit) return;
+    if (d.mv) {
+      if (ev.type === 'pointercancel') { S.seatEdit.p[d.i] = d.from; place(d.i); done(false); return; }
+      const k = near(S.seatEdit.p[d.i], d.i);
+      if (k >= 0) { swap(d.i, k, d.from); done(false); } else done(true);
+    } else if (ev.type === 'pointerup') {
+      if (seatSel !== null && seatSel !== d.i) { swap(seatSel, d.i); seatSel = null; done(false); }
+      else { seatSel = seatSel === d.i ? null : d.i; marks(); }
+    }
+  };
+  app.addEventListener('pointerup', end); app.addEventListener('pointercancel', end);
+  app.addEventListener('keydown', ev => {
+    const b = ev.target.closest && ev.target.closest('#room [data-seat]'), m = {ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4]}[ev.key];
+    if (!b || !m || !S.seatEdit) return;
+    ev.preventDefault();
+    const i = +b.dataset.seat, q = S.seatEdit.p[i];
+    S.seatEdit.p[i] = clamp(q[0] + m[0], q[1] + m[1]); place(i); done(true);
+  });
+})();
 /* ---------- Lobby-Runner: Ein-Knopf-Lauf mit dem eigenen Agenten ---------- */
 /* Modul Lobby (KONZEPT 2.8). Nur zur Laufzeit genutzt: Runner.mount(el, {agentId, seconds, onEnd, onState}) und Runner.unmount().
    Rekorde liegen je Agent in localStorage['doppelagenten-run'] als {agentId: meter}, nicht im Spielstand.
@@ -3481,9 +3943,9 @@ hook('rendered', () => {
 /* ---------- Auswahl-Auftritt: Vollbild-Moment nach der Agentenwahl ---------- */
 /* Modul Lobby (KONZEPT 2.8). Der Kern sendet emit('agentPicked', i, id) nach der Wahl. Wir merken uns das in einer
    Modulvariable, zeichnen beim nächsten render() eine Überlagerung und entfernen sie selbst (ohne render).
-   Bleibt stehen, bis jemand tippt (Niklas 24.12.); Enter, Leertaste und Esc schließen am PC. Strahlenkranz steht still (Feedback V2),
+   Bleibt stehen, bis jemand tippt (Feedback 24.12.); Enter, Leertaste und Esc schließen am PC. Strahlenkranz steht still (Feedback V2),
    höchstens 10 Funken, nur transform und opacity animiert (kritik.md R9). */
-const SEL_MS = 3500, SEL_CALM_MS = 1800; /* Niklas 24.12.: ging viel zu schnell, man sah es kaum */
+const SEL_MS = 3500, SEL_CALM_MS = 1800; /* Feedback 24.12.: ging viel zu schnell, man sah es kaum */
 let selPick = null, selTimers = [];
 hook('agentPicked', (i, id) => { if (AG[id]) selPick = {i, id}; });
 /* Funken: nur Optik, kein Spielstand. Höchstens 10. */
@@ -3560,7 +4022,7 @@ hook('rendered', () => {
     spot();
     setTimeout(() => { if (o.isConnected) o.remove(); }, calm ? 0 : 140);
   };
-  /* Niklas 24.12.: bleibt stehen, bis jemand tippt (oder Enter, Leertaste, Esc am PC). Kein Zeitlimit mehr. */
+  /* Feedback 24.12.: bleibt stehen, bis jemand tippt (oder Enter, Leertaste, Esc am PC). Kein Zeitlimit mehr. */
   const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); if (!ready()) return; document.removeEventListener('keydown', onKey); close(); } };
   document.addEventListener('keydown', onKey);
   selTimers.push(setTimeout(() => { const chk = () => { if (!o.isConnected) document.removeEventListener('keydown', onKey); else if (!closed) selTimers.push(setTimeout(chk, 500)); }; chk(); }, 500));
@@ -3586,7 +4048,7 @@ hook('newGame', () => { selPick = null; });
 const ST_POS = [[2, 'Warm'], [3, 'Heiß'], [4, 'Kocht'], [5, 'Delivert']];
 const ST_NEG = [[1, 'Null-Runde'], [2, 'Im Keller'], [3, 'Aura im Minus']];
 const ST_HUM_MAX = 2;      /* Demütigungs-Shows pro Person und Partie */
-/* Niklas 24.12.: Die Show hat keine Dauer mehr. Sie bleibt stehen, bis jemand tippt (oder am PC Enter, Leertaste, Esc drückt). */
+/* Feedback 24.12.: Die Show hat keine Dauer mehr. Sie bleibt stehen, bis jemand tippt (oder am PC Enter, Leertaste, Esc drückt). */
 /* Sprüche (ROT 2026, Ampel 🟢 aus research/zielgruppe.md 3.3). {A} ist immer der Comic-Agent, nie der Mensch. */
 const ST_SAY_POS = {
   2: ['Läuft bei {A}.', 'Lowkey am Kochen.', 'Checkst du? Zwei in Folge.', 'Der Motor von {A} ist warm.'],
@@ -3948,8 +4410,8 @@ function vStart() {
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
     '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
   const school = !!S.school, mlist = Object.keys(MODES).filter(m => !(school && m === 'freaky'));
-  return '<section class="intro"><h1>Doppelagenten</h1><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
-  card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' +
+  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen, knapp 20 Sekunden">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
+  card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
     '<fieldset class="seg two"><legend>Themen (mehrere möglich)</legend>' + mlist.map(m => '<input type="checkbox" name="mode" id="md-' + m + '" value="' + m + '"' + (modes.includes(m) ? ' checked' : '') + '><label for="md-' + m + '"><b>' + MODES[m].name + '</b><span>' + MODES[m].desc + '</span></label>').join('') + '</fieldset>' +
@@ -3989,7 +4451,7 @@ function vTop() {
   }
   const bp = (now, was) => typeof was === 'number' && now !== was ? ' bump' : '';
   return '<header class="top"><div class="bar1"><button class="mini" data-a="undo"' + (H.length ? '' : ' disabled') + ' aria-label="Zurück: letzten Schritt rückgängig machen">‹ Zurück</button>' +
-    '<span class="prog">' + prog + '</span>' + btn('menu', 'Menü', 'mini') + '</div>' +
+    '<span class="prog">' + prog + '</span>' + fsInline() + btn('menu', 'Menü', 'mini') + '</div>' +
     '<div class="bar2' + (NP() > 3 ? ' sm' : '') + '"><span class="chip we' + bp(S.team, prev && prev.team) + '">' + (rot() ? 'Wir-Aura' : 'Wir-Punkte') + ' <b>' + S.team + '</b></span>' +
     ids().map(i => '<span class="chip pc' + (S.pts[i] < 0 ? ' neg' : '') + bp(S.pts[i], prev && prev.p[i]) + '">' + avP(i, NP() > 3 ? 22 : 26) + '<span class="nm">' + N(i) + '</span> <b>' + fmt(S.pts[i]) + '</b></span>').join('') +
     '</div>' + (peek ? '<div class="bar3">' + btn('peek', 'Geheimakte') + (can ? btn('sus', 'Verdacht!', 'sus') : '') + '</div>' : '') + '</header>';
@@ -4101,7 +4563,7 @@ function vChain() {
   if (r.stage === 'done') return vCel();
   if (r.stage === 'how') return card(head() + howBox() + '<p class="muted">Startwort</p><p class="big">' + esc(r.word) + '</p>' +
     '<p>Zum Beispiel: Sonn<b>e</b>, <b>E</b>se<b>l</b>, <b>L</b>ampe. Nach jedem Wort auf „Wort gesagt“ tippen, die Uhr pro Zug wird immer kürzer.</p>' +
-    '<p class="muted">Nur Nomen, keine Namen. Wer patzt, verliert: ' + (M ? 'alle anderen bekommen +1.' : 'die andere Person bekommt +2.') + ' <b>' + N(r.g) + '</b> fängt an, mit einem Wort auf „' + last + '“.' + (M ? ' Reihenfolge: ' + listN(ids().map(j => (r.g + j) % NP()).filter(i => !isOut(i))) + '.' : '') + '</p>' +
+    '<p class="muted">Nur Nomen, keine Namen. Wer patzt, verliert: ' + (M ? 'alle anderen bekommen +1.' : 'die andere Person bekommt +2.') + ' <b>' + N(r.g) + '</b> fängt an, mit einem Wort auf „' + last + '“.' + (M ? ' Reihenfolge: ' + listN(seatFrom(r.g).filter(i => !isOut(i))) + '.' : '') + '</p>' +
     '<div class="row">' + btn('ch-start', 'Los', 'pri') + btn('ch-reroll', 'Anderes Startwort') + '</div>');
   const left = Math.max(0, r.endAt - Date.now());
   return card(head() + '<p class="muted">Wort ' + (r.n + 1) + ' · Startwort ' + esc(r.word) + '</p>' + turnBox(r.cur) +
@@ -4237,7 +4699,7 @@ function vEnd() {
     '<div class="champ">' + champs.map(i => '<div>' + CROWN + av(i, champs.length > 1 ? 110 : 150) + '</div>').join('') + '</div>' + (w !== null ? '<p class="lead">' + esc(AG[agOf(w)].name) + (R ? ': unendlich Aura.' : ' hat alle durchschaut.') + '</p>' : '') + '</section>' +
     card('<h2>' + (multi() ? 'Rangliste' : 'Agentenduell') + '</h2>' + rank) +
     /* Abspann: nur der Primärknopf, direkt unter der Rangliste (Prüfer 24.12.: unten war er bei 8 Personen 8 Bildschirmhöhen tief).
-       Niklas 24.12.: kein Auto-Start mehr, die Endkarte bleibt stehen, bis jemand den Knopf drückt (Balken .end-fuse wird nicht mehr gezeichnet). */
+       Feedback 24.12.: kein Auto-Start mehr, die Endkarte bleibt stehen, bis jemand den Knopf drückt (Balken .end-fuse wird nicht mehr gezeichnet). */
     '<div class="row end-row">' + btn('end-credits', S.credits ? 'Abspann nochmal ▶' : 'Abspann ansehen ▶', 'pri end-go') + '</div>' +
     (typeof endExtra === 'function' ? endExtra() : '') +
     card('<h2>Euer Team: ' + tt + '</h2><p class="big">' + S.team + (R ? ' Wir-Aura' : ' Wir-Punkte') + '</p><div class="meter"><i style="width:' + pct + '%"></i></div><p class="muted">' + pct + ' Prozent der möglichen Punkte in den gemeinsamen Runden und im Finale.' + (S.pot ? ' Davon ' + (S.pot.W - S.pot.rest) + ' vor dem Finale aus der Teamkasse ausgezahlt.' : '') + '</p>') +
@@ -4255,11 +4717,11 @@ function vCreditsStub() {
     '<div class="row">' + btn('credits-again', 'Nochmal', 'pri') + btn('credits-quit', 'Spiel beenden') + '</div><div class="row"><button class="mini" data-a="credits-back">‹ Zur Endkarte</button></div>') + '</div>';
 }
 onView('credits', vCreditsStub, {full: true});
-/* Kein Auto-Start des Abspanns mehr (Niklas 24.12.): Die Endkarte wartet auf den Knopf „Abspann ansehen ▶“. S.creditsAuto bleibt als
+/* Kein Auto-Start des Abspanns mehr (Feedback 24.12.): Die Endkarte wartet auf den Knopf „Abspann ansehen ▶“. S.creditsAuto bleibt als
    Merker im Zustand (Kern setzt es beim Start des Abspanns), steuert aber nichts mehr. */
 function vRules() {
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spielregeln">' + card('<h2>So geht’s</h2><div class="rules">' +
-    '<p>Ihr spielt zu zweit oder mit bis zu acht Leuten an einem Gerät. Meistens liegt es zwischen euch, das eigentliche Spiel passiert in euren Gesprächen.</p>' +
+    '<p>Ihr spielt zu zweit oder mit bis zu acht Leuten an einem Gerät. Meistens liegt es zwischen euch, das eigentliche Spiel passiert in euren Gesprächen. Empfohlen ab 12 Jahren, das Thema Freaky erst ab 18.</p>' +
     '<div class="neu"><h3>Was ist neu in Version 6</h3><ul>' +
     '<li><b>Minuspunkte:</b> selten, immer mit Grund, nie unter ' + fmt(FLOOR) + '.</li>' +
     '<li><b>Teamkasse:</b> Wir-Punkte werden vor dem Finale ausgezahlt, die Hinteren bekommen mehr.</li>' +
@@ -4268,14 +4730,15 @@ function vRules() {
     '<li><b>Glücksrad:</b> einmal pro Person ruft die Zentrale an.</li>' +
     '<li><b>Serien:</b> Warm, Heiß, Kocht, Delivert. Ruhm, keine Punkte.</li></ul></div>' +
     '<h3>Agenten</h3><p>Am Start wählt jede Person ihren Agenten, zum Beispiel Agentin Sonnenschein, Agent Sumo, Agent Wheelie oder Grinsolini Zehennini. Tippt dazu auf das Bild.</p>' +
+    '<h3>Sitzplan</h3><p>Ab drei Personen könnt ihr am Start zeigen, wer wo sitzt. Das Gerät geht dann von Platz zu Platz. Wer wie oft drankommt, ändert sich dadurch nicht. Umgesetzt? Im Menü könnt ihr den Plan jederzeit ändern.</p>' +
     '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
     '<h3>Zwei Spiele gleichzeitig</h3><ul><li><b>Zusammen:</b> In manchen Runden sammelt ihr Wir-Punkte als Team. Sie landen in der Teamkasse.</li><li><b>Gegeneinander:</b> In anderen Runden und mit den geheimen Extras sammelt jede Person Agentenpunkte.</li></ul>' +
     '<h3>Geheime Missionen und Rollen</h3><p><b>Mach es wirklich. Aber so, dass es keiner merkt.</b> Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>' +
     '<ul><li><b>Mission:</b> Jede Person bekommt pro Akt heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
     '<li><b>Rolle:</b> Jede Person bekommt pro Akt heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
     '<h3>Geheimakte und Verdacht</h3><ul><li><b>Geheimakte:</b> Oben antippen, Namen wählen, gedrückt halten. So siehst du deine Mission und Rolle jederzeit nochmal.</li><li><b>Verdacht!</b> Tipp oben auf „Verdacht!“, wähle, wer wen verdächtigt, und tipp ein, was du für die Mission, die Rolle oder beides hältst. Die verdächtigte Person prüft. Jeder richtige Tipp: +2 für dich, die Sache fliegt auf. Jeder falsche: +1 für die verdächtigte Person. Zwei Verdachte pro Person und Akt.</li></ul>' +
-    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li></ul>' +
-    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li></ul>' +
+    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen.</li></ul>' +
+    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen. Nicht erwischt: +2 für den Imposter.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
     '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
     '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
@@ -4295,7 +4758,7 @@ function vMenu() {
   if (S.menu === 'confirm') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spiel beenden">' + card('<h2>Spiel beenden?</h2><p>Der aktuelle Spielstand geht verloren.</p><div class="row">' + backBtn('quit-no') + btn('quit-yes', 'Ja, beenden', 'pri') + '</div>') + '</div>';
   const diffs = optDiffs();
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Menü">' + card('<h2>Menü</h2><p class="muted">Themen: ' + modeNames() + (S.school ? ' · Schulmodus' : '') + '</p>' +
-    (diffs.length ? '<p class="muted optl">Einstellungen: ' + diffs.join(' · ') + '</p>' : '') + '<div class="row">' + btn('rules', 'Regeln') + btn('snd', 'Töne und Vibration: ' + (S.sound ? 'an' : 'aus')) + btn('fs', 'Vollbild an/aus') + '</div><div class="row">' + btn('quit', 'Spiel beenden') + '</div><div class="row">' + btn('menu-x', '‹ Zurück zum Spiel', 'pri') + '</div>') + '</div>';
+    (diffs.length ? '<p class="muted optl">Einstellungen: ' + diffs.join(' · ') + '</p>' : '') + '<div class="row">' + btn('rules', 'Regeln') + btn('snd', 'Töne und Vibration: ' + (S.sound ? 'an' : 'aus')) + (fsHide() ? '' : btn('fs', 'Vollbild an/aus')) + (multi() ? btn('seat-edit', seatOn() ? 'Sitzplan ändern' : 'Sitzplan festlegen') : '') + '</div><div class="row">' + btn('quit', 'Spiel beenden') + '</div><div class="row">' + btn('menu-x', '‹ Zurück zum Spiel', 'pri') + '</div>') + '</div>';
 }
 /* Tarnkappe vom Glücksrad: in diesem Akt kann die Person kein Verdacht treffen. */
 const cloaked = t => !!(S.flags && S.flags.cloak && S.flags.cloak.k === t && S.flags.cloak.act === S.act);
@@ -4348,7 +4811,7 @@ function view() {
   if (S.phase === 'actintro') return vActIntro();
   if (S.phase === 'debrief') return vDebrief();
   if (S.phase === 'final') return vFinal();
-  return {sync: vSync, who: vWho, scale: vScale, taboo: vWords, panto: vWords, back: vBack, lie: vLie, laugh: vLaugh, chain: vChain, five: vFive}[S.r.t]();
+  return {sync: vSync, who: vWho, scale: vScale, taboo: vWords, panto: vWords, back: vBack, lie: vLie, laugh: vLaugh, chain: vChain, five: vFive, impo: vImpo, stirn: vStirn, sell: vSell}[S.r.t]();
 }
 function render() {
   animNow = !!fx;
@@ -4379,39 +4842,60 @@ function onTick() {
   if (bar && bar.parentElement) bar.parentElement.classList.toggle('hot', hot);
   if (el) el.classList.toggle('hot', hot);
   if (hot && sec !== lastSec) { lastSec = sec; if (typeof heartbeat === 'function') heartbeat(); else beep(760, .06); }
+  emit('tick', r, left);
   if (left <= 0) { if (typeof buzzer === 'function') buzzer(); timeUp(); render(); }
 }
 
-/* Vollbild: schwebender Knopf oben rechts (nur auf breiten Bildschirmen, also am PC) und Eintrag im Spielmenü.
-   Schaltet den Browser in den Vollbildmodus, damit Tableiste und Adresszeile verschwinden. Esc oder der Knopf beenden ihn. */
+/* Vollbild auf allen Geräten: am PC ein schwebender Knopf oben rechts, auf Handy, Tablet und in kleinen Fenstern ein Knopf auf der
+   Startseite und in der Kopfleiste (fsInline), dazu der Eintrag im Spielmenü. Browser ohne Vollbild für Webseiten (iPhone) zeigen
+   stattdessen den Weg über den Home-Bildschirm. Läuft das Spiel schon als App, gibt es keinen Knopf. Esc oder der Knopf beenden. */
+const FS_ICON = on => '<svg class="fsi" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (on ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6') + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsCan = () => { const R = document.documentElement; return !!(R.requestFullscreen || R.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false; };
+const fsHide = () => navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const fsLabel = () => fsOn() ? 'Vollbild beenden' : 'Vollbild einschalten: Browserleisten ausblenden';
+/* Mit Text auf der Startseite, ohne Text (nur Symbol) in der Kopfleiste. */
+const fsInline = t => fsHide() ? '' : '<button class="mini fs-in' + (t ? '' : ' ico') + '" data-a="fs" aria-label="' + fsLabel() + '">' + FS_ICON(fsOn()) + (t ? '<span>' + (fsOn() ? 'Vollbild aus' : t) + '</span>' : '') + '</button>';
+let fsHelp = false;
 (function () {
   const D = document, R = D.documentElement;
-  function fsOn() { return !!(D.fullscreenElement || D.webkitFullscreenElement); }
-  function fsCan() { return !!(R.requestFullscreen || R.webkitRequestFullscreen) && (D.fullscreenEnabled !== false); }
-  function fsToggle() {
+  function toggle() {
     try {
-      if (fsOn()) { const x = D.exitFullscreen || D.webkitExitFullscreen; if (x) { const p = x.call(D); if (p && p.catch) p.catch(() => {}); } }
-      else { const r = R.requestFullscreen || R.webkitRequestFullscreen; if (r) { const p = r.call(R, {navigationUI: 'hide'}); if (p && p.catch) p.catch(() => {}); } }
-    } catch (e) { /* Browser ohne Vollbild: nichts tun */ }
+      if (fsOn()) { const x = D.exitFullscreen || D.webkitExitFullscreen; if (x) { const p = x.call(D); if (p && p.catch) p.catch(() => {}); } return false; }
+      if (!fsCan()) return help();
+      const r = R.requestFullscreen || R.webkitRequestFullscreen, p = r.call(R, {navigationUI: 'hide'});
+      if (p && p.catch) p.catch(() => { help(); render(); });
+    } catch (e) { return help(); }
+    return false;
   }
+  function help() { fsHelp = true; S.menu = false; return true; }
   let b = null;
   function paint() {
-    if (!b) return;
-    b.hidden = !fsCan();
-    b.classList.toggle('on', fsOn());
-    b.textContent = fsOn() ? '✕ Vollbild aus' : '⛶ Vollbild';
-    b.setAttribute('aria-label', fsOn() ? 'Vollbild beenden' : 'Vollbild einschalten: Browserleisten ausblenden');
+    if (b) {
+      b.hidden = fsHide(); b.classList.toggle('on', fsOn());
+      b.innerHTML = FS_ICON(fsOn()) + '<span>' + (fsOn() ? 'Vollbild aus' : 'Vollbild') + '</span>'; b.setAttribute('aria-label', fsLabel());
+    }
+    D.querySelectorAll('.fs-in').forEach(x => { x.setAttribute('aria-label', fsLabel()); x.innerHTML = FS_ICON(fsOn()) + (x.classList.contains('ico') ? '' : '<span>' + (fsOn() ? 'Vollbild aus' : 'Vollbild') + '</span>'); });
   }
   function mount() {
     if (b || !D.body) return;
     b = D.createElement('button'); b.id = 'fsbtn'; b.type = 'button'; b.className = 'mini fsbtn';
-    b.addEventListener('click', e => { e.preventDefault(); fsToggle(); });
+    b.addEventListener('click', e => { e.preventDefault(); if (toggle()) render(); });
     D.body.appendChild(b); paint();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', mount); else mount();
   D.addEventListener('fullscreenchange', paint); D.addEventListener('webkitfullscreenchange', paint);
-  if (typeof onAct === 'function') onAct('fs', () => { fsToggle(); return false; }, {nosnap: true});
-  window.FS = {on: fsOn, can: fsCan, toggle: fsToggle};
+  onAct('fs', () => toggle(), {nosnap: true});
+  onAct('fs-x', () => { fsHelp = false; }, {nosnap: true});
+  onOverlay(() => {
+    if (!fsHelp) return '';
+    const ios = /iPhone|iPod|iPad/.test(navigator.userAgent);
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Vollbild">' + card('<h2>Vollbild</h2>' + (ios ?
+      '<p>Dieser Browser lässt bei Webseiten kein Vollbild zu. So geht es trotzdem ohne Leisten:</p><ol class="fsol"><li>Öffnet das Spiel in Safari.</li><li>Tippt auf <b>Teilen</b> (Quadrat mit Pfeil nach oben).</li><li>Wählt <b>Zum Home-Bildschirm</b> und dann <b>Hinzufügen</b>.</li><li>Startet das Spiel über das neue Symbol.</li></ol>' :
+      '<p>In diesem Fenster ist Vollbild gesperrt. Öffnet das Spiel direkt im Browser, zum Beispiel in Chrome oder Safari, und tippt dort nochmal auf „Vollbild“.</p>') +
+      '<div class="row">' + btn('fs-x', 'Verstanden', 'pri') + '</div>') + '</div>';
+  });
+  window.FS = {on: fsOn, can: fsCan, toggle};
 })();
 /* ---------- Glücksrad (Modul, Konzept 2.6, KORREKTUR.md „Glücksrad: 12 Felder“) ---------- */
 /* Einmal pro Partie ruft die Zentrale jede Person an: Vollbild, Rad mit 12 Feldern à 30°.
@@ -6314,7 +6798,7 @@ function crSlideFame() {
 function crSlideTitles(T) {
   return '<ul class="cr-titles' + (T.length >= 7 ? ' cr-many' : '') + '">' + T.map((t, i) => '<li style="--i:' + i + '">' + crAv(t.k, 40) + '<span><b class="cr-ttl">' + crEsc(t.title) + '</b><span class="cr-nm">' + crN(t.k) + '</span><small>' + crEsc(t.why || '') + '</small></span></li>').join('') + '</ul>';
 }
-/* Alle Folien: {id, html}. Folien ohne Daten fallen weg. Niklas 24.12.: keine Folienzeit mehr, jede Folie bleibt stehen, bis jemand weitertippt. */
+/* Alle Folien: {id, html}. Folien ohne Daten fallen weg. Feedback 24.12.: keine Folienzeit mehr, jede Folie bleibt stehen, bis jemand weitertippt. */
 function crSlides() {
   const wl = crWL(), out = [];
   /* Namens-Chips brechen um (auf 375 px passen 3 bis 4 in eine Zeile); ab 6 Personen kleiner */
@@ -6336,7 +6820,7 @@ function crReelHtml() {
     '<div class="cr-dots" aria-hidden="true">' + sl.map(() => '<i></i>').join('') + '</div>';
 }
 /* Folienlauf: Folie i zeigen, Animationen starten. Weiter nur per Tipp/Klick (Folie oder „Weiter ›“) oder Taste (Enter, Leertaste, Pfeil rechts);
-   Esc überspringt. Kein Auto-Weiter mehr (Niklas 24.12.): Einblendungen innerhalb der Folie laufen, die Folie selbst bleibt stehen. */
+   Esc überspringt. Kein Auto-Weiter mehr (Feedback 24.12.): Einblendungen innerhalb der Folie laufen, die Folie selbst bleibt stehen. */
 function crReelStart() {
   const reel = document.getElementById('cr-reel');
   if (!reel) return;
@@ -6413,7 +6897,7 @@ function crAnimate(s, red) {
 }
 
 /* ================= Finisher (Stufe finisher) =================
-   Die Szene läuft als Film (5 s, oder per Tipp verkürzt). Niklas 24.12.: Nach dem Ende bleibt das Endbild (Krone, „Tippen zum Weitermachen“)
+   Die Szene läuft als Film (5 s, oder per Tipp verkürzt). Feedback 24.12.: Nach dem Ende bleibt das Endbild (Krone, „Tippen zum Weitermachen“)
    stehen, bis jemand tippt oder Enter, Leertaste, Esc drückt; erst dann kommt das Poster. 350 ms Karenz gegen den Doppeltipp, der die Szene
    gerade erst abgekürzt hat. Ohne Finisher-Modul oder ohne Verlierer (alle gleichauf) geht es direkt zum Poster. */
 function crFinStart() {
@@ -6662,7 +7146,7 @@ function act(a, v) {
   const r = S.r, M = S.names && S.names.length > 2;
   switch (a) {
     case 'start': readSetup(); H = []; newGame(); beep(880, .08); buzz(40); break;
-    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); break; }
+    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); seatResize(); break; }
     case 'pick-ag': readSetup(); S.pick = +v; break;
     case 'pick-x': S.pick = null; break;
     case 'ag': if (S.pick !== null && AG[v]) { const pk = S.pick; S.ag[pk] = v; S.ag = fixAg(S.names.length, S.ag); beep(880, .08); buzz(30); S.pick = null; emit('agentPicked', pk, v); } S.pick = null; break;
@@ -6959,6 +7443,82 @@ function unlockAudio() {
 document.addEventListener('pointerdown', () => { unlockAudio(); keepAwake(); }, {once: true, passive: true});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock !== null) keepAwake(); });
 
+/* ---------- Kurz-Intro (seit 25.12.2026): Spielprinzip in fünf Szenen, knapp 20 Sekunden ---------- */
+/* Läuft beim allerersten Öffnen auf einem Gerät einmal von selbst (Merker im Browser), danach über den Knopf „Intro“ auf der Startseite.
+   Hängt direkt am body, damit ein Neuzeichnen des Spiels die Animation nicht neu startet. Tippen = weiter, linkes Drittel = zurück,
+   „Überspringen“ oder Esc = Ende. Die letzte Szene bleibt stehen, bis man „Los geht’s“ tippt. */
+const INTRO_KEY = 'doppelagenten-intro';
+(function () {
+  const D = document;
+  let el = null, k = 0, t = 0, tick = 0, back = null;
+  const crew = n => { const l = S && Array.isArray(S.ag) ? S.ag.slice() : []; AGS.forEach(a => { if (!l.includes(a)) l.push(a); }); return l.slice(0, n); };
+  const w = (cls, d, html) => '<span class="' + cls + '" style="--d:' + d + 's">' + html + '</span>';
+  const SC = [
+    {s: 3.4, c: 'yel', h: '2 bis 8 Agenten, ein Gerät', p: 'Ihr sitzt zusammen und gebt es reihum weiter.',
+      v: () => '<div class="in-row">' + crew(4).map((a, i) => w('in-pop', .15 + i * .16, avId(a, 76))).join('') + '</div>' + w('in-phone', .9, '📱')},
+    {s: 4, c: 'sky', h: 'Ihr spielt kurze Runden', p: 'Mal alle zusammen für <nobr>Wir-Punkte</nobr>, mal jeder für sich.',
+      v: () => '<div class="in-cards">' + ['taboo', 'stirn', 'panto', 'impo', 'sell', 'laugh'].map((x, i) => w('in-card', .1 + i * .15, '<i>' + TYPES[x].icon + '</i><b>' + TYPES[x].name + '</b>')).join('') + '</div>'},
+    {s: 4.6, c: 'dark', h: 'Nebenbei: geheime Aufträge', p: 'Erfülle deinen unauffällig. Wer dich durchschaut, ruft „Verdacht!“',
+      v: () => w('in-file', .1, '<small>Dein Auftrag</small>Bring jemanden dazu, „Urlaub“ zu sagen.') + w('in-stamp', .8, 'Geheim') + w('in-catch', 2.3, 'Verdacht!')},
+    {s: 4, c: 'hot', h: 'Ihr streitet um Punkte', p: 'Einspruch! Alle stimmen ab. Wird es knapp, entscheidet ein Duell.',
+      v: () => { const c = crew(2); return '<div class="in-vs">' + w('in-l', .1, avId(c[0], 104)) + w('in-boom', .55, 'VS') + w('in-r', .1, avId(c[1], 104)) + '</div>'; }},
+    {s: 3, c: 'yel', h: 'Das Finale entscheidet', p: 'Wer am Ende die meisten Agentenpunkte hat, gewinnt.',
+      v: () => { const c = crew(3); return '<div class="in-pod">' + [[1, 2, 62], [0, 1, 104], [2, 3, 50]].map(([i, n, h], j) => '<div>' + w('in-pop', .5 + [.15, .35, 0][j], (n === 1 ? '<em>👑</em>' : '') + avId(c[i], 66)) + w('in-step', [.15, .3, 0][j], '<b style="height:' + h + 'px">' + n + '</b>') + '</div>').join('') + '</div>'; }}
+  ];
+  function show(n) {
+    k = Math.max(0, Math.min(SC.length - 1, n)); t = 0;
+    const x = SC[k], last = k === SC.length - 1;
+    el.className = 'intro-ov c-' + x.c;
+    el.querySelector('.in-sc').innerHTML = '<div class="in-v" aria-hidden="true">' + x.v() + '</div><div class="in-t"><h2>' + x.h + '</h2><p>' + x.p + '</p></div>';
+    const b = el.querySelector('.in-go'); b.textContent = last ? 'Los geht’s' : 'Weiter'; b.classList.toggle('on', last);
+    el.querySelector('.in-skip').hidden = last;
+    bars();
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive) beep(last ? 880 : 520 + k * 60, .07, 'triangle');
+  }
+  function bars() { el.querySelectorAll('.in-bars i').forEach((b, i) => { b.style.transform = 'scaleX(' + (i < k ? 1 : i > k ? 0 : Math.min(1, t / SC[k].s)) + ')'; }); }
+  function step() {
+    if (!el || D.hidden) return;
+    t += .1; bars();
+    if (t >= SC[k].s) { if (k < SC.length - 1) show(k + 1); else { clearInterval(tick); tick = 0; } }
+  }
+  function next() { if (k < SC.length - 1) show(k + 1); else close(); }
+  function close() {
+    if (!el) return;
+    clearInterval(tick); tick = 0; el.remove(); el = null; D.documentElement.classList.remove('intro-on');
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* ohne Speicher */ }
+    const b = back && back.isConnected ? back : D.querySelector('[data-a=intro]'); if (b) b.focus({preventScroll: true});
+  }
+  function open() {
+    if (el) return;
+    back = D.activeElement; el = D.createElement('div');
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Kurz-Intro: So funktioniert das Spiel');
+    el.innerHTML = '<div class="in-top"><div class="in-bars">' + SC.map(() => '<span><i></i></span>').join('') + '</div><button type="button" class="in-skip">Überspringen</button></div><div class="in-sc" aria-live="polite"></div><button type="button" class="in-go">Weiter</button>';
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('.in-skip')) return close();
+      if (e.target.closest('.in-go')) return next();
+      if (e.clientX < innerWidth / 3) show(k - 1); else if (k < SC.length - 1) next();
+      if (!tick) tick = setInterval(step, 100);
+    });
+    D.body.appendChild(el); D.documentElement.classList.add('intro-on');
+    show(0); el.querySelector('.in-go').focus({preventScroll: true}); clearInterval(tick); tick = setInterval(step, 100);
+  }
+  /* Solange das Intro läuft, gehören alle Tasten ihm (sonst startet die Leertaste das Lauf-Spiel dahinter). */
+  window.addEventListener('keydown', e => {
+    if (!el) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); if (k < SC.length - 1) next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(k - 1); if (!tick) tick = setInterval(step, 100); }
+    else if (e.key === 'Tab') { e.preventDefault(); const s = el.querySelector('.in-skip'), g = el.querySelector('.in-go'); (D.activeElement === g && !s.hidden ? s : g).focus(); }
+  }, true);
+  onAct('intro', () => { open(); return false; }, {nosnap: true});
+  hook('boot', () => {
+    if (S.phase !== 'start' || /[?&]test\b/.test(location.search)) return;
+    let seen = true; try { seen = !!localStorage.getItem(INTRO_KEY); } catch (e) { /* ohne Speicher nie von selbst */ }
+    if (!seen) setTimeout(open, 250);
+  });
+})();
 /* ---------- Start ---------- */
 function boot(d) {
   const ls = load(), hd = d && d.v === 4 ? d : null;
@@ -6972,6 +7532,8 @@ function boot(d) {
   if (!S.addons) S.addons = {mis: true, role: true};
   if (S.pick === undefined) S.pick = null;
   if (S.school === undefined) S.school = false;
+  if (S.seat === undefined) S.seat = null;
+  S.seatEdit = null;
   /* Einstellungen: fehlende Felder bei alten Ständen ergänzen; Schulmodus zieht den sanften Modus nach. */
   S.opt = fixOpt(S.opt);
   if (S.school) S.opt.soft = true;
