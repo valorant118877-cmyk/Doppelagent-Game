@@ -1064,6 +1064,9 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .age{display:inline-block;padding:5px 13px;border:3px solid var(--line);border-radius:999px;background:var(--yel);color:var(--plum);font-weight:800;font-size:16px;box-shadow:2px 2px 0 var(--line)}
 .fsol{padding-left:1.3em;margin:8px 0}
 .fsol li{margin:6px 0}
+/* Absender unter dem Titel */
+.von{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-weight:700;font-size:16px;line-height:1.25}
+.von svg{width:28px;height:28px;flex:none}
 /* Finisher (Modul 89-finisher.js): Bühne liegt im Abspann-Bildschirm (.cr-scr, z 5), kein eigenes z-index darüber.
    Nur transform und opacity bewegen sich; will-change nur auf den Figuren, solange die Szene läuft (.fn-live). */
 .fn-stage{position:absolute;inset:0;overflow:hidden;color:#fff;background-color:#2b1238;
@@ -4415,7 +4418,7 @@ function vStart() {
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
     '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
   const school = !!S.school, mlist = Object.keys(MODES).filter(m => !(school && m === 'freaky'));
-  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
+  return '<section class="intro"><h1>Doppelagenten</h1><p class="von"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#042c53"/><path d="M255 698C340 505 400 450 442 450C470 450 492 475 512 512C535 555 555 574 582 574C630 574 690 500 769 326" fill="none" stroke="#1d9e75" stroke-width="68" stroke-linecap="round"/><circle cx="769" cy="326" r="68" fill="#1d9e75"/></svg><span>Von den Machern von Berufspfad</span></p><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
   card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
