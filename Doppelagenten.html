@@ -1021,6 +1021,9 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .du-hint{font-weight:800;font-size:15px;opacity:.75}
 .du-hint2{font-weight:800;font-size:16px;margin:4px 0;color:var(--plum)}
 .du-big{font-family:var(--f-display);font-size:clamp(36px,11vw,72px);line-height:1.05}
+.du-pips{display:flex;gap:10px;justify-content:center}
+.du-pips i{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;box-sizing:border-box;opacity:.5}
+.du-pips i.on{background:currentColor;opacity:1}
 .g-react.wait .du-zone{background:var(--red);color:#fff}
 .g-react.go .du-zone{background:#2fbf71;color:var(--plum)}
 .g-react.bad .du-zone{background:#8a2a22;color:#fff}
@@ -5574,12 +5577,13 @@ onView('wheel', vWheel, {full: true});
 const DU_SIM = ['tap', 'react', 'rope', 'swipe'], DU_SEQ = ['stop', 'nums', 'memory', 'sprint'];
 const DU_LAND = '(orientation: landscape) and (min-width: 700px)';
 const DU_ARROW = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 88 50H66v42H34V50H12z"/></svg>';
-/* dur = Sekunden pro Spiel (bei nacheinander: pro Person); mit S.opt.slowT × 1,5. Texte mit {s} bekommen die echte Sekundenzahl. */
+/* dur = Sekunden pro Spiel (bei nacheinander: pro Person); mit S.opt.slowT × 1,5. Texte mit {s} bekommen die echte Sekundenzahl.
+   lbl = eigene Daueranzeige, wenn „x s“ nicht passt (Reaktion: drei Runden; Merk dich: Zeit startet nach jeder Folge neu). */
 const DU_G = {
   tap: {name: 'Tipp-Schlacht', one: '{s} Sekunden lang so oft tippen wie möglich.', dur: 5, sim: true, unit: 'Tipps', dec: 0,
     how: ['Auf „Jetzt!“ geht es los.', 'Tipp {s} Sekunden lang so oft du kannst in deine Hälfte.', 'Wer öfter getippt hat, gewinnt.']},
-  react: {name: 'Reaktion', one: 'Warten, bis es grün wird. Wer zuerst tippt, gewinnt. Zu früh heißt verloren.', dur: 5, sim: true, unit: 'ms', dec: 0, low: true, nobar: true,
-    how: ['Beide Hälften sind rot: Finger bereit, aber nicht tippen.', 'Irgendwann in den nächsten Sekunden wird es grün.', 'Wer dann zuerst tippt, gewinnt; wer zu früh tippt, hat verloren.']},
+  react: {name: 'Reaktion', one: 'Drei Runden: Warten, bis es grün wird. Wer zuerst tippt, holt die Runde. Zu früh heißt Runde weg.', dur: 15, lbl: '3 Runden', sim: true, unit: 'Runden', dec: 0,
+    how: ['Beide Hälften sind rot: Finger bereit, aber nicht tippen.', 'Irgendwann wird es grün. Wer dann zuerst tippt, holt die Runde; wer zu früh tippt, schenkt sie her.', 'Es gibt drei Runden. Wer mehr Runden holt, gewinnt.']},
   rope: {name: 'Seilziehen', one: 'Beide tippen wie wild. Zieh den Knoten über deine Linie.', dur: 10, sim: true, unit: 'Züge', dec: 0,
     how: ['Jeder Tipp zieht den Knoten ein Stück zu dir.', 'Zieh ihn über deine gestrichelte Linie.', 'Nach {s} Sekunden gewinnt, wer den Knoten auf seiner Seite hat.']},
   swipe: {name: 'Wisch-Duell', one: 'Pfeile zeigen Richtungen. {s} Sekunden mitwischen, mehr richtige gewinnt.', dur: 8, sim: true, unit: 'richtig', dec: 0,
@@ -5588,8 +5592,8 @@ const DU_G = {
     how: ['Drück auf den Knopf und halte ihn.', 'Lass genau bei 5,00 Sekunden los, ohne Uhr, nur nach Gefühl.', 'Wer näher dran ist, gewinnt.']},
   nums: {name: 'Zahlenjagd', one: 'Tipp 1 bis 9 in der richtigen Reihenfolge an. Schneller gewinnt.', dur: 10, sim: false, unit: 's', dec: 2, low: true,
     how: ['Neun Zahlen liegen durcheinander.', 'Tipp 1, 2, 3 … bis 9 der Reihe nach an.', 'Falsche Zahl kostet eine halbe Sekunde; schneller gewinnt.']},
-  memory: {name: 'Merk dich', one: 'Eine Farbfolge aufleuchten sehen und nachtippen. Längere Folge gewinnt.', dur: 10, sim: false, unit: 'Farben', dec: 0,
-    how: ['Vier Farbfelder leuchten nacheinander auf.', 'Tipp die Folge in derselben Reihenfolge nach.', 'Klappt es, wird die Folge länger; die längere Folge gewinnt.']},
+  memory: {name: 'Merk dich', one: 'Eine Farbfolge aufleuchten sehen und nachtippen. Längere Folge gewinnt.', dur: 10, lbl: '{s} s je Folge', sim: false, unit: 'Farben', dec: 0,
+    how: ['Vier Farbfelder leuchten nacheinander auf.', 'Tipp die Folge in derselben Reihenfolge nach. Dafür hast du {s} Sekunden.', 'Klappt es, wird die Folge länger und die Zeit startet neu. Die längere Folge gewinnt.']},
   sprint: {name: 'Sprint', one: 'Der Lauf aus der Lobby, {s} Sekunden pro Person. Wer weiter kommt, gewinnt.', dur: 8, sim: false, unit: 'm', dec: 0,
     how: ['Tipp zum Starten und zum Springen, wie in der Lobby.', 'Du hast {s} Sekunden; ein Hindernis beendet den Lauf früher.', 'Wer weiter kommt, gewinnt.']}
 };
@@ -5725,7 +5729,7 @@ function duChamp() {
 }
 function duPick() {
   const d = S.duel, p = duPicker(), s = p.s;
-  const dur = g => g.sim ? duDur(g) + ' s' : '2 × ' + duDur(g) + ' s';
+  const dur = g => g.lbl ? duTxt(g.lbl, g) : g.sim ? duDur(g) + ' s' : '2 × ' + duDur(g) + ' s';
   const who = p.k !== null ? '<p>' + av(p.k, 24) + ' <b>' + N(p.k) + '</b> hat die Rückfahrkarte, tritt an und sucht das Spiel aus.</p>' : '<p>' + listN(d[s]) + (d[s].length > 1 ? ', sucht euch eins aus.' : ', such dir eins aus.') + '</p>';
   return '<p class="du-kicker">' + duSideName(s) + ' · ' + duClaim(s) + '</p><h2>Welches Spiel?</h2>' + who +
     '<div class="col du-games">' + d.offer.map(id => { const g = DU_G[id]; if (!g) return ''; return '<button class="du-game" data-a="duel-pick" data-v="' + id + '"><b>' + g.name + '</b><span>' + duTxt(g.one, g) + '</span><em class="' + (g.sim ? 'sim' : 'seq') + '"><i></i>' + (g.sim ? 'gleichzeitig' : 'nacheinander') + ' · ' + dur(g) + '</em></button>'; }).join('') + '</div>' + duCoinBtn();
@@ -5738,7 +5742,7 @@ function duHow() {
     '<p><b>' + B + '</b> sitzt gegenüber und nimmt die Hälfte, die richtig herum vor ' + B + ' liegt; <b>' + A + '</b> die andere.</p><p class="muted">Am PC: Taste <b>A</b> für ' + A + ', Taste <b>L</b> für ' + B + '. Im Querformat liegen die Hälften nebeneinander.</p>' :
     '<div class="du-prev seq"><div class="pv a" style="--c:' + C.a + '"><small>1.</small>' + who(ca, 'a') + '</div><div class="pv b" style="--c:' + C.b + '"><small>2.</small>' + who(cb, 'b') + '</div></div>' +
     '<p>Erst <b>' + A + '</b>, dann <b>' + B + '</b>: gleiche Aufgabe, gleiche Zeit, dazwischen wird das Gerät weitergegeben.</p><p class="muted">Am PC: ' + (d.game === 'nums' ? 'Zifferntasten oder Maus' : d.game === 'memory' ? 'Tasten 1 bis 4 oder Maus' : 'Leertaste oder Maus') + '.</p>';
-  return '<p class="du-kicker">' + (g.sim ? 'Gleichzeitig' : 'Nacheinander') + ' · ' + duDur(g) + ' s' + (g.sim ? '' : ' pro Person') + '</p><h2>' + g.name + '</h2><ol class="how">' + g.how.map(x => '<li>' + duTxt(x, g) + '</li>').join('') + '</ol>' + ctrl +
+  return '<p class="du-kicker">' + (g.sim ? 'Gleichzeitig' : 'Nacheinander') + ' · ' + (g.lbl ? duTxt(g.lbl, g) : duDur(g) + ' s' + (g.sim ? '' : ' pro Person')) + '</p><h2>' + g.name + '</h2><ol class="how">' + g.how.map(x => '<li>' + duTxt(x, g) + '</li>').join('') + '</ol>' + ctrl +
     '<div class="row">' + btn('duel-go', g.sim ? 'Countdown starten' : A + ' startet', 'pri') + '</div>' + duCoinBtn();
 }
 const duScoreTxt = (sc, g) => sc && typeof sc.v === 'number' && isFinite(sc.v) ? duNum(sc.v, g.dec) + ' ' + g.unit + (sc.t ? ' (' + esc(sc.t) + ')' : '') : esc(sc && sc.t || '—');
@@ -5760,7 +5764,7 @@ function duResult() {
   const box = s => {
     const v = r[s], t = r['t' + s], isN = typeof v === 'number' && isFinite(v);
     return '<div class="du-sc s' + s + (s === w && r.winner ? ' win' : '') + '"><div class="du-avs">' + (d.champ[s] !== null ? av(d.champ[s], 40) : d[s].map(k => av(k, 28)).join('')) + '</div><span class="du-nm">' + (d.champ[s] !== null ? N(d.champ[s]) : duSideName(s)) + '</span>' +
-      (isN ? '<b class="n" data-du-n="' + v + '" data-dec="' + (g ? g.dec : 0) + '">' + duNum(v, g ? g.dec : 0) + '</b><span class="u">' + (g ? g.unit : '') + (t ? ' · ' + esc(t) : '') + '</span>' : '<b class="n t">' + esc(t || '—') + '</b>') +
+      (isN ? '<b class="n" data-du-n="' + v + '" data-dec="' + (g ? g.dec : 0) + '">' + duNum(v, g ? g.dec : 0) + '</b><span class="u">' + (r.unit || (g ? g.unit : '')) + (t ? ' · ' + esc(t) : '') + '</span>' : '<b class="n t">' + esc(t || '—') + '</b>') +
       (!r.nobar && isN ? '<div class="du-bar"><i style="--w:' + duBarW(s) + '%"></i></div>' : '') + '</div>';
   };
   const score = r.coin ? '' : '<div class="du-score">' + box('a') + box('b') + '</div>';
@@ -5872,13 +5876,15 @@ function duInput(el, h) {
   D.blur = () => { if (!D || D.done) return; const open = [...D.ptr.entries()]; D.ptr.clear(); open.forEach(([id, p]) => { if (h.up) h.up(p.z, {clientX: p.x, clientY: p.y, timeStamp: performance.now(), pointerId: id}, p); }); if (h.keyup) h.keyup('space', {code: 'Space', key: ' '}); };
   document.addEventListener('gesturestart', D.gest); window.addEventListener('blur', D.blur);
 }
-/* Hartes Ende für jedes Spiel. show: Balken und Sekunden sichtbar, Ticks in den letzten drei Sekunden. */
+/* Hartes Ende für jedes Spiel. show: Balken und Sekunden sichtbar, Ticks in den letzten drei Sekunden.
+   D.hold = true hält die Uhr auf voller Zeit an; mit D.hold = false läuft sie von vorn los (Merk dich: neue Zeit für jede Folge). */
 function duClock(ms, show, onEnd) {
   const bar = document.getElementById('du-tb'), tt = document.getElementById('du-tt');
   D.endAt = performance.now() + ms;
   let last = Math.ceil(ms / 1000) + 1;
   const upd = () => {
     if (!D) return;
+    if (D.hold) D.endAt = performance.now() + ms;
     const left = Math.max(0, D.endAt - performance.now()), s = Math.ceil(left / 1000);
     if (show) { if (bar) bar.style.transform = 'scaleX(' + (left / ms) + ')'; if (tt) tt.textContent = s + ' s'; if (s !== last && s <= 3 && s > 0) beep(760, .06); }
     last = s;
@@ -5928,27 +5934,47 @@ const DU_GAMES = {
     duInput(el, {down: hit, key: k => { if (k === 'a' || k === 'b') hit(k); }});
     duClock(duMs(g), true, () => c.done({a: cnt.a, b: cnt.b}));
   }},
+  /* Drei Runden, jede mit eigener Wartezeit aus dem Seed. Wer mehr Runden holt, gewinnt. Steht es danach gleich (Runde ohne Tipp), gibt es bis zu zwei Entscheidungsrunden. */
   react: {mount(el, c) {
-    const rng = duRng(S.duel.seed), delay = 1000 + Math.floor(rng() * 3000);
-    el.innerHTML = duZones((z, k) => duWho(k) + '<b class="du-big" id="du-m-' + z + '">Warte …</b><span class="du-hint">Erst bei Grün tippen</span>');
+    const rng = duRng(S.duel.seed), R = 3, win = {a: 0, b: 0}, best = {a: null, b: null};
+    el.innerHTML = duZones((z, k) => duWho(k) + '<b class="du-big" id="du-m-' + z + '">Warte …</b><span class="du-pips" id="du-p-' + z + '">' + '<i></i>'.repeat(R) + '</span><span class="du-hint">Erst bei Grün tippen</span>');
     el.classList.add('noclock', 'wait');
-    let green = 0;
+    const gn = el.querySelector('.du-gn');
+    let green = 0, rd = 0, open = false;
     const msg = (z, t) => { const m = document.getElementById('du-m-' + z); if (m) m.textContent = t; };
-    const end = (r, ms) => { D.done = true; duT(() => c.done(r), ms); };
+    const pip = z => { const p = document.getElementById('du-p-' + z), i = p && p.children[win[z] - 1]; if (i) { i.classList.add('on'); duPulse(i); } };
+    const res = () => { const r = {a: win.a, b: win.b}; ['a', 'b'].forEach(z => { r['t' + z] = best[z] === null ? null : 'beste Zeit ' + best[z] + ' ms'; }); return r; };
+    const foul = () => { el.classList.add('bad'); if (typeof buzzer === 'function') buzzer(); else sad(); buzz([200]); };
+    const close = w => {
+      open = false;
+      if (w) { win[w]++; pip(w); }
+      if (rd < R || (win.a === win.b && rd < R + 2)) duT(start, 1400);
+      else { D.done = true; duT(() => c.done(res()), 1100); }
+    };
+    const start = () => {
+      if (!D || D.done) return;
+      rd++; green = 0; open = true; const my = rd;
+      el.classList.remove('go', 'bad'); el.classList.add('wait');
+      msg('a', 'Warte …'); msg('b', 'Warte …');
+      if (gn) gn.textContent = rd > R ? 'Entscheidung' : 'Runde ' + rd + ' von ' + R;
+      duT(() => {
+        if (!D || D.done || !open || my !== rd) return;
+        green = performance.now(); el.classList.remove('wait'); el.classList.add('go'); msg('a', 'JETZT!'); msg('b', 'JETZT!'); beep(990, .2); buzz([40]);
+        duT(() => { if (D && !D.done && open && my === rd) { msg('a', 'Keiner?'); msg('b', 'Keiner?'); close(null); } }, 3000);
+      }, 1000 + Math.floor(rng() * 3000));
+    };
     const hit = z => {
+      if (!open) return;
       const o = z === 'a' ? 'b' : 'a';
-      if (!green) { msg(z, 'Zu früh!'); msg(o, 'Gewonnen!'); el.classList.add('bad'); if (typeof buzzer === 'function') buzzer(); else sad(); buzz([200]); const r = {a: null, b: null, winner: o}; r['t' + z] = 'Fehlstart'; r['t' + o] = 'abgewartet'; end(r, 1000); return; }
+      if (!green) { msg(z, 'Zu früh!'); msg(o, 'Punkt!'); foul(); close(o); return; }
       const ms = Math.round(performance.now() - green);
-      if (ms < 80) { msg(z, 'Geraten!'); msg(o, 'Gewonnen!'); el.classList.add('bad'); if (typeof buzzer === 'function') buzzer(); else sad(); buzz([200]); const r = {a: null, b: null, winner: o}; r['t' + z] = 'geraten, ' + ms + ' ms'; r['t' + o] = 'abgewartet'; end(r, 1000); return; }
+      if (ms < 80) { msg(z, 'Geraten!'); msg(o, 'Punkt!'); foul(); close(o); return; }
       msg(z, ms + ' ms'); msg(o, 'Zu langsam'); beep(990, .12); buzz([30]);
-      const r = {a: null, b: null, winner: z}; r[z] = ms; r['t' + o] = 'zu langsam'; end(r, 1000);
+      if (best[z] === null || ms < best[z]) best[z] = ms;
+      close(z);
     };
     duInput(el, {down: hit, key: k => { if (k === 'a' || k === 'b') hit(k); }});
-    duT(() => {
-      if (!D || D.done) return;
-      green = performance.now(); el.classList.remove('wait'); el.classList.add('go'); msg('a', 'JETZT!'); msg('b', 'JETZT!'); beep(990, .2); buzz([40]);
-      duT(() => { if (D && !D.done) { msg('a', 'Keiner?'); msg('b', 'Keiner?'); end({a: null, b: null, ta: 'kein Tipp', tb: 'kein Tipp', winner: null}, 900); } }, 3000);
-    }, delay);
+    start();
   }},
   rope: {mount(el, c) {
     const g = DU_G.rope, LIM = 12, cnt = {a: 0, b: 0}; let pos = 0;
@@ -6031,9 +6057,9 @@ const DU_GAMES = {
     const lit = (n, ms) => { pads[n].classList.add('lit'); beep(TONES[n], ms / 1000 * .9, 'triangle', .08); duT(() => pads[n].classList.remove('lit'), ms); };
     const show = () => {
       if (!D || D.done) return;
-      input = false; if (m) m.textContent = 'Merk dir die Folge …'; if (lab) lab.textContent = 'Folge: ' + L;
+      input = false; D.hold = true; if (m) m.textContent = 'Merk dir die Folge …'; if (lab) lab.textContent = 'Folge: ' + L;
       for (let j = 0; j < L; j++) duT(() => lit(seq[j], 300), 400 + j * 420);
-      duT(() => { if (D && !D.done) { input = true; i = 0; if (m) m.textContent = 'Jetzt du!'; } }, 400 + L * 420);
+      duT(() => { if (D && !D.done) { input = true; i = 0; D.hold = false; if (m) m.textContent = 'Jetzt du!'; } }, 400 + L * 420);
     };
     const fin = () => { D.done = true; input = false; duT(() => c.done({v: best, t: null}), 900); };
     const tap = (z, e) => {
@@ -6041,11 +6067,12 @@ const DU_GAMES = {
       const n = +p.dataset.n;
       if (n === seq[i]) {
         lit(n, 200); i++;
-        if (i === L) { best = L; L++; input = false; if (m) m.textContent = 'Richtig!'; buzz([30]); if (L > seq.length) { fin(); return; } duT(show, 600); }
+        if (i === L) { best = L; L++; input = false; D.hold = true; if (m) m.textContent = 'Richtig! Neue Zeit.'; buzz([30]); if (L > seq.length) { fin(); return; } duT(show, 600); }
       } else { input = false; if (m) m.textContent = 'Falsch. ' + best + ' geschafft.'; sad(); buzz([200]); duFlash(el.querySelector('.du-pads'), false); fin(); }
     };
     duInput(el, {down: tap, key: k => { if (/^[1-4]$/.test(k)) tap('s', {target: pads[+k - 1]}); }});
-    duT(show, 300);
+    /* Die Uhr steht, solange die Folge gezeigt wird, und startet für jede Folge neu: So bleibt genug Zeit für eine lange Serie. */
+    D.hold = true; duT(show, 300);
     duClock(duMs(g), true, () => { if (!D || D.done) return; if (m) m.textContent = 'Zeit um! ' + best + ' geschafft.'; fin(); });
   }},
   sprint: {mount(el, c) {
@@ -6082,7 +6109,7 @@ function duMountGame(el) {
   const d = S.duel, g = DU_GAMES[d.game];
   const bail = () => setTimeout(() => { if (S.duel && S.phase === 'duel' && S.duel.stage === 'play') { S.duel.result = {a: null, b: null, winner: null, nobar: true}; S.duel.stage = 'result'; render(); } }, 0);
   if (!g) { bail(); return; }
-  D = {timers: [], key: null, keyUp: null, gest: null, blur: null, unmount: null, done: false, ptr: new Map(), endAt: 0};
+  D = {timers: [], key: null, keyUp: null, gest: null, blur: null, unmount: null, done: false, ptr: new Map(), endAt: 0, hold: false};
   el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('dblclick', e => e.preventDefault());
   try { g.mount(el, {done: duGameDone}); duHoldBack(el); } catch (e) { console.error('Minispiel ' + d.game, e); duTeardown(); bail(); }
