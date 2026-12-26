@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doppelagenten">
-<meta name="claude:search" content="Doppelagenten ist ein Partyspiel für zwei bis acht Personen an einem Handy, mit wählbaren Comic-Agenten. Man spielt dreizehn Arten kurzer Runden wie gleichzeitig dasselbe Wort sagen, Pantomime mit Handicap, auf den Rücken malen, Wortkette oder Lügengeschichten erraten, wählt Themen wie lustig, ernst, romantisch, freaky oder Brainrot, erfüllt nebenbei geheime Missionen und spielt heimlich Rollen gegeneinander, streitet mit Einspruch und Duell um Punkte, dreht einmal am Glücksrad und entscheidet alles in einem großen Finale mit geheimen Einsätzen. Spotlight-Comic-Look in Pflaume, Gelb und Creme mit Bühnenlicht, Stickern, Konfetti und Punkteshow nach jeder Runde. Ähnlich wie Paarspiele, Wortspiele und Bluffspiele.">
+<meta name="claude:search" content="Doppelagenten ist ein Partyspiel für zwei bis fünfzehn Personen an einem Handy, mit wählbaren Comic-Agenten. Man spielt dreizehn Arten kurzer Runden wie gleichzeitig dasselbe Wort sagen, Pantomime mit Handicap, auf den Rücken malen, Wortkette oder Lügengeschichten erraten, wählt Themen wie lustig, ernst, romantisch, freaky oder Brainrot, erfüllt nebenbei geheime Missionen und spielt heimlich Rollen gegeneinander, streitet mit Einspruch und Duell um Punkte, dreht einmal am Glücksrad und entscheidet alles in einem großen Finale mit geheimen Einsätzen. Spotlight-Comic-Look in Pflaume, Gelb und Creme mit Bühnenlicht, Stickern, Konfetti und Punkteshow nach jeder Runde. Ähnlich wie Paarspiele, Wortspiele und Bluffspiele.">
 <style>
 /* ---------- Design „Spotlight-Comic“ (V6): Tokens ----------
    Hell/Dunkel über light-dark(). Davor stehen Fallback-Zeilen (dunkle Palette) für alte Browser ohne light-dark():
@@ -458,8 +458,8 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .ver{text-align:center;font-size:13px;margin:16px 0 0}
 .optl{margin-top:-4px}
 /* Startseite, Reihe „Wie viele Agenten spielen?“: auf schmalen Handys (375 px) wären 7 Knöpfe in einer Reihe nur 38 px breit.
-   Darum dort 4 + 3 in zwei Zeilen, jeder Knopf mindestens 44 px (Tippziel). .card .cnt schlägt .cnt aus 90-agents.css. */
-@media (max-width:420px){.card .cnt{grid-template-columns:repeat(4,minmax(44px,1fr))}}
+   Darum dort fünf pro Zeile (2 bis 15 = drei Zeilen), jeder Knopf mindestens 44 px (Tippziel). .card .cnt schlägt .cnt aus 90-agents.css. */
+@media (max-width:420px){.card .cnt{grid-template-columns:repeat(5,minmax(44px,1fr))}}
 /* Einspruch: Hände hoch */
 .hq{margin-top:10px}
 .hands{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
@@ -532,6 +532,8 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .pav .av,.turn .av,.champ .av{border-width:3px;box-shadow:4px 4px 0 var(--line)}
 .unit .av{vertical-align:-7px}
 .cnt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+/* Leiste oben ab neun Personen: nur Bild und Punkte, sonst füllt sie das halbe Handy. Am PC stehen die Namen in der Seitenleiste. */
+@media (max-width:999px){.bar2.sm.xs{gap:4px}.bar2.sm.xs .pc .nm{display:none}.bar2.sm.xs .chip{padding:1px 7px 1px 2px}}
 .cnt .opt{font-family:var(--f-display);font-size:22px;font-weight:400;padding:4px 0}
 .plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* Lobby-Runner (Modul Lobby) */
@@ -678,6 +680,12 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .st-stage.many{gap:48px 10px}
 .st-stage.many .st-stamp{display:none}
 .st-stage.many .st-nm{font-size:16px;margin-top:4px}
+/* Ab neun Stationen: fünf pro Reihe, kleine Figuren, flache Podeste */
+.st-stage.mass{display:flex;gap:14px 6px;max-width:640px}
+.st-stage.mass .st-stn{--m:5;width:min(104px,calc((100vw - 32px - 24px) / 5));--pt:calc(20px + var(--h) * 5px)}
+.st-stage.mass .st-pod b{font-size:16px}
+.st-stage.mass .st-nm{font-size:12px;line-height:1.4;margin-top:3px}
+.st-stage.mass .st-cloud{display:none}
 /* Glücksrad (Vollbild-Phase „wheel“, 12 Felder). Bewegung nur über transform/opacity, kein drehender Strahlenkranz. */
 .wh{max-width:620px;margin:0 auto;min-height:calc(100dvh - 48px);display:flex;flex-direction:column;color:var(--on);user-select:none;-webkit-user-select:none}
 .wh-top{display:flex;align-items:center;gap:10px}
@@ -884,12 +892,14 @@ button.sp.drag{cursor:grabbing;z-index:3}
 button.sp.drag .av{transform:scale(1.15);box-shadow:4px 4px 0 var(--line)}
 button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outline-offset:1px}
 .sn{max-width:76px;padding:0 6px;border-radius:999px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ab neun Personen: kleinere Köpfe und Schilder (Größe des Avatars kommt aus 81-seats.js) */
+#room.full .sn{max-width:52px;font-size:10px;padding:0 3px;border-width:1.5px}
 .stpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .stpl .opt{min-height:44px;padding:6px 8px;font-size:14px;line-height:1.2}
 .stpl .opt.on{background:var(--yel);color:var(--plum)}
 .sline{font-size:15px;overflow-wrap:anywhere}
 @media (max-width:560px){.seatbox.on{align-items:flex-start;gap:12px;padding:12px 10px}.mini-room{width:112px}.seatbox .mini{padding:6px 10px;font-size:14px}.stpl{grid-template-columns:repeat(2,minmax(0,1fr))}.sn{max-width:62px;font-size:11px;padding:0 4px}}
-@media (min-width:700px){#room .sp .av{--s:54px !important}#room .sp{transform:translate(-50%,-27px)}.sn{max-width:110px;font-size:14px}}
+@media (min-width:700px){#room .sp .av{--s:54px !important}#room .sp{transform:translate(-50%,-27px)}.sn{max-width:110px;font-size:14px}#room.full .sp .av{--s:42px !important}#room.full .sp{transform:translate(-50%,-21px)}#room.full .sn{max-width:86px;font-size:12px}}
 /* Duell und Minispiele. Zonenfarbe = Agentenfarbe (--c), Kopf in Pflaume, Gegner-Seite um 180° gedreht */
 .du-scr{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background-color:var(--bg);background-image:radial-gradient(ellipse 120% 55% at 50% -12%,var(--spot),transparent 62%),radial-gradient(var(--dot) 1.7px,transparent 1.9px);background-size:100% 100%,16px 16px;background-repeat:no-repeat,repeat;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .du-head{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--on)}
@@ -1229,6 +1239,13 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .cr-titles.cr-many li{padding-top:2px;padding-bottom:2px}
 .cr-titles.cr-many .cr-ttl{font-size:17px}
 }
+/* Ab neun Personen: Titel in zwei Spalten, Name unter dem Titel */
+.cr-titles.cr-mass{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.cr-titles.cr-mass li{gap:0 7px;padding:3px 6px 3px 3px;border-width:2px}
+.cr-titles.cr-mass li .av{--s:30px !important}
+.cr-titles.cr-mass .cr-ttl{font-size:15px;-webkit-text-stroke-width:2.5px;overflow-wrap:anywhere}
+.cr-titles.cr-mass .cr-nm{font-size:12px}
+.cr-titles.cr-mass small{display:none}
 /* Punkte unten, Weiter-Knopf (reduced motion) */
 .cr-dots{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;pointer-events:none}
 .cr-dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);background:var(--card);transition:background .2s,transform .2s}
@@ -1308,6 +1325,12 @@ body{font-size:18px}
 .gw .bar2 .chip b{margin-left:auto;font-size:24px;font-family:var(--f-display);font-weight:400}
 .gw .bar2 .chip .av{--s:42px !important}
 .gw .bar2 .nm,.gw .bar2.sm .nm{max-width:none;flex:1}
+/* Ab neun Personen: flache Zeilen in der Seitenleiste, bei niedrigen Fenstern scrollbar */
+.gw .bar2.sm.xs{gap:3px;flex-wrap:nowrap;max-height:calc(100vh - 230px);overflow:auto}
+.gw .bar2.sm.xs .chip{padding:0 10px 0 3px;font-size:15px;line-height:1.2;gap:8px;flex:none;min-height:0}
+.gw .bar2.sm.xs .chip b{font-size:18px;line-height:1.2}
+.gw .bar2.sm.xs .chip .av{--s:24px !important}
+.gw .bar2.sm.xs .chip.we{padding:2px 12px}
 .gw .bar3{flex-direction:column}
 .gw main{zoom:1.2;max-width:900px}
 .ov .card{max-width:820px}
@@ -1931,7 +1954,40 @@ const AG = {
       '<path d="M42 64q8 5 16-2" fill="none" stroke-width="2.6"/>' +
       '<ellipse cx="50" cy="35" rx="34" ry="6.5" fill="#2b1238"/>' +
       '<path d="M30 35c0-16 8-23 20-23s20 7 20 23z" fill="#2b1238"/>' +
-      '<rect x="30" y="27" width="40" height="6" fill="#e5392b" stroke="none"/>'}
+      '<rect x="30" y="27" width="40" height="6" fill="#e5392b" stroke="none"/>'},
+  blech: {name: 'Agent Blechbert', short: 'Blechbert', bg: '#e0a878', tag: 'Zeigt null Gefühle. Petzt nur bei Wackelkontakt.',
+    svg: '<path d="M50 24V11" stroke-width="3.4"/><circle cx="50" cy="9" r="5.4" fill="#ff4f3e"/><circle cx="48.4" cy="7.4" r="1.5" fill="#fff" stroke="none"/>' +
+      '<path d="M66 13l4-6 1 5 5-1-4 6-1-4z" fill="#ffcc29" stroke-width="1.6"/>' +
+      '<path d="M10 100c0-15 15-23 40-23s40 8 40 23z" fill="#7f95ab"/>' +
+      '<rect x="36" y="85" width="28" height="13" rx="3" fill="#2b1238"/><circle cx="43" cy="91.5" r="2.6" fill="#5fd394" stroke="none"/><circle cx="50" cy="91.5" r="2.6" fill="#ffcc29" stroke="none"/><circle cx="57" cy="91.5" r="2.6" fill="#ff4f3e" stroke="none"/>' +
+      '<path d="M41 70h18v9H41z" fill="#5f7388"/><path d="M41 74.5h18" fill="none" stroke-width="1.8"/>' +
+      '<rect x="18" y="38" width="9" height="18" rx="4" fill="#5f7388"/><rect x="73" y="38" width="9" height="18" rx="4" fill="#5f7388"/>' +
+      '<rect x="25" y="23" width="50" height="49" rx="11" fill="#c6d3df"/>' +
+      '<path d="M31 30c5-3 14-3.6 22-3.4" fill="none" stroke="#fff" stroke-width="3"/>' +
+      '<rect x="30.5" y="35" width="39" height="19" rx="9" fill="#2b1238"/>' +
+      '<circle cx="41" cy="44.5" r="5.8" fill="#7cf0ff" stroke="none"/><circle cx="59" cy="44.5" r="5.8" fill="#7cf0ff" stroke="none"/>' +
+      '<circle cx="42.4" cy="45" r="2.5" fill="#2b1238" stroke="none"/><circle cx="60.4" cy="45" r="2.5" fill="#2b1238" stroke="none"/>' +
+      '<path d="M35 38.5l11 2.5M65 38.5h-11" stroke="#c6d3df" stroke-width="3"/>' +
+      '<rect x="36" y="59" width="28" height="8" rx="3" fill="#fff" stroke-width="2"/><path d="M43 59v8M50 59v8M57 59v8" fill="none" stroke-width="1.7"/>' +
+      '<ellipse cx="68.5" cy="63" rx="3.6" ry="4.6" fill="#d9773f" stroke="none" opacity=".65"/>' +
+      '<g fill="#5f7388" stroke="none"><circle cx="31" cy="66" r="1.7"/><circle cx="69" cy="30" r="1.7"/></g>'},
+  katze: {name: 'Agentin Schnurri', short: 'Schnurri', bg: '#ff7d92', tag: 'Tut unschuldig. Hat dein Geheimnis längst vom Tisch geschubst.',
+    svg: '<path d="M86 96c10-8 11-22 4-31-3-4-9-1-7 4 3 7 1 13-6 18z" fill="#54466b"/>' +
+      '<path d="M14 100c2-17 16-25 36-25s34 8 36 25z" fill="#54466b"/>' +
+      '<path d="M38 100c0-9 5-14 12-14s12 5 12 14z" fill="#fff" stroke-width="2"/>' +
+      '<path d="M25 40L22 11c0-3 3-4 5-2l18 15z" fill="#54466b"/><path d="M75 40l3-29c0-3-3-4-5-2L55 24z" fill="#54466b"/>' +
+      '<path d="M28.5 31L27 17l9 8zM71.5 31L73 17l-9 8z" fill="#ff9ec7" stroke="none"/>' +
+      '<ellipse cx="50" cy="49" rx="28" ry="24" fill="#54466b"/>' +
+      '<path d="M50 26v9M43 27l1.5 7M57 27l-1.5 7" fill="none" stroke="#3a2f4d" stroke-width="2.6"/>' +
+      '<ellipse cx="43" cy="61" rx="8.6" ry="7" fill="#fff" stroke="none"/><ellipse cx="57" cy="61" rx="8.6" ry="7" fill="#fff" stroke="none"/><ellipse cx="50" cy="67" rx="6" ry="4.4" fill="#fff" stroke="none"/>' +
+      '<ellipse cx="38" cy="47" rx="7" ry="6.6" fill="#d7f27a" stroke-width="2"/><ellipse cx="62" cy="47" rx="7" ry="6.6" fill="#d7f27a" stroke-width="2"/>' +
+      '<ellipse cx="39.4" cy="47.4" rx="2.1" ry="5" fill="#2b1238" stroke="none"/><ellipse cx="63.4" cy="47.4" rx="2.1" ry="5" fill="#2b1238" stroke="none"/>' +
+      '<circle cx="37" cy="44.6" r="1.4" fill="#fff" stroke="none"/><circle cx="61" cy="44.6" r="1.4" fill="#fff" stroke="none"/>' +
+      '<path d="M31 41.5q7-3.4 14 1" fill="none" stroke-width="2.6"/>' +
+      '<circle cx="62" cy="47" r="10" fill="none" stroke="#2b1238" stroke-width="5"/><circle cx="62" cy="47" r="10" fill="none" stroke="#ffcc29" stroke-width="2.6"/><path d="M71.5 51c4 6 2 13-2 19" fill="none" stroke="#ffcc29" stroke-width="2"/>' +
+      '<path d="M46.4 55.4h7.2L50 59.6z" fill="#ff7a9c" stroke-width="1.8"/><path d="M50 59.6v2.6M50 62.2q-4 4.4-8 1.4M50 62.2q4 4.4 8 1.4" fill="none" stroke-width="2"/>' +
+      '<path d="M34 59l-14-3M34 63l-14 2M66 63l14 2" fill="none" stroke="#fff" stroke-width="1.8"/>' +
+      '<path d="M32 76q18 10 36 0" fill="none" stroke-width="7"/><path d="M32 76q18 10 36 0" fill="none" stroke="#e5392b" stroke-width="4"/><circle cx="50" cy="84" r="5" fill="#ffcc29"/><path d="M50 85v3M46.6 83.4h6.8" fill="none" stroke-width="1.6"/>'}
 };
 const AGS = Object.keys(AG);
 const avSvg = id => '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b1238" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' + (AG[id] || AG.spion).svg + '</g></svg>';
@@ -1946,7 +2002,15 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 let S = null, H = [], busy = false, tick = null, lastSec = 0, ac = null, fx = null, prev = null, animNow = false;
 
-const MAXP = 8;
+const MAXP = 15;
+/* „Kurz“ hat bis sieben Personen zwei Akte, ab acht nur einen (Feedback 26.12.2026). Normal und Lang bleiben bei drei und vier. */
+const SHORT_N = 8;
+const shortActs = n => n >= SHORT_N ? 1 : 2;
+const fixActs = (n, a) => a === 1 || a === 2 ? shortActs(n) : a || 3;
+/* Glücksrad: höchstens so viele Drehungen in einer Pause. Nur bei einem einzigen Akt reichen die Pausen dann nicht für alle (ab neun Personen wird ausgelost). */
+const WHEEL_PER = 4;
+const wheelSlots = total => total <= 3 ? [0, 1] : Array.from({length: Math.max(0, total - 2)}, (_, i) => i + 1);
+const wheelCount = (n, acts) => Math.min(n, wheelSlots(acts * 3).length * WHEEL_PER);
 /* V6 Konstanten */
 const FLOOR = -10;                                   /* Unter diesen Stand fällt niemand („Tiefer geht der Keller nicht“) */
 const FIN_UNIT = 5, FIN_CMIN = 2, FIN_CMAX = 6;      /* Finale: Punkte Rückstand pro Einsatzstufe, kleinster und größter Deckel (CMIN bleibt 2 = Variante A, Entscheidung Feedback 22.12.2026) */
@@ -1983,14 +2047,14 @@ const secOf = s => Math.round(s * tScale());
 function setTimer(r, sec) { r.dur = Math.round(sec * 1000 * tScale()); r.endAt = Date.now() + r.dur; lastSec = 0; }
 /* Dauer-Schätzung in Minuten (KORREKTUR.md, Leitsatz 6): Basis zu zweit + 2 Min. je weiterer Person und Akt + 1 Min. je Person fürs Rad + 2 Min. Teamkasse.
    Auf volle 5 Minuten gerundet, weil es eine Schätzung ist („etwa“): zu sechst Normal 72 → 70, Kurz 49 → 50. */
-const EST_BASE = {2: 25, 3: 40, 4: 55};
+const EST_BASE = {1: 10, 2: 25, 3: 40, 4: 55};
 function estMin(n, acts, opt) {
   opt = opt || optOf();
-  const base = EST_BASE[acts] || 40, wheel = opt.wheel === false ? 0 : n;
+  const base = EST_BASE[acts] || 40, wheel = opt.wheel === false ? 0 : wheelCount(n, acts);
   return Math.round((base + 2 * Math.max(0, n - 2) * acts + wheel + 2) / 5) * 5;
 }
-const NUMW = {2: 'zweit', 3: 'dritt', 4: 'viert', 5: 'fünft', 6: 'sechst', 7: 'siebt', 8: 'acht'};
-const ACT_NAME = {2: 'Kurz', 3: 'Normal', 4: 'Lang'};
+const NUMW = {2: 'zweit', 3: 'dritt', 4: 'viert', 5: 'fünft', 6: 'sechst', 7: 'siebt', 8: 'acht', 9: 'neunt', 10: 'zehnt', 11: 'elft', 12: 'zwölft', 13: 'dreizehnt', 14: 'vierzehnt', 15: 'fünfzehnt'};
+const ACT_NAME = {1: 'Kurz', 2: 'Kurz', 3: 'Normal', 4: 'Lang'};
 /* Welche Einstellungen vom Standard abweichen, als Liste für Menü und Startseite. */
 function optDiffs() {
   const o = optOf(), out = [];
@@ -2346,7 +2410,7 @@ function load() {
 function startState(p) {
   p = p || {};
   const names = p.names && p.names.length >= 2 ? p.names.slice(0, MAXP) : ['', ''];
-  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), acts: p.acts || 3, sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
+  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), acts: fixActs(names.length, p.acts), sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
     modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null };
 }
 /* Jede Person hat einen eigenen Agenten. Fehlende werden der Reihe nach aufgefüllt. */
@@ -2380,6 +2444,7 @@ function startAct() {
 }
 function newGame() {
   const n = S.names.length, first = rnd(n), z = () => Array(n).fill(0);
+  S.acts = fixActs(n, S.acts);
   const school = !!S.school, modes = (S.modes || ['fun']).filter(m => !(school && m === 'freaky'));
   /* Einstellungen: im Schulmodus ist der sanfte Modus immer an. */
   const opt = fixOpt(S.opt); if (school) opt.soft = true;
@@ -2740,10 +2805,12 @@ function vPot() {
   }).join('');
   const why = P.W === 0 ? '<p>Die Kasse ist leer. Ihr habt keine Wir-Punkte gesammelt, also gibt es nichts zu verteilen.</p>' :
     '<p><b>Alle haben mitgesammelt, die Hinteren bekommen etwas mehr.</b> Ihr habt zusammen <b>' + P.W + ' Wir-Punkte</b> verdient. Die Hälfte geht gleichmäßig an alle. Die andere Hälfte hilft denen, die hinten liegen: höchstens ein Viertel vom Rückstand, und niemand wird überholt.</p>';
+  /* Viele Leute, kleine Kasse: Reicht es nicht für einen ganzen Punkt je Person, stimmt der Satz mit der Hälfte nicht. */
+  const why2 = P.W && !P.base ? '<p><b>' + (paid ? 'Die Kasse hilft heute nur denen, die hinten liegen.' : 'Heute reicht die Kasse nicht zum Verteilen.') + '</b> Ihr habt zusammen <b>' + P.W + (P.W === 1 ? ' Wir-Punkt' : ' Wir-Punkte') + '</b> verdient, für ' + n + ' Personen ' + (P.W === 1 ? 'ist' : 'sind') + ' das zu wenig für einen Punkt an alle.</p>' : why;
   const rest = P.rest ? '<p class="muted">Ausgezahlt: ' + paid + '. Rest ' + P.rest + ' bleibt im Teamtitel.</p>' : '<p class="muted">Ausgezahlt: ' + paid + '. Die Kasse ist jetzt leer, der Teamtitel bleibt.</p>';
   return card('<div class="rh"><span class="tag">Teamkasse</span><span class="muted">vor dem Finale</span></div>' +
     '<div class="potshow' + (animNow ? ' go' : ' open') + '">' + VAULT + '<p class="potW"><span id="potW" data-w="' + P.W + '">' + (animNow && !reduced() ? 0 : P.W) + '</span><small>Wir-Punkte</small></p></div>' +
-    why + '<div class="prows">' + rows + '</div>' + rest +
+    why2 + '<div class="prows">' + rows + '</div>' + rest +
     '<div class="row">' + btn('pot-go', 'Weiter zum Finale', 'pri') + '</div>', 'pot' + (animNow ? ' anim' : ''));
 }
 /* Tresorzahl hochzählen, nach dem Zeichnen. */
@@ -3399,7 +3466,9 @@ function vCel() {
 let lobbyPrev = null;
 function lobby() {
   const n = S.names.length, co = a => { const o = []; a.forEach((k, j) => j % 2 ? o.unshift(k) : o.push(k)); return o; };
-  const all = ids(), rows = n > 4 ? [co(all.slice(4)), co(all.slice(0, 4))] : [co(all)];
+  /* Bis acht Personen Reihen zu vier, darüber zu fünf; Person 1 steht immer vorn in der Mitte. */
+  const w = n > 8 ? 5 : 4, all = ids(), rows = [];
+  for (let a = 0; a < n; a += w) rows.unshift(co(all.slice(a, a + w)));
   const now = ids().map(agOf), old = lobbyPrev;
   lobbyPrev = now;
   const slot = (i, d) => {
@@ -3408,8 +3477,8 @@ function lobby() {
       '<span class="fig"><span class="av" style="background:' + a.bg + '">' + avSvg(id) + '</span></span><span class="pod"></span>' +
       '<span class="nm' + ((S.names[i] || '').length > 10 ? ' long xlong' : (S.names[i] || '').length > 7 ? ' long' : '') + '" id="lb' + i + '">' + (S.names[i] ? esc(S.names[i]) : 'Person ' + (i + 1)) + '</span><span class="ag">' + esc(a.short) + '</span></button>';
   };
-  const per = Math.min(n, 4) + .25;
-  const slots = rows.map((r, ri) => '<div class="squad' + (rows.length > 1 && ri === 0 ? ' back' : '') + '" style="--n:' + per + '">' + r.map((i, d) => slot(i, d + ri * 4)).join('') + '</div>').join('');
+  const per = Math.min(n, w) + .25;
+  const slots = rows.map((r, ri) => '<div class="squad' + (ri < rows.length - 1 ? ' back' : '') + '" style="--n:' + per + '">' + r.map((i, d) => slot(i, d + ri * w)).join('') + '</div>').join('');
   return '<div class="lobby"><div class="ltop"><span>Lobby</span><span>' + n + ' Agenten bereit</span></div>' + slots + '<p class="lhint">Tippe auf einen Agenten, um ihn zu wechseln</p>' + (typeof lobbyExtra === 'function' ? lobbyExtra() : '') + '</div>';
 }
 
@@ -3421,7 +3490,29 @@ function lobby() {
 const SEAT_TPL = {rund: 'Runder Tisch', tafel: 'Langer Tisch', sofa: 'Sofa-Ecke', reihe: 'In einer Reihe'};
 const seatFits = s => !!(s && Array.isArray(s.p) && s.p.length === NP() && s.p.every(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])));
 const seatOn = () => multi() && seatFits(S.seat);
+/* Ab neun Personen eigene Verteilung, damit sich Köpfe und Namen auch auf dem Handy nicht überdecken: Oval mit gleichen Abständen,
+   lange Seiten versetzt in zwei Reihen, „In einer Reihe“ in drei Höhen (nur fürs Bild). Reihenfolge immer im Uhrzeigersinn bzw. von links nach rechts. */
+function seatLayoutBig(tpl, n) {
+  const at = (a, b, k, m) => m < 2 ? (a + b) / 2 : a + (b - a) * k / (m - 1), p = [];
+  if (tpl === 'tafel') { const o = Math.ceil(n / 2), u = n - o; for (let k = 0; k < o; k++) p.push([at(9, 91, k, o), k % 2 ? 23 : 8]); for (let k = 0; k < u; k++) p.push([at(91, 9, k, u), k % 2 ? 40 : 55]); }
+  else if (tpl === 'sofa') {
+    const m = n > 12 ? 4 : 3, t = n - 2 * m;
+    for (let k = 0; k < m; k++) p.push([8, at(55, 8, k, m)]);
+    for (let k = 0; k < t; k++) p.push([at(26, 74, k, t), k % 2 ? 23 : 8]);
+    for (let k = 0; k < m; k++) p.push([92, at(8, 55, k, m)]);
+  }
+  else if (tpl === 'reihe') { for (let k = 0; k < n; k++) p.push([at(9, 91, k, n), [14, 30, 46][k % 3]]); }
+  else {
+    /* Abgerundetes Rechteck (Superellipse), auf gleiche Bogenlängen verteilt, Person 1 oben in der Mitte */
+    const pt = a => { const c = Math.cos(a), q = Math.sin(a), h = v => Math.sign(v) * Math.pow(Math.abs(v), .55); return [50 + 42 * h(c), 31.5 + 23.5 * h(q)]; };
+    const N = 720, L = [0], P = Array.from({length: N + 1}, (_, i) => pt(-Math.PI / 2 + i * 2 * Math.PI / N));
+    for (let i = 1; i <= N; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    for (let k = 0, i = 0; k < n; k++) { while (L[i] < L[N] * k / n) i++; p.push(P[i]); }
+  }
+  return p.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+}
 function seatLayout(tpl, n) {
+  if (n > 8) return seatLayoutBig(tpl, n);
   const at = (a, b, k, m) => m < 2 ? (a + b) / 2 : a + (b - a) * k / (m - 1), p = [];
   if (tpl === 'tafel') { const o = Math.ceil(n / 2), u = n - o; for (let k = 0; k < o; k++) p.push([at(14, 86, k, o), 13]); for (let k = 0; k < u; k++) p.push([at(86, 14, k, u), 54]); }
   else if (tpl === 'sofa') { for (let k = 0; k < n; k++) { const d = 152 * k / (n - 1); p.push(d <= 40 ? [13, 54 - d] : d <= 112 ? [13 + (d - 40) * 74 / 72, 14] : [87, 14 + d - 112]); } }
@@ -3431,6 +3522,7 @@ function seatLayout(tpl, n) {
 }
 /* Kürzester Rundweg durch alle Plätze, alle Reihenfolgen geprüft (höchstens 5040). Der Exponent .9 bevorzugt viele kurze Wege zum Nachbarn. */
 function seatTour(e) {
+  if (e.p.length > 8) return seatTourBig(e);
   /* In einer Reihe zählt nur links und rechts: Ab sechs Personen sind die Plätze nur fürs Bild versetzt gezeichnet. */
   const p = e.tpl === 'reihe' ? e.p.map(q => [q[0], 0]) : e.p, n = p.length, D = p.map(a => p.map(b => Math.pow(Math.hypot(a[0] - b[0], a[1] - b[1]), .9)));
   let best = null, bl = Infinity;
@@ -3445,6 +3537,30 @@ function seatTour(e) {
   /* Immer im Uhrzeigersinn, so wie man es am Tisch gewohnt ist. */
   let area = 0; best.forEach((k, j) => { const a = p[k], b = p[best[(j + 1) % n]]; area += a[0] * b[1] - b[0] * a[1]; });
   return area < -1e-6 ? [best[0], ...best.slice(1).reverse()] : best;
+}
+/* Ab neun Personen wären es zu viele Reihenfolgen. Vorlagen: Platz für Platz. Frei verschoben: nächster Nachbar von jedem Start, dann Kreuzungen auflösen (2-opt). */
+function seatTourBig(e) {
+  const p = e.p, n = p.length, turn = g => { const i = g.indexOf(0); return g.slice(i).concat(g.slice(0, i)); };
+  if (SEAT_TPL[e.tpl]) {
+    const at = seatLayout(e.tpl, n).map(b => p.findIndex(q => q[0] === b[0] && q[1] === b[1]));
+    if (new Set(at).size === n && !at.includes(-1)) return turn(at);
+  }
+  const D = p.map(a => p.map(b => Math.pow(Math.hypot(a[0] - b[0], a[1] - b[1]), .9))), len = g => g.reduce((s, k, j) => s + D[k][g[(j + 1) % n]], 0);
+  let best = null, bl = Infinity;
+  for (let s = 0; s < n; s++) {
+    let g = [s]; const left = new Set(p.map((x, i) => i)); left.delete(s);
+    while (left.size) { const l = g[g.length - 1]; let m = -1; left.forEach(k => { if (m < 0 || D[l][k] < D[l][m]) m = k; }); g.push(m); left.delete(m); }
+    for (let more = true, r = 0; more && r < 60; r++) {
+      more = false;
+      for (let i = 1; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+        const a = g[i - 1], b = g[i], c = g[j], d = g[(j + 1) % n];
+        if (D[a][c] + D[b][d] < D[a][b] + D[c][d] - 1e-9) { g = g.slice(0, i).concat(g.slice(i, j + 1).reverse(), g.slice(j + 1)); more = true; }
+      }
+    }
+    const l = len(g); if (l < bl - 1e-9) { bl = l; best = g; }
+  }
+  let area = 0; best.forEach((k, j) => { const a = p[k], b = p[best[(j + 1) % n]]; area += a[0] * b[1] - b[0] * a[1]; });
+  return turn(area < 0 ? best.reverse() : best);
 }
 /* Alle Personen reihum. Ohne Sitzplan: wie eingetragen. */
 const seatRing = () => seatOn() ? seatTour(S.seat) : ids();
@@ -3468,7 +3584,7 @@ const seatAt = q => 'left:' + q[0] + '%;top:' + (q[1] / 70 * 100) + '%';
 function seatBox() {
   if (!multi()) return '';
   const on = seatOn();
-  return '<div class="seatbox' + (on ? ' on' : '') + '">' + (on ? '<div class="room mini-room" aria-hidden="true">' + seatSvg(S.seat) + ids().map(i => '<span class="sp" style="' + seatAt(S.seat.p[i]) + '">' + av(i, 24) + '</span>').join('') + '</div>' : '') +
+  return '<div class="seatbox' + (on ? ' on' : '') + '">' + (on ? '<div class="room mini-room" aria-hidden="true">' + seatSvg(S.seat) + ids().map(i => '<span class="sp" style="' + seatAt(S.seat.p[i]) + '">' + av(i, NP() > 8 ? 17 : 24) + '</span>').join('') + '</div>' : '') +
     '<div class="sbt"><p class="lab">Sitzplan</p><p class="muted">' + (on ? 'Das Gerät geht von Platz zu Platz. Wer wie oft drankommt, bleibt fair verteilt.' : 'Zeigt dem Spiel, wer wo sitzt. Dann geht das Gerät zum Nachbarn statt quer durch den Raum.') + '</p>' + btn('seat-edit', on ? 'Sitzplan ändern' : 'Sitzplan festlegen', 'mini') + '</div></div>';
 }
 let seatSel = null;
@@ -3478,7 +3594,7 @@ function seatOverlay() {
   if (!multi() || !seatFits(e)) { S.seatEdit = null; return ''; }
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sitzplan">' + card('<h2>Wie sitzt ihr?</h2><p class="muted">Wählt eine Vorlage und zieht dann jede Person an ihren Platz. Auf eine andere Person gezogen: Plätze tauschen.</p>' +
     '<div class="stpl" role="group" aria-label="Vorlage">' + Object.keys(SEAT_TPL).map(k => '<button class="opt' + (e.tpl === k ? ' on' : '') + '" data-a="seat-tpl" data-v="' + k + '" aria-pressed="' + (e.tpl === k) + '">' + SEAT_TPL[k] + '</button>').join('') + '</div>' +
-    '<div class="room" id="room">' + seatSvg(e) + ids().map(i => '<button type="button" class="sp' + (seatSel === i ? ' sel' : '') + '" data-seat="' + i + '" style="' + seatAt(e.p[i]) + '" aria-label="' + seatName(i) + ', mit den Pfeiltasten verschieben">' + av(i, NP() > 6 ? 34 : 40) + '<span class="sn">' + seatName(i) + '</span></button>').join('') + '</div>' +
+    '<div class="room' + (NP() > 8 ? ' full' : '') + '" id="room">' + seatSvg(e) + ids().map(i => '<button type="button" class="sp' + (seatSel === i ? ' sel' : '') + '" data-seat="' + i + '" style="' + seatAt(e.p[i]) + '" aria-label="' + seatName(i) + ', mit den Pfeiltasten verschieben">' + av(i, NP() > 8 ? 28 : NP() > 6 ? 34 : 40) + '<span class="sn">' + seatName(i) + '</span></button>').join('') + '</div>' +
     '<p class="sline"><b>So geht das Gerät herum:</b> <span id="sway">' + seatWay(e) + '</span></p>' +
     '<div class="row">' + btn('seat-ok', 'Fertig', 'pri') + (S.seat ? btn('seat-off', 'Ohne Plan') : '') + backBtn('seat-x') + '</div>') + '</div>';
 }
@@ -4239,7 +4355,7 @@ function stClose() {
 }
 function stHtml(mood) {
   const pods = mood.filter(m => m.kind === 'pod'), hums = mood.filter(m => m.kind === 'hum');
-  const n = mood.length, size = n <= 2 ? 120 : n === 3 ? 100 : n <= 4 ? 76 : 64;
+  const n = mood.length, size = n <= 2 ? 120 : n === 3 ? 100 : n <= 4 ? 76 : n <= 8 ? 64 : 46;
   const station = (m, i) => {
     const pod = m.kind === 'pod', h = pod ? Math.min(5, m.lvl) : 1;
     return '<div class="st-stn ' + (pod ? 'pod' : 'hum') + '" style="--i:' + i + ';--h:' + h + ';--c:' + AG[agOf(m.k)].bg + '">' +
@@ -4252,10 +4368,10 @@ function stHtml(mood) {
   const say2 = pods.length && hums.length ? '<p class="st-say2">' + hums[0].text + '</p>' : '';
   const why = hums.length && hums[0].why ? '<p class="st-cause">' + esc(hums[0].why) + '</p>' : '';
   const sub = hums.length ? '<p class="st-ret' + (hums[0].pick ? ' pick' : '') + '">' + esc(hums[0].ret || ST_RET[0]) + '</p>' :
-    '<p class="st-ret">' + (pods.length > 1 ? 'Serie läuft: ' + pods.map(m => N(m.k) + ' ×' + m.lvl).join(', ') : N(lead.k) + ': ' + lead.lvl + ' Treffer in Folge.') + '</p>';
+    '<p class="st-ret">' + (pods.length > 1 ? 'Serie läuft: ' + (pods.length > 6 ? pods.length + ' Personen, höchste Serie ×' + Math.max(...pods.map(m => m.lvl)) : pods.map(m => N(m.k) + ' ×' + m.lvl).join(', ')) : N(lead.k) + ': ' + lead.lvl + ' Treffer in Folge.') + '</p>';
   return '<div class="st-ov ' + (pods.length && !hums.length ? 'k-pod' : hums.length && !pods.length ? 'k-hum' : 'k-mix') + (reduced() ? ' still' : '') + '" id="st-ov" role="dialog" aria-live="polite" aria-label="' + (pods.length ? 'Serie' : 'Patzer') + '">' +
     '<div class="st-rays" aria-hidden="true"></div><div class="st-rain" aria-hidden="true"></div>' +
-    '<div class="st-stage' + (n >= 5 ? ' many' : '') + '" style="--n:' + n + '">' + mood.map(station).join('') + '</div>' +
+    '<div class="st-stage' + (n >= 5 ? ' many' : '') + (n > 8 ? ' mass' : '') + '" style="--n:' + n + '">' + mood.map(station).join('') + '</div>' +
     '<div class="st-text"><p class="st-say">' + lead.text + '</p>' + say2 + why + sub + '</div>' +
     '<p class="st-tap">Tippen zum Weitermachen</p></div>';
 }
@@ -4393,7 +4509,8 @@ function durHtml() {
   const incl = o.wheel === false ? 'inklusive Finale, ohne Glücksrad' : 'inklusive Glücksrad und Finale';
   let h = '<p class="dur"><b>Etwa ' + m + ' Minuten</b> zu ' + (NUMW[n] || n) + ', ' + incl + '.' + (o.slowT ? ' Die Uhren laufen eineinhalbmal so lang.' : '') + '</p>';
   /* Ab fünf Personen bei „Normal“ (KORREKTUR Leitsatz 6): Kurz als Alternative nennen, ohne die Zahl von oben zu wiederholen. */
-  if (n >= 5 && acts === 3) h += '<p class="dur hint">Kurz dauert zu ' + (NUMW[n] || n) + ' etwa ' + estMin(n, 2, o) + ' Minuten. Für eine Pause reicht Kurz.</p>';
+  if (acts === 1) h += '<p class="dur hint">Ab acht Personen hat Kurz nur einen Akt, damit niemand lange wartet.' + (n > wheelCount(n, 1) && o.wheel !== false ? ' Ans Glücksrad ruft die Zentrale dann ' + wheelCount(n, 1) + ' ausgeloste Personen.' : '') + '</p>';
+  if (n >= 5 && acts === 3) h += '<p class="dur hint">Kurz dauert zu ' + (NUMW[n] || n) + ' etwa ' + estMin(n, shortActs(n), o) + ' Minuten. Für eine Pause reicht Kurz.</p>';
   return h;
 }
 /* Aufklappbarer Block „Einstellungen“ auf der Startseite. */
@@ -4402,20 +4519,20 @@ function optHtml() {
   const row = (id, on, label, hint, lock) => '<label class="chk opt' + (lock ? ' lock' : '') + '"><input type="checkbox" id="op-' + id + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
   return '<details class="setx" id="setx"' + (setOpen ? ' open' : '') + '><summary><b>Einstellungen</b><span class="muted">' + (diffs.length ? diffs.join(' · ') : 'Standard') + '</span></summary>' +
     row('duel', o.duel !== false, 'Streit-Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Aus: Mehrheit entscheidet, bei Gleichstand die Münze.') +
-    row('wheel', o.wheel !== false, 'Glücksrad', 'Einmal pro Person ruft die Zentrale ans Rad.') +
+    row('wheel', o.wheel !== false, 'Glücksrad', S.names.length > SHORT_N ? 'Einmal pro Person ruft die Zentrale ans Rad, bei Kurz werden ' + wheelCount(S.names.length, 1) + ' Personen ausgelost.' : 'Einmal pro Person ruft die Zentrale ans Rad.') +
     row('wild', !!o.wild, 'Wildes Rad', '±20 möglich, kann die Partie drehen.') +
     row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
     row('slowT', !!o.slowT, 'Entspannte Timer +50 %', 'Alle Uhren laufen eineinhalbmal so lang.') + '</details>';
 }
 function vStart() {
   const n = S.names.length;
-  const lens = [[2, 'Kurz', '2 Akte · 6 Runden · Finale'], [3, 'Normal', '3 Akte · 9 Runden · Finale'], [4, 'Lang', '4 Akte · 12 Runden · Finale']];
+  const lens = [n >= SHORT_N ? [1, 'Kurz', '1 Akt · 3 Runden · Finale'] : [2, 'Kurz', '2 Akte · 6 Runden · Finale'], [3, 'Normal', '3 Akte · 9 Runden · Finale'], [4, 'Lang', '4 Akte · 12 Runden · Finale']];
   const modes = S.modes && S.modes.length ? S.modes : ['fun'], ad = S.addons || {mis: true, role: true};
-  const cnt = '<div class="cnt" role="group" aria-label="Anzahl Agenten">' + [2, 3, 4, 5, 6, 7, 8].map(k => '<button class="opt' + (k === n ? ' on' : '') + '" data-a="cnt" data-v="' + k + '" aria-pressed="' + (k === n) + '">' + k + '</button>').join('') + '</div>';
+  const cnt = '<div class="cnt" role="group" aria-label="Anzahl Agenten">' + Array.from({length: MAXP - 1}, (_, i) => i + 2).map(k => '<button class="opt' + (k === n ? ' on' : '') + '" data-a="cnt" data-v="' + k + '" aria-pressed="' + (k === n) + '">' + k + '</button>').join('') + '</div>';
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
     '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
   const school = !!S.school, mlist = Object.keys(MODES).filter(m => !(school && m === 'freaky'));
-  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 8 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
+  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 15 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
   card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
@@ -4444,7 +4561,7 @@ function vTop() {
   const r = S.r, fin = S.phase === 'final' || S.phase === 'pot';
   const ext = S.addons.mis || S.addons.role, calm = S.phase === 'round' && r && r.stage !== 'run';
   const can = ext && calm, peek = ext && (calm || S.phase === 'actintro');
-  let prog = S.phase === 'pot' ? 'Teamkasse' : fin ? 'Großes Finale' : 'Akt ' + S.act + ' von ' + S.acts;
+  let prog = S.phase === 'pot' ? 'Teamkasse' : fin ? 'Großes Finale' : S.acts === 1 ? 'Kurzspiel' : 'Akt ' + S.act + ' von ' + S.acts;
   if (!fin && S.phase !== 'pot') {
     let d = '';
     for (let i = 0; i < 3; i++) {
@@ -4457,7 +4574,7 @@ function vTop() {
   const bp = (now, was) => typeof was === 'number' && now !== was ? ' bump' : '';
   return '<header class="top"><div class="bar1"><button class="mini" data-a="undo"' + (H.length ? '' : ' disabled') + ' aria-label="Zurück: letzten Schritt rückgängig machen">‹ Zurück</button>' +
     '<span class="prog">' + prog + '</span>' + fsInline() + btn('menu', 'Menü', 'mini') + '</div>' +
-    '<div class="bar2' + (NP() > 3 ? ' sm' : '') + '"><span class="chip we' + bp(S.team, prev && prev.team) + '">' + (rot() ? 'Wir-Aura' : 'Wir-Punkte') + ' <b>' + S.team + '</b></span>' +
+    '<div class="bar2' + (NP() > 3 ? ' sm' : '') + (NP() > 8 ? ' xs' : '') + '"><span class="chip we' + bp(S.team, prev && prev.team) + '">' + (rot() ? 'Wir-Aura' : 'Wir-Punkte') + ' <b>' + S.team + '</b></span>' +
     ids().map(i => '<span class="chip pc' + (S.pts[i] < 0 ? ' neg' : '') + bp(S.pts[i], prev && prev.p[i]) + '">' + avP(i, NP() > 3 ? 22 : 26) + '<span class="nm">' + N(i) + '</span> <b>' + fmt(S.pts[i]) + '</b></span>').join('') +
     '</div>' + (peek ? '<div class="bar3">' + btn('peek', 'Geheimakte') + (can ? btn('sus', 'Verdacht!', 'sus') : '') + '</div>' : '') + '</header>';
 }
@@ -4618,7 +4735,7 @@ function vDebrief() {
   const gap = S.pts[srt[0]] - S.pts[srt[1]];
   const stt = L === null ? 'Gleichstand an der Spitze.' : N(L) + ' führt mit ' + gap + (gap === 1 ? ' Punkt.' : ' Punkten.');
   const nx = S.addons.mis || S.addons.role ? 'Im nächsten Akt gibt es neue geheime ' + (S.addons.mis && S.addons.role ? 'Missionen und Rollen.' : S.addons.mis ? 'Missionen.' : 'Rollen.') : 'Weiter geht’s mit drei neuen Runden.';
-  return card(ENV + '<h2>' + (fin ? 'Alle Akte geschafft' : 'Akt ' + S.act + ' ist vorbei') + '</h2><p><b>' + stt + '</b></p><p>' + (fin ? 'Jetzt wird erst die Teamkasse ausgezahlt, dann kommt das große Finale. Da kann sich noch alles drehen.' : nx) + '</p><div class="row">' + btn('deb-done', fin ? 'Zur Teamkasse' : 'Weiter zu Akt ' + (S.act + 1), 'pri') + '</div>', 'pass');
+  return card(ENV + '<h2>' + (fin ? (S.acts === 1 ? 'Der Akt ist geschafft' : 'Alle Akte geschafft') : 'Akt ' + S.act + ' ist vorbei') + '</h2><p><b>' + stt + '</b></p><p>' + (fin ? 'Jetzt wird erst die Teamkasse ausgezahlt, dann kommt das große Finale. Da kann sich noch alles drehen.' : nx) + '</p><div class="row">' + btn('deb-done', fin ? 'Zur Teamkasse' : 'Weiter zu Akt ' + (S.act + 1), 'pri') + '</div>', 'pass');
 }
 /* Zwischenstand als Balken. Minusstände: roter Balken ab null, Minimum 4 %. extra(i) hängt pro Zeile einen Chip an. */
 function board(extra) {
@@ -4726,7 +4843,7 @@ onView('credits', vCreditsStub, {full: true});
    Merker im Zustand (Kern setzt es beim Start des Abspanns), steuert aber nichts mehr. */
 function vRules() {
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spielregeln">' + card('<h2>So geht’s</h2><div class="rules">' +
-    '<p>Ihr spielt zu zweit oder mit bis zu acht Leuten an einem Gerät. Meistens liegt es zwischen euch, das eigentliche Spiel passiert in euren Gesprächen. Empfohlen ab 12 Jahren, das Thema Freaky erst ab 18.</p>' +
+    '<p>Ihr spielt zu zweit oder mit bis zu fünfzehn Leuten an einem Gerät. Meistens liegt es zwischen euch, das eigentliche Spiel passiert in euren Gesprächen. Empfohlen ab 12 Jahren, das Thema Freaky erst ab 18.</p>' +
     '<div class="neu"><h3>Was ist neu in Version 6</h3><ul>' +
     '<li><b>Minuspunkte:</b> selten, immer mit Grund, nie unter ' + fmt(FLOOR) + '.</li>' +
     '<li><b>Teamkasse:</b> Wir-Punkte werden vor dem Finale ausgezahlt, die Hinteren bekommen mehr.</li>' +
@@ -4734,6 +4851,7 @@ function vRules() {
     '<li><b>Einspruch und Duell:</b> Wertung korrigieren, Hände hoch, bei knapper Sache ein Minispiel.</li>' +
     '<li><b>Glücksrad:</b> einmal pro Person ruft die Zentrale an.</li>' +
     '<li><b>Serien:</b> Warm, Heiß, Kocht, Delivert. Ruhm, keine Punkte.</li></ul></div>' +
+    '<h3>Länge</h3><p>Kurz hat zwei Akte, Normal drei, Lang vier. Ab acht Personen hat Kurz nur einen Akt, weil dann schon das Verteilen, das Raten und das Finale länger dauern.</p>' +
     '<h3>Agenten</h3><p>Am Start wählt jede Person ihren Agenten, zum Beispiel Agentin Sonnenschein, Agent Sumo, Agent Wheelie oder Grinsolini Zehennini. Tippt dazu auf das Bild.</p>' +
     '<h3>Sitzplan</h3><p>Ab drei Personen könnt ihr am Start zeigen, wer wo sitzt. Das Gerät geht dann von Platz zu Platz. Wer wie oft drankommt, ändert sich dadurch nicht. Umgesetzt? Im Menü könnt ihr den Plan jederzeit ändern.</p>' +
     '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
@@ -4749,7 +4867,7 @@ function vRules() {
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
     '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. <b>Zu zweit</b> führt jeder Einspruch sofort ins Duell. Nur wer sich selbst Punkte abzieht, korrigiert ohne Kampf.</li>' +
     '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze.</li></ul>' +
-    '<h3>Glücksrad</h3><p>Einmal pro Partie ruft die Zentrale jede Person ans Glücksrad mit 12 Feldern: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
+    '<h3>Glücksrad</h3><p>Einmal pro Partie ruft die Zentrale jede Person ans Glücksrad mit 12 Feldern: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Mit mehr als acht Personen in einem einzigen Akt lost die Zentrale acht Personen aus. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
     '<h3>Serien</h3><p>Wer mehrere Runden hintereinander punktet, steigt auf: Warm, Heiß, Kocht, Delivert. Null-Runden kosten keine Punkte, aber die Figur rutscht vom Podest. Serien bringen Ruhm, keine Punkte.</p>' +
     '<h3>Teamkasse</h3><p>Vor dem Finale werden eure Wir-Punkte ausgezahlt: Die Hälfte geht gleichmäßig an alle, die andere Hälfte an die, die hinten liegen. Alle haben mitgesammelt, die Hinteren bekommen etwas mehr: höchstens ein Viertel vom Rückstand, und niemand wird dadurch überholt. Der Rest bleibt im Teamtitel.</p>' +
     '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
@@ -4961,13 +5079,13 @@ const wLabel = (F, am) => [F.l1.replace('MID', am.mid).replace('BIG', am.big), F
 /* Timer für Gruppenaufgaben, mit „Entspannte Timer“ ×1,5. */
 const wTaskMs = id => Math.round((id === 'crash' ? 15000 : 20000) * (wOpt().slowT ? 1.5 : 1));
 
-/* Beim Spielstart nur den Zeitpunkt je Person auslosen. Slots: nach Runde ri mit 1 ≤ ri ≤ total − 2. */
+/* Beim Spielstart nur den Zeitpunkt je Person auslosen. Slots: nach Runde ri mit 1 ≤ ri ≤ total − 2, bei nur einem Akt nach Runde 1 und 2.
+   Pro Pause höchstens WHEEL_PER Drehungen; wer dann keinen Platz mehr hat (nur ein Akt, ab neun Personen), dreht in dieser Partie nicht. */
 hook('newGame', () => {
-  const total = S.queue.length, slots = [];
-  for (let ri = 1; ri <= total - 2; ri++) slots.push(ri);
+  const slots = wheelSlots(S.queue.length), pick = new Set(shuffle(ids()).slice(0, wheelCount(NP(), S.acts)));
   let bag = [];
-  const at = ids().map(() => { if (!bag.length) bag = shuffle(slots); return slots.length ? bag.pop() : -1; });
-  S.wheel = {at, done: ids().map(() => false), seed: rnd(1e9)};
+  const at = ids().map(k => { if (!pick.has(k)) return -1; if (!bag.length) bag = shuffle(slots); return bag.length ? bag.pop() : -1; });
+  S.wheel = {at, done: at.map(x => x < 0), seed: rnd(1e9)};
   S.w = null;
   wheelFlags();
 });
@@ -5335,7 +5453,7 @@ function vWheel() {
   let body = '';
   if (st === 'intro') {
     body = '<div class="wh-call"><div class="wh-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 6h28a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#fff4cf" stroke="#2b1238" stroke-width="4"/><rect x="18" y="14" width="28" height="32" rx="2" fill="#7cd4ff" stroke="#2b1238" stroke-width="3"/><circle cx="32" cy="52" r="3" fill="#2b1238"/></svg></div>' +
-      '<p class="wh-kicker">Zentrale ruft an</p><div class="pav">' + av(k, 120) + '</div><h2 class="wh-h">' + N(k) + ', dein Glücksrad!</h2><p>Einmal pro Partie dreht jede Person. 12 Felder: Punkte rauf oder runter, Chaos, ein Vorteil, Handicaps und eine Aufgabe für alle.</p>' +
+      '<p class="wh-kicker">Zentrale ruft an</p><div class="pav">' + av(k, 120) + '</div><h2 class="wh-h">' + N(k) + ', dein Glücksrad!</h2><p>' + (S.wheel.at.some(x => x < 0) ? 'Die Zentrale hat dich ausgelost.' : 'Einmal pro Partie dreht jede Person.') + ' 12 Felder: Punkte rauf oder runter, Chaos, ein Vorteil, Handicaps und eine Aufgabe für alle.</p>' +
       (wOpt().wild ? '<p class="wh-wild">Wildes Rad: bis ±' + am.big + ' Punkte. Das kann die Partie drehen.</p>' : '') +
       '<div class="row">' + btn('wheel-spin', 'Drehen', 'pri wh-spin') + '</div></div>';
   } else if (st === 'spin') {
@@ -5928,8 +6046,10 @@ hook('boot', () => {
 const FN_INK = '#2b1238', FN_YEL = '#ffcc29', FN_SKIN = '#f3c39d', FN_SKY = '#7cd4ff', FN_CREAM = '#fff3d6';
 const FN_WORDS = ['BÄM', 'STRIKE!', 'POW'];
 const FN_LEN = [5200, 5600, 5400];
-const FN_PINS = {1: [1], 2: [1, 1], 3: [1, 2], 4: [1, 2, 1], 5: [1, 2, 2], 6: [1, 2, 3], 7: [1, 2, 3, 1]};
-const FN_TOWER = {1: [1], 2: [1, 1], 3: [1, 1, 1], 4: [2, 1, 1], 5: [2, 2, 1], 6: [3, 2, 1], 7: [3, 2, 1, 1]};
+const FN_PINS = {1: [1], 2: [1, 1], 3: [1, 2], 4: [1, 2, 1], 5: [1, 2, 2], 6: [1, 2, 3], 7: [1, 2, 3, 1],
+  8: [1, 2, 3, 2], 9: [1, 2, 3, 3], 10: [1, 2, 3, 4], 11: [1, 2, 4, 4], 12: [2, 3, 4, 3], 13: [2, 4, 4, 3], 14: [3, 4, 4, 3]};
+const FN_TOWER = {1: [1], 2: [1, 1], 3: [1, 1, 1], 4: [2, 1, 1], 5: [2, 2, 1], 6: [3, 2, 1], 7: [3, 2, 1, 1],
+  8: [3, 3, 2], 9: [4, 3, 2], 10: [4, 3, 2, 1], 11: [4, 4, 2, 1], 12: [5, 4, 2, 1], 13: [5, 4, 3, 1], 14: [5, 4, 3, 2]};
 const FN_CROWN_D = 'M-22 24L-26 0L-11 11L0-8L11 11L26 0L22 24Z';
 const FN_POP = 'cubic-bezier(.2,1.6,.4,1)', FN_DROP = 'cubic-bezier(.3,1.5,.5,1)', FN_FALL = 'cubic-bezier(.55,0,1,.45)';
 const FN_OUT = 'cubic-bezier(.23,1,.32,1)', FN_INOUT = 'cubic-bezier(.77,0,.175,1)', FN_FLY = 'cubic-bezier(.3,0,.8,.4)';
@@ -6027,7 +6147,10 @@ function fnLayout(nw, nl, v) {
   const star = (x, y, r, rot) => stars.push({x, y, r: r || 16, rot: rot || 0});
   const drop = (x, y, s, rot) => drops.push({x, y, s: s || 1.3, rot: rot || 0});
   if (nl === 0) {
-    for (let i = 0; i < nw; i++) w.push({x: nw === 1 ? 500 : 160 + i * 680 / (nw - 1), y: 596, s: 1.6, rot: 0, feet: true, pose: 'win', z: 3});
+    /* Ab neun Gleichauf-Personen zwei Reihen */
+    const n2 = nw > 8 ? Math.floor(nw / 2) : 0, n1 = nw - n2, sc = nw > 8 ? 1.2 : 1.6;
+    for (let i = 0; i < n1; i++) w.push({x: n1 === 1 ? 500 : 160 + i * 680 / (n1 - 1), y: 596, s: sc, rot: 0, feet: true, pose: 'win', z: 3});
+    for (let i = 0; i < n2; i++) w.push({x: n2 === 1 ? 500 : 200 + i * 600 / (n2 - 1), y: 440, s: 1.1, rot: 0, feet: true, pose: 'win', z: 2});
     const cols = [FN_YEL, FN_SKY, '#fff', '#ff8a5c', '#5fd394', '#ff5c8d'];
     for (let i = 0; i < 26; i++) conf.push({x: 40 + rnd() * 920, y: 30 + rnd() * 420, c: cols[i % 6], r: 5 + rnd() * 6, rot: rnd() * 90});
     prop = {x: (nw === 1 ? 500 : 160) - 130, y: 596, s: 1.2};
@@ -6043,12 +6166,21 @@ function fnLayout(nw, nl, v) {
     [[232, 290], [300, 236], [176, 352], [768, 290], [700, 236], [824, 352]].forEach(([x, y], i) => star(x, y, 14 + (i % 3) * 3, i * 25));
     drop(150, 420, 1.4, -24); drop(850, 420, 1.4, 24);
     prop = {x: 890, y: 596, s: 1.2};
+  } else if (nl > 7) {
+    /* Großer Haufen (8 bis 14 Verlierer): drei Reihen, der Gewinner steht oben drauf */
+    const n3 = Math.max(2, Math.floor(nl / 4)), n2 = Math.floor((nl - n3) * .45), n1 = nl - n3 - n2;
+    [[n1, 575, 142, 3], [n2, 490, 145, 2], [n3, 410, 145, 1]].forEach(([c, y, d, z], r) => { for (let i = 0; i < c; i++) l.push({x: 500 + (i - (c - 1) / 2) * Math.min(d, 770 / Math.max(1, c - 1)), y, s: 1, rot: ((i + r) % 2 ? -1 : 1) * (80 + rnd() * 20) + ((i + r) % 2 ? 180 : 0), feet: false, pose: (i + r) % 2 ? 'ko' : 'limp', z}); });
+    const gap = nw > 1 ? Math.min(150, 760 / (nw - 1)) : 0;
+    for (let i = 0; i < nw; i++) w.push({x: 500 + (i - (nw - 1) / 2) * gap, y: 385, s: nw > 1 ? 1.25 : 1.5, rot: 0, feet: true, pose: 'top', z: 4});
+    [[90, 440], [910, 430], [220, 340], [780, 340], [500, 625]].forEach(([x, y], i) => star(x + (rnd() - .5) * 40, y + (rnd() - .5) * 20, 13 + (i % 3) * 3, i * 30));
+    drop(120, 380, 1.3, -20); drop(880, 380, 1.3, 20);
+    prop = {x: 60, y: 632, s: .8};
   } else {
     const n1 = Math.min(4, nl), n2 = Math.min(3, nl - n1);
     for (let i = 0; i < n1; i++) l.push({x: 500 + (i - (n1 - 1) / 2) * 200, y: 560, s: 1.25, rot: (i % 2 ? -1 : 1) * (80 + rnd() * 20) + (i % 2 ? 180 : 0), feet: false, pose: i % 2 ? 'ko' : 'limp', z: 2});
     for (let i = 0; i < n2; i++) l.push({x: 500 + (i - (n2 - 1) / 2) * 200, y: 455, s: 1.25, rot: (i % 2 ? 1 : -1) * (80 + rnd() * 20) + (i % 2 ? 0 : 180), feet: false, pose: i % 2 ? 'limp' : 'ko', z: 1});
-    const wy = n2 ? 440 : 545, ws = nw > 1 ? 1.5 : 1.8;
-    for (let i = 0; i < nw; i++) w.push({x: 500 + (i - (nw - 1) / 2) * 170, y: wy, s: ws, rot: 0, feet: true, pose: 'top', z: 3});
+    const wy = n2 ? 440 : 545, ws = nw > 5 ? 1.25 : nw > 1 ? 1.5 : 1.8, wd = nw > 5 ? 840 / (nw - 1) : 170;
+    for (let i = 0; i < nw; i++) w.push({x: 500 + (i - (nw - 1) / 2) * wd, y: wy, s: ws, rot: 0, feet: true, pose: 'top', z: 3});
     [[120, 480], [880, 470], [230, 380], [770, 380], [500, 610]].forEach(([x, y], i) => star(x + (rnd() - .5) * 40, y + (rnd() - .5) * 30, 13 + (i % 3) * 3, i * 30));
     drop(150, 560, 1.3, -20); drop(860, 560, 1.3, 20); drop(430, 320, 1.1, -10);
     /* Bei vier Figuren in Reihe 1 ist rechts kein Platz (Kugel läge auf dem Gesicht): dann links unten vor den Schuhen */
@@ -6063,8 +6195,8 @@ const fnPosterTf = p => 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + '
 function fnPoster(o) {
   o = o || {};
   const w = o.w || 1000, h = o.h || 640;
-  const W = (Array.isArray(o.winner) && o.winner.length ? o.winner : [0]).slice(0, 8);
-  const L = (Array.isArray(o.losers) ? o.losers : []).slice(0, 7);
+  const W = (Array.isArray(o.winner) && o.winner.length ? o.winner : [0]).slice(0, 15);
+  const L = (Array.isArray(o.losers) ? o.losers : []).slice(0, 14);
   const v = fnVariant(o.variant, W, L), lay = fnLayout(W.length, L.length, v);
   let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="' + w + '" height="' + h + '">';
   /* Sonnenstrahlen hinter dem Gewinner */
@@ -6283,6 +6415,7 @@ function fnPoseStage(cd) {
 }
 /* Sammeln: Verlierer erscheinen in der Endpose (scale .5 → 1), klack je Figur; Burst und Reste verblassen. */
 function fnGather(stagger) {
+  if (fnCtx.lay.l.length > 7) stagger = stagger * 7 / fnCtx.lay.l.length;
   const lay = fnCtx.lay, Wn = fnWinners(), first = Wn.length ? Wn[0].el : null;
   fnStage.querySelectorAll('.fn-x').forEach(e => fnAnim(e, [{opacity: 0}], {duration: 250}));
   const order = fnLosers().map((f, j) => ({f, j, p: lay.l[j] || lay.l[0]})).sort((a, b) => a.p.z - b.p.z);
@@ -6361,14 +6494,14 @@ function fnPlay(el, o) {
   if (!el) return;
   o = o || {};
   fnEnded = false; fnDone = false; fnEl = el;
-  const W = (Array.isArray(o.winner) && o.winner.length ? o.winner : [0]).slice(0, 8);
-  const L = (Array.isArray(o.losers) ? o.losers : []).slice(0, 7);
+  const W = (Array.isArray(o.winner) && o.winner.length ? o.winner : [0]).slice(0, 15);
+  const L = (Array.isArray(o.losers) ? o.losers : []).slice(0, 14);
   const v = fnVariant(o.variant, W, L), n = L.length;
   fnOpts = {W, L, v, onEnd: typeof o.onEnd === 'function' ? o.onEnd : null};
   el.innerHTML = '';
   const st = document.createElement('div'); st.className = 'fn-stage fn-live'; el.appendChild(st); fnStage = st;
   const sw = el.clientWidth || innerWidth, sh = el.clientHeight || innerHeight, gy = Math.round(sh * .7);
-  const big = sw >= 700, D = (n <= 2 ? 88 : n <= 4 ? 72 : 58) * (big ? 1.5 : 1), Dw = (n <= 2 ? 104 : n <= 4 ? 92 : 80) * (big ? 1.5 : 1);
+  const big = sw >= 700, D = (n <= 2 ? 88 : n <= 4 ? 72 : n <= 7 ? 58 : 48) * (big ? 1.5 : 1), Dw = (n <= 2 ? 104 : n <= 4 ? 92 : 80) * (big ? 1.5 : 1);
   const k = Math.min(sw / 1000, gy / 620), ox = (sw - 1000 * k) / 2, oy = gy - 600 * k;
   fnCtx = {sw, sh, gy, D, Dw, k, ox, oy, v, lay: fnLayout(W.length, n, v)};
   st.style.setProperty('--gy', gy + 'px');
@@ -6401,7 +6534,9 @@ function fnScene0() {
   const C = fnCtx, {sw, sh, gy, D, Dw} = C, L = fnLosers(), Wn = fnWinners(), n = L.length;
   const cx = sw * .62, gap = Math.min(D * .72, sw * .6 / Math.max(1, n));
   L.forEach((f, j) => {
-    const x = cx + (j - (n - 1) / 2) * gap;
+    /* Ab acht Verlierern zwei Reihen hintereinander */
+    const x = cx + (j - (n - 1) / 2) * gap, bk = n > 7 && j % 2, gy = C.gy - (bk ? D * .55 : 0);
+    if (n > 7) f.el.style.zIndex = bk ? 1 : 2;
     fnPut(f, x, gy); f.el.style.opacity = 1;
     fnMove(f, [{transform: fnTf(x, gy, f.s * .6), opacity: 0}, {transform: fnTf(x, gy, f.s), opacity: 1}], {duration: 300, delay: j * 60, easing: FN_POP});
     fnAnim(f.sv, [{transform: 'rotate(-3deg)'}, {transform: 'rotate(3deg)'}, {transform: 'rotate(-3deg)'}], {duration: 1200, delay: 300 + j * 90, iterations: Infinity, easing: 'ease-in-out'}, f);
@@ -6436,7 +6571,7 @@ function fnScene0() {
     const tx = f.x + Math.cos(th) * R, ty = f.y + Math.sin(th) * R;
     fnSettle(f);
     fnMove(f, [{transform: fnTf(f.x, f.y, f.s * .9), opacity: 1}, {transform: fnTf(tx, ty, f.s * .6), opacity: 1, offset: .85}, {transform: fnTf(tx, ty, f.s * .6), opacity: 0}], {duration: 800, delay: j * 40, easing: FN_FLY});
-    fnSpin(f, 540 + j * 180, 800, j * 40);
+    fnSpin(f, 540 + (j % 7) * 180, 800, j * 40);
     if (j < 4) fnLater(j * 40, () => fnSfx('pfft'));
   }));
   fnAt(1900, () => fnSfx('ohh'));
@@ -6452,7 +6587,7 @@ function fnScene0() {
 /* ---- Szene 1 „Strike“ (5600 ms, STRIKE!) ---- */
 function fnScene1() {
   const C = fnCtx, {sw, sh, gy, D, Dw} = C, L = fnLosers(), Wn = fnWinners(), n = L.length;
-  const rows = FN_PINS[n] || [n], x0 = sw * .7, rowOf = [];
+  const rows = FN_PINS[n] || [n], x0 = sw * (n > 7 ? .6 : .7), rowOf = [];
   let j = 0;
   rows.forEach((cnt, r) => { for (let c = 0; c < cnt; c++, j++) {
     const f = L[j]; if (!f) return;
@@ -6492,7 +6627,7 @@ function fnScene1() {
       const r = rowOf[i] || 0, left = i % 2 === 0, th = (left ? -120 - r * 8 : -60 + r * 8) * Math.PI / 180, R = Math.max(sw, sh) * 1.4;
       const tx = f.x + Math.cos(th) * R, ty = f.y + Math.sin(th) * R;
       fnMove(f, [{transform: fnTf(f.x, f.y, f.s), opacity: 1}, {transform: fnTf(tx, ty, f.s * .6), opacity: 1, offset: .85}, {transform: fnTf(tx, ty, f.s * .6), opacity: 0}], {duration: 700, delay: i * 30, easing: FN_FLY});
-      fnSpin(f, (left ? -1 : 1) * (540 + i * 180), 700, i * 30);
+      fnSpin(f, (left ? -1 : 1) * (540 + (i % 7) * 180), 700, i * 30);
     });
   });
   fnAt(1300, () => fnSfx('jubel'));
@@ -6573,7 +6708,7 @@ function fnScene2() {
       fnSettle(f); fnStage.appendChild(f.el);
       const x0 = tx + f.rel.x * 1.6, left = i % 2 === 0, dx = (left ? -1 : 1) * sw * (.7 + (i % 3) * .2), top = -sh * (.45 + (i % 4) * .12);
       fnMove(f, [{transform: fnTf(x0, gy, f.s, 0, 1.3, .5), opacity: 1, offset: 0}, {transform: fnTf(x0 + dx * .35, gy + top, f.s * .95, 0, .9, 1.15), opacity: 1, offset: .45}, {transform: fnTf(x0 + dx, -sh * .4, f.s * .6), opacity: 1, offset: .9}, {transform: fnTf(x0 + dx, -sh * .4, f.s * .6), opacity: 0, offset: 1}], {duration: 850, delay: i * 70, easing: 'cubic-bezier(.3,0,.7,1)'});
-      fnSpin(f, (left ? -1 : 1) * (540 + i * 180), 850, i * 70);
+      fnSpin(f, (left ? -1 : 1) * (540 + (i % 7) * 180), 850, i * 70);
     });
     tower.remove();
     fnStars(tx, gy - towerH * .5, 6, D * 1.7); fnDrops(tx, gy - towerH * .6, 4, D * 1.6);
@@ -6700,7 +6835,8 @@ function crCurveHtml(wl) {
   const order = crIds().slice().sort((a, b) => S.pts[a] - S.pts[b]);   /* Gewinner zuletzt (obenauf) */
   /* Endmarken (Avatar r 13 plus Zahl) gegen Überlappung auseinanderschieben: mindestens 24 Einheiten Abstand, Reihenfolge nach Punkten,
      unten bei y1 + 12 gedeckelt und dann von unten her wieder hochgeschoben; ein kurzer Verbinder zeigt zum echten Linienende. */
-  const GAP = 24, lab = crIds().map(k => ({k, y: Y(S.pts[k])})).sort((a, b) => a.y - b.y || S.pts[b.k] - S.pts[a.k]);
+  /* Ab acht Personen rücken die Marken enger zusammen und werden kleiner, die Zahlen stehen dann nur in den Chips darunter. */
+  const GAP = n > 7 ? (y1 + 12 - y0) / (n - 1) : 24, MS = n > 7 ? Math.max(.52, GAP / 24) : 1, lab = crIds().map(k => ({k, y: Y(S.pts[k])})).sort((a, b) => a.y - b.y || S.pts[b.k] - S.pts[a.k]);
   for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < GAP) lab[i].y = lab[i - 1].y + GAP;
   if (lab.length && lab[lab.length - 1].y > y1 + 12) { lab[lab.length - 1].y = y1 + 12; for (let i = lab.length - 2; i >= 0; i--) if (lab[i + 1].y - lab[i].y < GAP) lab[i].y = lab[i + 1].y - GAP; }
   const labY = {}; lab.forEach(l => { labY[l.k] = l.y; });
@@ -6713,10 +6849,10 @@ function crCurveHtml(wl) {
     const ex = X(st.length - 1), ey = Y(S.pts[k]), ly = labY[k];
     return '<path d="' + d + '" class="cr-line" data-k="' + k + '" data-j="' + j + '" stroke="' + bg + '" stroke-width="' + (win ? 5 : 4) + '"/>' +
       (Math.abs(ly - ey) > 1 ? '<line x1="' + ex.toFixed(1) + '" y1="' + ey.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + bg + '" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>' : '') +
-      '<g transform="translate(' + ex.toFixed(1) + ',' + ly.toFixed(1) + ')"><g class="cr-pt" data-j="' + j + '">' +
+      '<g transform="translate(' + (ex + (MS < 1 && lab.findIndex(l => l.k === k) % 2 ? 15 : 0)).toFixed(1) + ',' + ly.toFixed(1) + ') scale(' + MS.toFixed(2) + ')"><g class="cr-pt" data-j="' + j + '">' +
       '<circle r="13" fill="' + bg + '" stroke="#2b1238" stroke-width="2.5"/><clipPath id="cr-cp' + k + '"><circle r="11.5"/></clipPath>' +
       '<g clip-path="url(#cr-cp' + k + ')"><svg x="-11.5" y="-11.5" width="23" height="23" viewBox="0 0 100 100"><g stroke="#2b1238" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' + AG[id].svg + '</g></svg></g></g></g>' +
-      '<text x="' + (ex + 17).toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" class="cr-num' + (S.pts[k] < 0 ? ' neg' : '') + '" data-j="' + j + '">' + crFmt(S.pts[k]) + '</text>';
+      (MS < 1 ? '' : '<text x="' + (ex + 17).toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" class="cr-num' + (S.pts[k] < 0 ? ' neg' : '') + '" data-j="' + j + '">' + crFmt(S.pts[k]) + '</text>');
   }).join('');
   const chips = crIds().slice().sort((a, b) => S.pts[b] - S.pts[a] || a - b).map(k => crChip(k, crFmt(S.pts[k]))).join('');
   return '<svg class="cr-curve" viewBox="0 0 ' + W + ' ' + Hh + '" aria-label="Punkteverlauf">' + grid + labels + lines + '</svg><div class="cr-chips">' + chips + '</div>';
@@ -6801,7 +6937,7 @@ function crSlideFame() {
 }
 /* Folie 6: Titel je Person */
 function crSlideTitles(T) {
-  return '<ul class="cr-titles' + (T.length >= 7 ? ' cr-many' : '') + '">' + T.map((t, i) => '<li style="--i:' + i + '">' + crAv(t.k, 40) + '<span><b class="cr-ttl">' + crEsc(t.title) + '</b><span class="cr-nm">' + crN(t.k) + '</span><small>' + crEsc(t.why || '') + '</small></span></li>').join('') + '</ul>';
+  return '<ul class="cr-titles' + (T.length >= 7 ? ' cr-many' : '') + (T.length > 8 ? ' cr-mass' : '') + '">' + T.map((t, i) => '<li style="--i:' + i + '">' + crAv(t.k, 40) + '<span><b class="cr-ttl">' + crEsc(t.title) + '</b><span class="cr-nm">' + crN(t.k) + '</span><small>' + crEsc(t.why || '') + '</small></span></li>').join('') + '</ul>';
 }
 /* Alle Folien: {id, html}. Folien ohne Daten fallen weg. Feedback 24.12.: keine Folienzeit mehr, jede Folie bleibt stehen, bis jemand weitertippt. */
 function crSlides() {
@@ -7052,19 +7188,20 @@ function crDraw(ctx, d) {
   const sub = (wn.length === 1 ? 'als ' + agN(wn[0]) + ' · ' : wn.length === 2 ? 'als ' + agN(wn[0]) + ' und ' + agN(wn[1]) + ' · ' : 'alle mit ') + wl.top + (wl.top === 1 ? ' Punkt' : wn.length > 2 ? ' Punkten' : ' Punkte');
   ctx.fillStyle = CREAM; ctx.fillText(crFit(ctx, sub, 1000, 30, RUBIK(800)), 540, 944);
   /* 6. Rangliste */
-  const srt = ids.slice().sort((a, b) => S.pts[b] - S.pts[a] || a - b).slice(0, 8), n = srt.length, rh = n <= 4 ? 64 : 40, big = n <= 4;
+  const srt = ids.slice().sort((a, b) => S.pts[b] - S.pts[a] || a - b).slice(0, 15), n = srt.length, rh = n <= 4 ? 64 : 40, big = n <= 4, two = n > 8;
   const avS = big ? 48 : 32, fName = big ? 34 : 26, fTitle = big ? 26 : 20, fPts = big ? 44 : 30, fRk = big ? 36 : 26;
   srt.forEach((k, i) => {
-    const y = 960 + i * rh + rh / 2, rank = srt.findIndex(x => S.pts[x] === S.pts[k]) + 1;
-    ctx.textAlign = 'left'; ctx.fillStyle = YEL; ctx.font = ANTON.replace('{S}', fRk); ctx.fillText(rank + '.', 80, y);
-    const im = avImg[agOf(k)]; if (im) { try { ctx.drawImage(im, 150, y - avS / 2, avS, avS); } catch (e) { /* egal */ } }
-    ctx.textAlign = 'right'; ctx.font = ANTON.replace('{S}', fPts); const pt = crFmt(S.pts[k]); ctx.fillStyle = S.pts[k] < 0 ? RED : CREAM; ctx.fillText(pt, 1000, y);
-    const ptW = ctx.measureText(pt).width, left = 150 + avS + 18, right = 1000 - ptW - 24;
+    /* Ab neun Personen zwei Spalten zu je acht, ohne Titel */
+    const col = two && i > 7 ? 1 : 0, x0 = col ? 560 : 80, x1 = two ? x0 + 440 : 1000, y = 960 + (i - col * 8) * rh + rh / 2, rank = srt.findIndex(x => S.pts[x] === S.pts[k]) + 1;
+    ctx.textAlign = 'left'; ctx.fillStyle = YEL; ctx.font = ANTON.replace('{S}', fRk); ctx.fillText(rank + '.', x0, y);
+    const im = avImg[agOf(k)]; if (im) { try { ctx.drawImage(im, x0 + (two ? 50 : 70), y - avS / 2, avS, avS); } catch (e) { /* egal */ } }
+    ctx.textAlign = 'right'; ctx.font = ANTON.replace('{S}', fPts); const pt = crFmt(S.pts[k]); ctx.fillStyle = S.pts[k] < 0 ? RED : CREAM; ctx.fillText(pt, x1, y);
+    const ptW = ctx.measureText(pt).width, left = x0 + (two ? 50 : 70) + avS + 18, right = x1 - ptW - 24;
     ctx.textAlign = 'left'; ctx.fillStyle = CREAM;
     const name = crFit(ctx, crName(k), Math.min(360, right - left), fName, RUBIK(800), fName - 8);
     ctx.fillText(name, left, y);
     const nw = ctx.measureText(name).width, title = crTitleOf(T, k);
-    if (title && right - (left + nw + 16) > 60) { ctx.fillStyle = YEL; ctx.fillText(crFit(ctx, title, right - (left + nw + 16), fTitle, RUBIK(600), fTitle - 6), left + nw + 16, y); }
+    if (title && !two && right - (left + nw + 16) > 60) { ctx.fillStyle = YEL; ctx.fillText(crFit(ctx, title, right - (left + nw + 16), fTitle, RUBIK(600), fTitle - 6), left + nw + 16, y); }
   });
   /* 7. Fuß */
   ctx.textAlign = 'center'; ctx.fillStyle = SOFT;
@@ -7151,7 +7288,7 @@ function act(a, v) {
   const r = S.r, M = S.names && S.names.length > 2;
   switch (a) {
     case 'start': readSetup(); H = []; newGame(); beep(880, .08); buzz(40); break;
-    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); seatResize(); break; }
+    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); S.acts = fixActs(n, S.acts); seatResize(); break; }
     case 'pick-ag': readSetup(); S.pick = +v; break;
     case 'pick-x': S.pick = null; break;
     case 'ag': if (S.pick !== null && AG[v]) { const pk = S.pick; S.ag[pk] = v; S.ag = fixAg(S.names.length, S.ag); beep(880, .08); buzz(30); S.pick = null; emit('agentPicked', pk, v); } S.pick = null; break;
@@ -7413,7 +7550,7 @@ app.addEventListener('keydown', e => { const h = e.target.closest && e.target.cl
 app.addEventListener('keyup', e => { if (e.target.closest && e.target.closest('.hold')) hideAll(); });
 app.addEventListener('input', e => {
   const t = e.target;
-  if (/^n\d$/.test(t.id) && S.phase === 'start') { const k = +t.id.slice(1), lb = document.getElementById('lb' + k); S.names[k] = t.value.trim(); if (lb) { lb.textContent = S.names[k] || 'Person ' + (k + 1); const L = S.names[k].length; lb.classList.toggle('long', L > 7); lb.classList.toggle('xlong', L > 10); } save(); }
+  if (/^n\d+$/.test(t.id) && S.phase === 'start') { const k = +t.id.slice(1), lb = document.getElementById('lb' + k); S.names[k] = t.value.trim(); if (lb) { lb.textContent = S.names[k] || 'Person ' + (k + 1); const L = S.names[k].length; lb.classList.toggle('long', L > 7); lb.classList.toggle('xlong', L > 10); } save(); }
   if (t.id === 'guess') { S.r.guess = +t.value; save(); }
   if ((t.id === 'sg-m' || t.id === 'sg-r') && S.modal) S.modal[t.id === 'sg-m' ? 'gm' : 'gr'] = t.value;
 });
@@ -7426,7 +7563,7 @@ app.addEventListener('change', e => {
   if (nm === 'len' || id.startsWith('op-')) {
     const d = document.getElementById('dur'); if (d) d.innerHTML = durHtml();
     const sm = document.querySelector('#setx summary .muted'); if (sm) { const df = optDiffs(); sm.textContent = df.length ? df.join(' · ') : 'Standard'; }
-    document.querySelectorAll('input[name=len]').forEach(inp => { const sp = document.querySelector('label[for=' + inp.id + '] span'); if (sp) sp.textContent = sp.textContent.replace(/etwa \d+ Min\./, 'etwa ' + estMin(S.names.length, +inp.value, S.opt) + ' Min.'); });
+    document.querySelectorAll('input[name=len]').forEach(inp => { const sp = document.querySelector('label[for=' + inp.id + '] span'); if (sp) sp.textContent = sp.textContent.replace(/etwa \d+ Minuten/, 'etwa ' + estMin(S.names.length, +inp.value, S.opt) + ' Minuten'); });
   }
 });
 /* Offen-Zustand des Einstellungs-Blocks merken (toggle blubbert nicht, darum capture). */
@@ -7459,7 +7596,7 @@ const INTRO_KEY = 'doppelagenten-intro';
   const crew = n => { const l = S && Array.isArray(S.ag) ? S.ag.slice() : []; AGS.forEach(a => { if (!l.includes(a)) l.push(a); }); return l.slice(0, n); };
   const w = (cls, d, html) => '<span class="' + cls + '" style="--d:' + d + 's">' + html + '</span>';
   const SC = [
-    {c: 'yel', h: '2 bis 8 Agenten, ein Gerät', p: 'Ihr sitzt zusammen und gebt es reihum weiter.',
+    {c: 'yel', h: '2 bis 15 Agenten, ein Gerät', p: 'Ihr sitzt zusammen und gebt es reihum weiter.',
       v: () => '<div class="in-row">' + crew(4).map((a, i) => w('in-pop', .15 + i * .16, avId(a, 76))).join('') + '</div>' + w('in-phone', .9, '📱')},
     {c: 'sky', h: 'Ihr spielt kurze Runden', p: 'Mal alle zusammen für <nobr>Wir-Punkte</nobr>, mal jeder für sich.',
       v: () => '<div class="in-cards">' + ['taboo', 'stirn', 'panto', 'impo', 'sell', 'laugh'].map((x, i) => w('in-card', .1 + i * .15, '<i>' + TYPES[x].icon + '</i><b>' + TYPES[x].name + '</b>')).join('') + '</div>'},
@@ -7524,6 +7661,7 @@ function boot(d) {
   S = (hd && ls && ls.v === 4 ? ((ls.ts || 0) > (hd.ts || 0) ? ls : hd) : (hd || ls)) || startState();
   if (!S.names || S.names.length < 2) S.names = ['', ''];
   const n = S.names.length;
+  if (S.phase === 'start') S.acts = fixActs(n, S.acts);
   S.ag = fixAg(n, S.ag);
   if (!S.used) S.used = {};
   if (!S.seen) S.seen = {};

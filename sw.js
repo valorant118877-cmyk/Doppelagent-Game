@@ -1,7 +1,7 @@
 /* Offline-Schicht für Doppelagenten: legt die Spieldatei und die Icons beim ersten Besuch in den Cache.
    Danach startet das Spiel auch ohne Netz. Gibt es Netz, wird im Hintergrund die neue Version geholt
    und beim nächsten Start benutzt. Die Versionsnummer setzt pack_web.rb beim Bauen. */
-const VERSION = '565c69a26d';
+const VERSION = '49106912e9';
 const CACHE = 'doppelagenten-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
