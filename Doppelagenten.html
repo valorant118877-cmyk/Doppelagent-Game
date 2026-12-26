@@ -2003,14 +2003,41 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 let S = null, H = [], busy = false, tick = null, lastSec = 0, ac = null, fx = null, prev = null, animNow = false;
 
 const MAXP = 15;
-/* „Kurz“ hat bis sieben Personen zwei Akte, ab acht nur einen (Feedback 26.12.2026). Normal und Lang bleiben bei drei und vier. */
-const SHORT_N = 8;
-const shortActs = n => n >= SHORT_N ? 1 : 2;
-const fixActs = (n, a) => a === 1 || a === 2 ? shortActs(n) : a || 3;
-/* Glücksrad: höchstens so viele Drehungen in einer Pause. Nur bei einem einzigen Akt reichen die Pausen dann nicht für alle (ab neun Personen wird ausgelost). */
+/* Zeitplaner (Vorgabe 26.12.2026): Kurz 15 bis 20, Normal 30 bis 45, Lang 45 bis 60 Minuten, egal wie viele mitspielen. Ab neun Personen darf es je Person eine halbe Minute mehr sein.
+   Was pro Person nacheinander läuft (Geheimakte, Auflösung, Glücksrad, Finale), frisst die Zeit. planFor() kürzt deshalb genau das, der Reihe nach, bis die Schätzung passt.
+   EST sind geschätzte Sekunden, nicht gemessen: Nach echten Partien hier nachstellen, der Rest passt sich von selbst an. */
+const EST = {round: 125, roundP: 3, slow: 15, act: 35, both: 75, one: 42, wheel: 40, pot: 60, fin: 100, finQ: 28, finP: 18, finPQ: 9};
+const LEN = {1: {name: 'Kurz', min: 1, max: 1, to: 20, wheel: 4, cap: 6}, 2: {name: 'Normal', min: 2, max: 3, to: 45, wheel: 8, cap: 8}, 3: {name: 'Lang', min: 3, max: 4, to: 60, wheel: 15, cap: 8}};
+/* S.len: 1 Kurz, 2 Normal, 3 Lang. Ältere Stände kennen nur die Zahl der Akte. */
+const fixLen = (len, acts) => LEN[len] ? len : acts === 1 || acts === 2 ? 1 : acts === 4 ? 3 : 2;
+/* Glücksrad: höchstens so viele Drehungen in einer Pause. */
 const WHEEL_PER = 4;
 const wheelSlots = total => total <= 3 ? [0, 1] : Array.from({length: Math.max(0, total - 2)}, (_, i) => i + 1);
-const wheelCount = (n, acts) => Math.min(n, wheelSlots(acts * 3).length * WHEEL_PER);
+/* Geschätzte Minuten für einen Plan c = {acts, both: Mission und Rolle zusammen, sec: Personen mit Auftrag je Akt, wheel: Drehungen, qs: Fragen im Finale}. */
+const estPlan = (n, c, opt) => (c.acts * (3 * (EST.round + EST.roundP * (n - 2) + (opt.slowT ? EST.slow : 0)) + EST.act + c.sec * (c.both ? EST.both : EST.one)) +
+  c.wheel * EST.wheel + EST.pot + EST.fin + c.qs * EST.finQ + n * (EST.finP + c.qs * EST.finPQ)) / 60;
+function planFor(n, len, opt, addons) {
+  const L = LEN[fixLen(len)], o = opt || OPT_DEF, ad = addons || {mis: true, role: true}, top = L.to + Math.max(0, n - 8) * .5;
+  const wMax = a => o.wheel === false ? 0 : Math.min(n, L.wheel, wheelSlots(a * 3).length * WHEEL_PER), wMin = Math.min(wMax(1), 2);
+  const c = {acts: L.max, both: !!(ad.mis && ad.role), sec: ad.mis || ad.role ? n : 0, wheel: wMax(L.max), qs: 4};
+  const over = () => estPlan(n, c, o) > top, down = (k, to) => { while (over() && c[k] > to) c[k]--; };
+  const cuts = [() => down('wheel', Math.max(wMin, Math.min(c.wheel, Math.ceil(n / 2)))), () => { c.both = false; }, () => { down('acts', L.min); c.wheel = Math.min(c.wheel, wMax(c.acts)); }, () => down('qs', 3),
+    () => down('wheel', wMin), () => down('sec', Math.max(4, Math.ceil(n / 2))), () => down('qs', 2), () => down('sec', 4)];
+  for (const f of cuts) { if (!over()) break; f(); }
+  /* Bleibt nach einem groben Schnitt Luft, erst wieder mehr Aufträge, dann mehr Drehungen. */
+  const up = (k, to) => { while (c[k] < to) { c[k]++; if (over()) { c[k]--; break; } } };
+  if (c.sec) up('sec', n);
+  up('wheel', wMax(c.acts));
+  c.cap = L.cap;
+  return c;
+}
+/* „Drei in Fünf“ und „Fragen-Imposter“ laufen reihum: In großen Runden spielen nur so viele mit, ausgelost unter denen, die am seltensten dran waren. */
+function capOrder(order, first) {
+  const cap = (S.cfg && S.cfg.cap) || MAXP;
+  if (order.length <= cap) return order;
+  const rest = shuffle(order.filter(i => i !== first)).sort((a, b) => (S.turns[a] || 0) - (S.turns[b] || 0)).slice(0, cap - (first === undefined ? 0 : 1)), on = new Set(first === undefined ? rest : [first, ...rest]);
+  return order.filter(i => on.has(i));
+}
 /* V6 Konstanten */
 const FLOOR = -10;                                   /* Unter diesen Stand fällt niemand („Tiefer geht der Keller nicht“) */
 const FIN_UNIT = 5, FIN_CMIN = 2, FIN_CMAX = 6;      /* Finale: Punkte Rückstand pro Einsatzstufe, kleinster und größter Deckel (CMIN bleibt 2 = Variante A, Entscheidung Feedback 22.12.2026) */
@@ -2045,16 +2072,11 @@ const tScale = () => optOf().slowT ? 1.5 : 1;
 const secOf = s => Math.round(s * tScale());
 /* Uhr einer Runde starten (Sekunden); gilt für Verboten, Pantomime, Nicht lachen, Wortkette, Drei in Fünf. */
 function setTimer(r, sec) { r.dur = Math.round(sec * 1000 * tScale()); r.endAt = Date.now() + r.dur; lastSec = 0; }
-/* Dauer-Schätzung in Minuten (KORREKTUR.md, Leitsatz 6): Basis zu zweit + 2 Min. je weiterer Person und Akt + 1 Min. je Person fürs Rad + 2 Min. Teamkasse.
-   Auf volle 5 Minuten gerundet, weil es eine Schätzung ist („etwa“): zu sechst Normal 72 → 70, Kurz 49 → 50. */
-const EST_BASE = {1: 10, 2: 25, 3: 40, 4: 55};
-function estMin(n, acts, opt) {
-  opt = opt || optOf();
-  const base = EST_BASE[acts] || 40, wheel = opt.wheel === false ? 0 : wheelCount(n, acts);
-  return Math.round((base + 2 * Math.max(0, n - 2) * acts + wheel + 2) / 5) * 5;
-}
+/* Dauer-Schätzung für die Startseite, auf volle 5 Minuten gerundet („etwa“). */
+const estMin = (n, len, opt, addons) => Math.round(estPlan(n, planFor(n, len, opt, addons), opt || optOf()) / 5) * 5;
 const NUMW = {2: 'zweit', 3: 'dritt', 4: 'viert', 5: 'fünft', 6: 'sechst', 7: 'siebt', 8: 'acht', 9: 'neunt', 10: 'zehnt', 11: 'elft', 12: 'zwölft', 13: 'dreizehnt', 14: 'vierzehnt', 15: 'fünfzehnt'};
-const ACT_NAME = {1: 'Kurz', 2: 'Kurz', 3: 'Normal', 4: 'Lang'};
+const QW = {2: 'Zwei', 3: 'Drei', 4: 'Vier'};
+const eoText = q => q === 2 ? 'eine Entweder-oder-Frage' : (q === 3 ? 'zwei' : 'drei') + ' Entweder-oder-Fragen';
 /* Welche Einstellungen vom Standard abweichen, als Liste für Menü und Startseite. */
 function optDiffs() {
   const o = optOf(), out = [];
@@ -2403,14 +2425,14 @@ function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 4) return d; } catch (e) { /* weiter */ }
   /* Ältere Spielstände (Version 1 bis 5): Namen, Agenten und Einstellungen übernehmen, die Partie selbst beginnt neu. */
   for (const old of ['doppelagenten-v3', 'doppelagenten-v2', 'doppelagenten-v1']) {
-    try { const o = JSON.parse(localStorage.getItem(old)); if (o && o.names) return startState({names: o.names, ag: o.ag, acts: o.acts, sound: o.sound, modes: o.modes, addons: o.addons, used: o.used, seen: o.seen}); } catch (e) { /* weiter */ }
+    try { const o = JSON.parse(localStorage.getItem(old)); if (o && o.names) return startState({names: o.names, ag: o.ag, acts: o.acts, len: o.len, sound: o.sound, modes: o.modes, addons: o.addons, used: o.used, seen: o.seen}); } catch (e) { /* weiter */ }
   }
   return null;
 }
 function startState(p) {
   p = p || {};
   const names = p.names && p.names.length >= 2 ? p.names.slice(0, MAXP) : ['', ''];
-  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), acts: fixActs(names.length, p.acts), sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
+  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), len: fixLen(p.len, p.acts), acts: p.acts || 3, sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
     modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null };
 }
 /* Jede Person hat einen eigenen Agenten. Fehlende werden der Reihe nach aufgefüllt. */
@@ -2430,25 +2452,43 @@ function makePlan() {
     for (let k = 0; k < n; k++) { const r = drawPlan('role', ar, rs); ar.push(r); rs.push(r); }
     plan.push({mis: am, rol: ar, tg: derange(n)});
   }
+  pickSecrets(plan);
   return plan;
 }
+/* Wer bekommt in welchem Akt einen Auftrag (S.cfg.sec Personen) und welchen? Ausgelost, wer noch am wenigsten hatte, kommt zuerst.
+   Ohne S.cfg.both bekommt jede ausgeloste Person entweder Mission oder Rolle, im nächsten Akt möglichst das andere. */
+function pickSecrets(plan) {
+  const c = S.cfg, n = NP(), cnt = Array(n).fill(0), last = Array(n).fill(null), two = S.addons.mis && S.addons.role;
+  if (!c || !c.sec || (c.sec >= n && (c.both || !two))) return;
+  plan.forEach(p => {
+    const on = shuffle(ids()).sort((a, b) => cnt[a] - cnt[b]).slice(0, c.sec), half = Math.ceil(on.length / 2), kind = {};
+    if (two && !c.both) {
+      const m = on.slice().sort((a, b) => (last[a] === 'm') - (last[b] === 'm') || (last[b] === 'r') - (last[a] === 'r'));
+      m.forEach((k, i) => { kind[k] = last[k] = i < half ? 'm' : 'r'; });
+    }
+    on.forEach(k => cnt[k]++);
+    ids().forEach(k => { const i = on.includes(k); if (!i || kind[k] === 'r') p.mis[k] = null; if (!i || kind[k] === 'm') p.rol[k] = null; });
+  });
+}
+/* Hat diese Person im laufenden Akt einen Auftrag? */
+const hasSecret = k => !!(S.mis[k] || S.rol[k]);
 function startAct() {
   const p = S.plan[S.act - 1];
   S.tg = p.tg;
   S.actStart = S.pts.slice();
   emit('actStart', S.act);
-  S.mis = ids().map(k => S.addons.mis ? {text: p.mis[k], st: 'aktiv', act: S.act} : null);
-  S.rol = ids().map(k => S.addons.role ? {text: p.rol[k], st: 'aktiv', act: S.act} : null);
-  if (S.addons.mis || S.addons.role) { S.phase = 'hand'; S.h = {i: 0, order: seatFrom(seatStart()), stage: 'pass'}; }
+  S.mis = ids().map(k => S.addons.mis && p.mis[k] ? {text: p.mis[k], st: 'aktiv', act: S.act} : null);
+  S.rol = ids().map(k => S.addons.role && p.rol[k] ? {text: p.rol[k], st: 'aktiv', act: S.act} : null);
+  if (S.addons.mis || S.addons.role) { S.phase = 'hand'; S.h = {i: 0, order: seatFrom(seatStart()).filter(hasSecret), stage: 'pass'}; }
   else S.phase = 'actintro';
 }
 function newGame() {
   const n = S.names.length, first = rnd(n), z = () => Array(n).fill(0);
-  S.acts = fixActs(n, S.acts);
   const school = !!S.school, modes = (S.modes || ['fun']).filter(m => !(school && m === 'freaky'));
   /* Einstellungen: im Schulmodus ist der sanfte Modus immer an. */
   const opt = fixOpt(S.opt); if (school) opt.soft = true;
-  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), acts: S.acts, sound: S.sound, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt, seat: seatOn() ? S.seat : null, seatEdit: null,
+  const len = fixLen(S.len, S.acts), cfg = planFor(n, len, opt, S.addons);
+  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), len, cfg, acts: cfg.acts, sound: S.sound, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt, seat: seatOn() ? S.seat : null, seatEdit: null,
     act: 1, ri: 0, queue: [], team: 0, teamMax: 0, pts: z(), sus: Array(n).fill(2), mis: Array(n).fill(null), rol: Array(n).fill(null), tg: derange(n), mlog: [], rlog: [], badges: [],
     turns: z(), pt: z(), last: -1, first, streak: 0, tIdx: -1, leader: null,
     h: null, r: null, d: null, f: null, modal: null, menu: false, rules: false, pick: null,
@@ -2538,7 +2578,7 @@ function startRound() {
   if (t === 'laugh') { const g = lead(); Object.assign(r, {g, o: partner(g), task: draw('laugh'), stage: 'how'}); }
   if (t === 'chain') Object.assign(r, {g: lead(), word: draw('chain'), n: 0, stage: 'how'});
   /* Mit Sitzplan läuft „Fünf Sekunden“ andersherum: So landet das Gerät am Ende neben der Person, die danach dran ist. */
-  if (t === 'five') { const p = lead(); Object.assign(r, {g: p, order: multi() ? seatFrom(p, seatOn() ? -1 : 1).filter(i => !isOut(i)) : [p, 1 - p, p, 1 - p], k: 0, res: ids().map(() => 0)}); }
+  if (t === 'five') { const p = lead(); Object.assign(r, {g: p, order: multi() ? capOrder(seatFrom(p, seatOn() ? -1 : 1).filter(i => !isOut(i)), p) : [p, 1 - p, p, 1 - p], k: 0, res: ids().map(() => 0)}); }
   S.r = r; S.phase = 'round';
 }
 /* Partner in Runden zu zweit (auch alte Spielstände ohne r.o). */
@@ -2627,8 +2667,9 @@ const qText = q => isHard(q) ? esc(q.q) : 'Lieber ' + esc(q[0]) + ' oder ' + esc
 const qOpts = q => isHard(q) ? q.o : q;
 function initFinal() {
   if (gate('final')) return;
-  const L = leaderOf(), n = NP(), qs = [draw('final')];
-  qs.push(draw('final', qs[0])); qs.push(draw('final', qs[1])); qs.push(draw('hard'));
+  const L = leaderOf(), n = NP(), qs = [draw('final')], nq = (S.cfg && S.cfg.qs) || 4;
+  while (qs.length < nq - 1) qs.push(draw('final', qs[qs.length - 1]));
+  qs.push(draw('hard'));
   const low = ids().reduce((m, i) => S.pts[i] < S.pts[m] ? i : m, S.first);
   const nul = () => ids().map(() => qs.map(() => null));
   /* Einsatz-Deckel nach Rückstand (nach der Teamkasse!): je weiter hinten, desto mehr darf man setzen. */
@@ -2637,7 +2678,7 @@ function initFinal() {
     own: nul(), guess: nul(), q: 0, open: false, res: [], before: L, start: S.pts.slice(), cap, lad: cap.map(ladderFor)};
   S.phase = 'final';
 }
-/* Was eine Person im Finale mit Einsatz E höchstens gewinnt und verliert (drei Entweder-oder plus Bonusfrage). */
+/* Was eine Person im Finale mit Einsatz E höchstens gewinnt und verliert (alle Entweder-oder plus Bonusfrage). */
 const finMax = E => { const q = S.f ? S.f.qs.length - 1 : 3; return [E * (q + FIN_HARD_WIN), E * (q + FIN_HARD_LOSS)]; };
 /* Punkte für eine Antwort: Entweder-oder ±E, Bonusfrage Treffer +FIN_HARD_WIN×E, Fehler −FIN_HARD_LOSS×E. */
 const finPts = (hard, ok, E) => ok ? E * (hard ? FIN_HARD_WIN : 1) : -E * (hard ? FIN_HARD_LOSS : 1);
@@ -2687,8 +2728,8 @@ function drum(cb) {
 function reroll(kind, k) {
   const it = kind === 'm' ? S.mis[k] : S.rol[k], p = S.plan[S.act - 1], cur = kind === 'm' ? p.mis : p.rol;
   if (!it || it.st !== 'aktiv' || it.rr) return;
-  const all = S.plan.flatMap(x => kind === 'm' ? x.mis : x.rol);
-  it.text = drawPlan(kind === 'm' ? 'm' : 'role', cur.concat([it.text]), all);
+  const all = S.plan.flatMap(x => kind === 'm' ? x.mis : x.rol).filter(Boolean);
+  it.text = drawPlan(kind === 'm' ? 'm' : 'role', cur.filter(Boolean).concat([it.text]), all);
   it.rr = true; cur[k] = it.text;
   fx = {snd: () => beep(880, .1), buzz: [40], toast: [kind === 'm' ? 'Neue Mission gezogen' : 'Neue Rolle gezogen', 'Gedrückt halten zum Lesen.']};
 }
@@ -2706,8 +2747,8 @@ function hcRole(r, k) {
   if (isOut(k)) return null;
   const t = r.t;
   if (t === 'sync') return !r.pp || r.pp.includes(k) ? 'all' : null;
-  if (t === 'who' || t === 'chain' || t === 'impo') return 'all';
-  if (t === 'five') return r.order && r.order.includes(k) ? 'all' : null;
+  if (t === 'who' || t === 'chain') return 'all';
+  if (t === 'five' || t === 'impo') return r.order && r.order.includes(k) ? 'all' : null;
   if (t === 'back' || t === 'laugh') return k === r.g ? 'g' : k === pOf(r) ? 'o' : null;
   return k === r.g ? 'g' : 'o';
 }
@@ -2905,7 +2946,7 @@ Object.assign(TYPES, {
 /* ---- Bausteine der drei Runden: start() liefert die Felder von S.r, view() die Karte, time() läuft bei Ablauf der Uhr. ---- */
 const NEU = {
   impo: {
-    start: () => { const order = seatFrom(leadPick()).filter(i => !isOut(i)), im = order[rnd(order.length)]; return {q: draw('impo'), im, order, k: 0, ans: ids().map(() => ''), stage: 'how'}; },
+    start: () => { const order = capOrder(seatFrom(leadPick()).filter(i => !isOut(i))), im = order[rnd(order.length)]; return {q: draw('impo'), im, order, k: 0, ans: ids().map(() => ''), stage: 'how'}; },
     view: vImpo
   },
   stirn: {start: () => ({g: lead(), item: null, got: 0, skip: 0, log: [], stage: 'how'}), view: vStirn, time: stirnEnd},
@@ -2916,8 +2957,8 @@ const NEU = {
 function vImpo() {
   const r = S.r, cur = r.order[r.k], n = '<p class="muted">Antwort ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'how') return card(head() + howBox() + '<p>Das Gerät geht einmal herum. Jede Person liest ihre Frage und tippt eine kurze Antwort. <b>Eine Person bekommt eine leicht andere Frage</b> und weiß davon nichts, bis alle Antworten aufgedeckt werden.</p>' +
-    '<p class="muted">Imposter erwischt: +1 für alle anderen. Nicht erwischt: +2 für den Imposter.</p><div class="row">' + btn('im-go', 'Los geht’s', 'pri') + '</div>');
+  if (r.stage === 'how') return card(head() + howBox() + '' + (r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '. Alle anderen raten am Ende mit.</p>' : '') + '<p>Das Gerät geht einmal herum. Jede ' + (r.order.length < active().length ? 'ausgeloste ' : '') + 'Person liest ihre Frage und tippt eine kurze Antwort. <b>Eine Person bekommt eine leicht andere Frage</b> und weiß davon nichts, bis alle Antworten aufgedeckt werden.</p>' +
+    '<p class="muted">Imposter erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter.</p><div class="row">' + btn('im-go', 'Los geht’s', 'pri') + '</div>');
   if (r.stage === 'pass') return passCard(cur, 'Fragen-Imposter: ' + N(cur) + ' beantwortet heimlich eine Frage', 'im-show');
   if (r.stage === 'secret') return card(head() + lookAwayFor(cur) + n + '<p class="big">' + esc(r.q[cur === r.im ? 1 : 0]) + '</p><label class="lab-in" for="im-a">' + N(cur) + ', deine Antwort in wenigen Worten</label>' +
     '<input type="text" id="im-a" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.ans[cur] || '') + '"><p class="muted">Behalte die Frage für dich, auch wenn sie dir komisch vorkommt.</p>' +
@@ -4503,15 +4544,17 @@ function endExtra() {
   return card('<h2>Eure Titel</h2><ul class="st-titles">' + rows + '</ul><p class="muted">Jede Person bekommt genau einen Titel. Aus Punkteverlauf, Serien und Null-Runden.</p>', 'st-end');
 }
 /* ---------- Ansichten ---------- */
-/* Dauer-Satz unter der Längenwahl, live bei Personenzahl und Länge (KORREKTUR.md, Leitsatz 6). */
+/* Dauer-Satz unter der Längenwahl, live bei Personenzahl, Länge und Schaltern. Sagt auch, was für die Zeit gekürzt wird. */
+const lenText = k => { const n = S.names.length, o = fixOpt(S.opt), c = planFor(n, k, o, S.addons); return c.acts + (c.acts === 1 ? ' Akt · ' : ' Akte · ') + c.acts * 3 + ' Runden · Finale · etwa ' + estMin(n, k, o, S.addons) + ' Minuten'; };
 function durHtml() {
-  const n = S.names.length, acts = S.acts || 3, o = fixOpt(S.opt), m = estMin(n, acts, o);
+  const n = S.names.length, o = fixOpt(S.opt), len = fixLen(S.len, S.acts), c = planFor(n, len, o, S.addons), cut = [];
   const incl = o.wheel === false ? 'inklusive Finale, ohne Glücksrad' : 'inklusive Glücksrad und Finale';
-  let h = '<p class="dur"><b>Etwa ' + m + ' Minuten</b> zu ' + (NUMW[n] || n) + ', ' + incl + '.' + (o.slowT ? ' Die Uhren laufen eineinhalbmal so lang.' : '') + '</p>';
-  /* Ab fünf Personen bei „Normal“ (KORREKTUR Leitsatz 6): Kurz als Alternative nennen, ohne die Zahl von oben zu wiederholen. */
-  if (acts === 1) h += '<p class="dur hint">Ab acht Personen hat Kurz nur einen Akt, damit niemand lange wartet.' + (n > wheelCount(n, 1) && o.wheel !== false ? ' Ans Glücksrad ruft die Zentrale dann ' + wheelCount(n, 1) + ' ausgeloste Personen.' : '') + '</p>';
-  if (n >= 5 && acts === 3) h += '<p class="dur hint">Kurz dauert zu ' + (NUMW[n] || n) + ' etwa ' + estMin(n, shortActs(n), o) + ' Minuten. Für eine Pause reicht Kurz.</p>';
-  return h;
+  if (c.sec && c.sec < n) cut.push('Pro Akt bekommen ' + c.sec + ' von euch einen geheimen Auftrag.');
+  if (S.addons.mis && S.addons.role && !c.both) cut.push('Ein Auftrag ist entweder eine Mission oder eine Rolle.');
+  if (c.wheel && c.wheel < n) cut.push(c.wheel + ' von euch drehen am Glücksrad.');
+  if (c.qs < 4) cut.push('Das Finale hat ' + QW[c.qs].toLowerCase() + ' Fragen.');
+  return '<p class="dur"><b>Etwa ' + estMin(n, len, o, S.addons) + ' Minuten</b> zu ' + (NUMW[n] || n) + ', ' + incl + '.' + (o.slowT ? ' Die Uhren laufen eineinhalbmal so lang.' : '') + '</p>' +
+    (cut.length ? '<p class="dur hint">Damit es nicht länger dauert: ' + cut.join(' ') + '</p>' : '');
 }
 /* Aufklappbarer Block „Einstellungen“ auf der Startseite. */
 function optHtml() {
@@ -4519,14 +4562,14 @@ function optHtml() {
   const row = (id, on, label, hint, lock) => '<label class="chk opt' + (lock ? ' lock' : '') + '"><input type="checkbox" id="op-' + id + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
   return '<details class="setx" id="setx"' + (setOpen ? ' open' : '') + '><summary><b>Einstellungen</b><span class="muted">' + (diffs.length ? diffs.join(' · ') : 'Standard') + '</span></summary>' +
     row('duel', o.duel !== false, 'Streit-Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Aus: Mehrheit entscheidet, bei Gleichstand die Münze.') +
-    row('wheel', o.wheel !== false, 'Glücksrad', S.names.length > SHORT_N ? 'Einmal pro Person ruft die Zentrale ans Rad, bei Kurz werden ' + wheelCount(S.names.length, 1) + ' Personen ausgelost.' : 'Einmal pro Person ruft die Zentrale ans Rad.') +
+    row('wheel', o.wheel !== false, 'Glücksrad', 'Die Zentrale ruft ans Rad, jede Person höchstens einmal. Wie viele drehen, hängt von Länge und Personenzahl ab.') +
     row('wild', !!o.wild, 'Wildes Rad', '±20 möglich, kann die Partie drehen.') +
     row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
     row('slowT', !!o.slowT, 'Entspannte Timer +50 %', 'Alle Uhren laufen eineinhalbmal so lang.') + '</details>';
 }
 function vStart() {
   const n = S.names.length;
-  const lens = [n >= SHORT_N ? [1, 'Kurz', '1 Akt · 3 Runden · Finale'] : [2, 'Kurz', '2 Akte · 6 Runden · Finale'], [3, 'Normal', '3 Akte · 9 Runden · Finale'], [4, 'Lang', '4 Akte · 12 Runden · Finale']];
+  const lens = [1, 2, 3], len = fixLen(S.len, S.acts);
   const modes = S.modes && S.modes.length ? S.modes : ['fun'], ad = S.addons || {mis: true, role: true};
   const cnt = '<div class="cnt" role="group" aria-label="Anzahl Agenten">' + Array.from({length: MAXP - 1}, (_, i) => i + 2).map(k => '<button class="opt' + (k === n ? ' on' : '') + '" data-a="cnt" data-v="' + k + '" aria-pressed="' + (k === n) + '">' + k + '</button>').join('') + '</div>';
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
@@ -4537,7 +4580,7 @@ function vStart() {
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
     '<fieldset class="seg two"><legend>Themen (mehrere möglich)</legend>' + mlist.map(m => '<input type="checkbox" name="mode" id="md-' + m + '" value="' + m + '"' + (modes.includes(m) ? ' checked' : '') + '><label for="md-' + m + '"><b>' + MODES[m].name + '</b><span>' + MODES[m].desc + '</span></label>').join('') + '</fieldset>' +
-    '<fieldset class="seg"><legend>Spiellänge</legend>' + lens.map(([k, a, b]) => '<input type="radio" name="len" id="len' + k + '" value="' + k + '"' + (S.acts === k ? ' checked' : '') + '><label for="len' + k + '"><b>' + a + '</b><span>' + b + ' · etwa ' + estMin(n, k, fixOpt(S.opt)) + ' Minuten</span></label>').join('') + '</fieldset>' +
+    '<fieldset class="seg"><legend>Spiellänge</legend>' + lens.map(k => '<input type="radio" name="len" id="len' + k + '" value="' + k + '"' + (len === k ? ' checked' : '') + '><label for="len' + k + '"><b>' + LEN[k].name + '</b><span>' + lenText(k) + '</span></label>').join('') + '</fieldset>' +
     '<div id="dur">' + durHtml() + '</div>' +
     '<fieldset><legend>Geheime Extras</legend>' +
     '<label class="chk"><input type="checkbox" id="am"' + (ad.mis ? ' checked' : '') + '> Missionen: ' + (n > 2 ? 'jemand anderen' : 'die andere Person') + ' zu etwas bringen</label>' +
@@ -4579,21 +4622,21 @@ function vTop() {
     '</div>' + (peek ? '<div class="bar3">' + btn('peek', 'Geheimakte') + (can ? btn('sus', 'Verdacht!', 'sus') : '') + '</div>' : '') + '</header>';
 }
 function vHand() {
-  const k = S.h.order[S.h.i], o = tgOf(k), both = S.addons.mis && S.addons.role, M = multi();
-  const what = both ? 'Mission und Rolle' : S.addons.mis ? 'Mission' : 'Rolle';
+  const k = S.h.order[S.h.i], o = tgOf(k), mis = !!S.mis[k], rol = !!S.rol[k], M = multi();
+  const what = mis && rol ? 'Mission und Rolle' : mis ? 'Mission' : 'Rolle';
   if (S.h.stage === 'pass') return passCard(k, 'Akt ' + S.act + ': geheime ' + what + ' für ' + N(k), 'hand-show');
   const sec = secretHtml(k);
   /* Merksatz vor dem Inhalt (Spieltest, Punkt 3), Erklärsätze höchstens zwei je Extra. */
   const memo = '<p class="memo"><b>Mach es wirklich. Aber so, dass es keiner merkt.</b><br>Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>';
-  const info = (S.addons.mis ? '<p><b>Mission:</b> Bis zum Ende von Akt ' + S.act + ' schaffen, ohne dass ' + (M ? 'jemand' : N(o)) + ' es merkt: <b>+3</b>. Erwischt: nichts. Gar nicht versucht: +1 für ' + (M ? 'alle anderen' : N(o)) + '.</p>' : '') +
-    (S.addons.role ? '<p><b>Rolle:</b> Den ganzen Akt spielen, aber so, dass ' + (M ? 'keiner' : N(o) + ' nicht') + ' draufkommt, welche es ist. Nicht erraten und wirklich gespielt: <b>+2</b>.</p>' : '');
+  const info = (mis ? '<p><b>Mission:</b> Bis zum Ende von Akt ' + S.act + ' schaffen, ohne dass ' + (M ? 'jemand' : N(o)) + ' es merkt: <b>+3</b>. Erwischt: nichts. Gar nicht versucht: +1 für ' + (M ? 'alle anderen' : N(o)) + '.</p>' : '') +
+    (rol ? '<p><b>Rolle:</b> Den ganzen Akt spielen, aber so, dass ' + (M ? 'keiner' : N(o) + ' nicht') + ' draufkommt, welche es ist. Nicht erraten und wirklich gespielt: <b>+2</b>.</p>' : '');
   return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + memo + '<p class="muted">Gedrückt halten zum Lesen, loslassen versteckt alles wieder.</p>' + holdBox(sec, what) + rrBtns(k) + info + '<p class="muted">Vergessen? Oben unter „Geheimakte“ kannst du jederzeit nachsehen.</p>' +
     '<div class="row"><button class="pri" data-a="hand-ok" data-need disabled>Gemerkt</button></div>');
 }
 function vActIntro() {
   const list = S.queue.slice((S.act - 1) * 3, S.act * 3);
   const sub = S.addons.mis && S.addons.role ? 'Eure Missionen und Rollen laufen.' : S.addons.mis ? 'Eure Missionen laufen.' : S.addons.role ? 'Eure Rollen laufen.' : 'Ohne geheime Extras.';
-  return card('<h2>Akt ' + S.act + '</h2><p>' + sub + ' Diese drei Runden spielt ihr:</p><ul class="steps">' +
+  return card('<h2>Akt ' + S.act + '</h2>' + (ids().some(hasSecret) && !ids().every(hasSecret) ? '<p><b>Mit Auftrag unterwegs:</b> ' + listN(ids().filter(hasSecret)) + '.</p>' : '') + '<p>' + sub + ' Diese drei Runden spielt ihr:</p><ul class="steps">' +
     list.map(t => '<li><b>' + TYPES[t].name + '</b><span>' + TYPES[t].blurb + '</span><em' + (TYPES[t].team ? '' : ' class="ag"') + '>' + (TYPES[t].team ? 'Wir-Punkte' : 'Agentenpunkte') + '</em></li>').join('') +
     '</ul><p class="muted">Themen: ' + modeNames() + '.' + (S.addons.mis || S.addons.role ? ' Kommt dir etwas komisch vor? Tipp in den Runden oben auf „Verdacht!“. Jede Person hat zwei Verdachte pro Akt.' : '') + '</p><div class="row">' + btn('go', 'Los geht’s', 'pri') + '</div>');
 }
@@ -4753,7 +4796,7 @@ function vFinal() {
       card('<h2>Zwischenstand</h2>' + board(i => '<span class="cap">darf bis ' + lab(i) + ' setzen</span>') + caps + '<p class="muted">Die Teamkasse ist schon ausgezahlt. ' + (S.pot && S.pot.rest ? S.pot.rest + ' Wir-Punkte blieben im Teamtitel.' : '') + '</p>') +
       card('<h2>Kennst du mich?</h2><ol class="how">' +
         '<li><span><b>Erst der Einsatz:</b> Jede Person setzt geheim. Je weiter hinten du liegst, desto höher ist dein Deckel: ab ' + FIN_CMIN + ' für die Führung, bis ' + FIN_CMAX + ' ganz hinten. Die Fragen siehst du erst, wenn dein Einsatz feststeht.</span></li>' +
-        '<li><span><b>Vier Fragen:</b> drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage mit vier Antworten. Du wählst für dich und tippst, was ' + (M ? 'deine Zielperson' : 'die andere Person') + ' für sich gewählt hat.</span></li>' +
+        '<li><span><b>' + QW[f.qs.length] + ' Fragen:</b> ' + eoText(f.qs.length) + ' und eine extrem schwere Bonusfrage mit vier Antworten. Du wählst für dich und tippst, was ' + (M ? 'deine Zielperson' : 'die andere Person') + ' für sich gewählt hat.</span></li>' +
         '<li><span><b>Auflösung:</b> Richtig getippt gewinnt den Einsatz, falsch getippt kostet ihn. <b>Bonusfrage: Treffer bringt das Doppelte, ein Fehler kostet nur einfach.</b> Jeder Treffer bringt außerdem einen Wir-Punkt. Nach jeder Frage ist Einspruch möglich.</span></li></ol>' +
         (M ? '<div class="ex"><b>Wer tippt für wen?</b> Das Spiel lost es aus: ' + ids().map(p => N(p) + ' tippt für ' + N(ftOf(p))).join(', ') + '.</div>' : '') +
         '<div class="row">' + btn('f-go', 'Finale starten', 'pri') + '</div>');
@@ -4857,20 +4900,20 @@ function vRules() {
     '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
     '<h3>Zwei Spiele gleichzeitig</h3><ul><li><b>Zusammen:</b> In manchen Runden sammelt ihr Wir-Punkte als Team. Sie landen in der Teamkasse.</li><li><b>Gegeneinander:</b> In anderen Runden und mit den geheimen Extras sammelt jede Person Agentenpunkte.</li></ul>' +
     '<h3>Geheime Missionen und Rollen</h3><p><b>Mach es wirklich. Aber so, dass es keiner merkt.</b> Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>' +
-    '<ul><li><b>Mission:</b> Jede Person bekommt pro Akt heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
-    '<li><b>Rolle:</b> Jede Person bekommt pro Akt heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
+    '<ul><li><b>Wer bekommt was?</b> In kleinen Runden hat jede Person pro Akt Mission und Rolle. Je mehr ihr seid und je kürzer das Spiel, desto weniger: Dann gibt es nur eins von beiden, oder die Zentrale lost aus, wer einen Auftrag bekommt.</li><li><b>Mission:</b> Du bekommst heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
+    '<li><b>Rolle:</b> Du bekommst heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
     '<h3>Geheimakte und Verdacht</h3><ul><li><b>Geheimakte:</b> Oben antippen, Namen wählen, gedrückt halten. So siehst du deine Mission und Rolle jederzeit nochmal.</li><li><b>Verdacht!</b> Tipp oben auf „Verdacht!“, wähle, wer wen verdächtigt, und tipp ein, was du für die Mission, die Rolle oder beides hältst. Die verdächtigte Person prüft. Jeder richtige Tipp: +2 für dich, die Sache fliegt auf. Jeder falsche: +1 für die verdächtigte Person. Zwei Verdachte pro Person und Akt.</li></ul>' +
     '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen.</li></ul>' +
-    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen. Nicht erwischt: +2 für den Imposter.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
+    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter. In großen Runden wird bei „Drei in Fünf“ und „Fragen-Imposter“ ausgelost, wer mitspielt.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
     '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
     '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
     '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. <b>Zu zweit</b> führt jeder Einspruch sofort ins Duell. Nur wer sich selbst Punkte abzieht, korrigiert ohne Kampf.</li>' +
     '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze.</li></ul>' +
-    '<h3>Glücksrad</h3><p>Einmal pro Partie ruft die Zentrale jede Person ans Glücksrad mit 12 Feldern: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Mit mehr als acht Personen in einem einzigen Akt lost die Zentrale acht Personen aus. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
+    '<h3>Glücksrad</h3><p>Die Zentrale ruft euch ans Glücksrad, jede Person höchstens einmal pro Partie. Es hat 12 Felder: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Damit das Spiel nicht zu lang wird, lost die Zentrale in größeren Runden aus, wer drehen darf. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
     '<h3>Serien</h3><p>Wer mehrere Runden hintereinander punktet, steigt auf: Warm, Heiß, Kocht, Delivert. Null-Runden kosten keine Punkte, aber die Figur rutscht vom Podest. Serien bringen Ruhm, keine Punkte.</p>' +
     '<h3>Teamkasse</h3><p>Vor dem Finale werden eure Wir-Punkte ausgezahlt: Die Hälfte geht gleichmäßig an alle, die andere Hälfte an die, die hinten liegen. Alle haben mitgesammelt, die Hinteren bekommen etwas mehr: höchstens ein Viertel vom Rückstand, und niemand wird dadurch überholt. Der Rest bleibt im Teamtitel.</p>' +
-    '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
+    '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: je nach Länge ein bis drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
     '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze, zu zweit einigt ihr euch), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration sowie der Schulmodus.</p>' +
     '<h3>Abwechseln und Zurück</h3><p>Die Runden kommen in zufälliger Reihenfolge. Wer zuerst schauen, erklären oder erzählen darf, wechselt sich ab. Mit „‹ Zurück“ oben links macht ihr den letzten Schritt rückgängig. Jedes Fenster hat auch einen eigenen Zurück-Knopf.</p>' +
     '<h3>Gedrückt halten</h3><p>Geheimes erscheint nur, solange man den Finger drauf hält. Die anderen schauen so lange weg.</p>' +
@@ -4890,7 +4933,7 @@ function vModal() {
   const m = S.modal;
   let h = '';
   if (m.kind === 'peek') {
-    if (m.stage === 'who') h = '<h2>Geheimakte</h2><p>Wer will nachsehen?</p><div class="col">' + ids().map(i => '<button class="pbtn" data-a="peek-who" data-v="' + i + '">' + av(i, 34) + ' ' + N(i) + ' schaut nach</button>').join('') + '</div><div class="row">' + backBtn('peek-x') + '</div>';
+    if (m.stage === 'who') h = '<h2>Geheimakte</h2><p>Wer will nachsehen?</p><div class="col">' + ids().filter(hasSecret).map(i => '<button class="pbtn" data-a="peek-who" data-v="' + i + '">' + av(i, 34) + ' ' + N(i) + ' schaut nach</button>').join('') + '</div><div class="row">' + backBtn('peek-x') + '</div>';
     else { const k = m.k; h = '<h2>Geheimakte von ' + N(k) + '</h2>' + lookAwayFor(k) + '<p><b>' + N(k) + '</b>, gedrückt halten zum Lesen.</p>' + holdBox(secretHtml(k), 'Geheimakte') + rrBtns(k) + '<div class="row">' + backBtn('peek-back') + btn('peek-x', 'Schließen', 'pri') + '</div>'; }
     return '<div class="ov" role="dialog" aria-modal="true" aria-label="Geheimakte">' + card(h) + '</div>';
   }
@@ -4907,7 +4950,7 @@ function vModal() {
       '</div><div class="row">' + backBtn('sus-back') + '</div>';
   } else if (m.stage === 'whom') {
     h = '<h2>Wen verdächtigt ' + N(m.a) + '?</h2><div class="col">' +
-      others(m.a).map(t => { const ok = openOf(t).some(Boolean); return '<button class="pbtn" data-a="sus-whom" data-v="' + t + '"' + (ok ? '' : ' disabled') + '>' + av(t, 34) + '<span>' + N(t) + '<small>' + (ok ? 'verdächtigen' : cloaked(t) ? 'Tarnkappe: in diesem Akt geschützt' : 'Schon alles aufgeflogen') + '</small></span></button>'; }).join('') +
+      others(m.a).map(t => { const ok = openOf(t).some(Boolean); return '<button class="pbtn" data-a="sus-whom" data-v="' + t + '"' + (ok ? '' : ' disabled') + '>' + av(t, 34) + '<span>' + N(t) + '<small>' + (ok ? 'verdächtigen' : cloaked(t) ? 'Tarnkappe: in diesem Akt geschützt' : hasSecret(t) ? 'Schon alles aufgeflogen' : 'Hat in diesem Akt keinen Auftrag') + '</small></span></button>'; }).join('') +
       '</div><div class="row">' + backBtn('sus-back') + '</div>';
   } else if (m.stage === 'type') {
     const a = m.a, t = m.t, [om, or] = openOf(t);
@@ -5080,9 +5123,11 @@ const wLabel = (F, am) => [F.l1.replace('MID', am.mid).replace('BIG', am.big), F
 const wTaskMs = id => Math.round((id === 'crash' ? 15000 : 20000) * (wOpt().slowT ? 1.5 : 1));
 
 /* Beim Spielstart nur den Zeitpunkt je Person auslosen. Slots: nach Runde ri mit 1 ≤ ri ≤ total − 2, bei nur einem Akt nach Runde 1 und 2.
-   Pro Pause höchstens WHEEL_PER Drehungen; wer dann keinen Platz mehr hat (nur ein Akt, ab neun Personen), dreht in dieser Partie nicht. */
+   Pro Pause höchstens WHEEL_PER Drehungen; wie viele Personen drehen, sagt der Zeitplaner (S.cfg.wheel). */
 hook('newGame', () => {
-  const slots = wheelSlots(S.queue.length), pick = new Set(shuffle(ids()).slice(0, wheelCount(NP(), S.acts)));
+  /* Wer keinen oder weniger geheime Aufträge hat, kommt beim Auslosen zuerst dran. */
+  const slots = wheelSlots(S.queue.length), want = S.cfg ? S.cfg.wheel : NP(), has = k => S.plan.filter(p => p.mis[k] || p.rol[k]).length;
+  const pick = new Set(shuffle(ids()).sort((a, b) => has(a) - has(b)).slice(0, want));
   let bag = [];
   const at = ids().map(k => { if (!pick.has(k)) return -1; if (!bag.length) bag = shuffle(slots); return bag.length ? bag.pop() : -1; });
   S.wheel = {at, done: at.map(x => x < 0), seed: rnd(1e9)};
@@ -5204,7 +5249,7 @@ function applyWheel() {
     case 'perk':
       if (w.sub === 'dbl') {
         if (S.addons.mis && S.mis[k] && S.mis[k].st === 'aktiv') { fl.dbl = {k, act: S.act}; res.why = 'Doppelauftrag: Deine Mission in diesem Akt bringt +6 statt +3.'; }
-        else { addPts(k, 2); res.n = 2; res.why = 'Doppelauftrag, aber deine Mission ist schon durch. Dafür +2 sofort.'; }
+        else { addPts(k, 2); res.n = 2; res.why = 'Doppelauftrag, aber ' + (S.mis[k] ? 'deine Mission ist schon durch' : 'du hast gerade keine Mission') + '. Dafür +2 sofort.'; }
       } else { fl.boost = k; res.why = 'Aura-Boost: Deine nächsten Agentenpunkte aus einer Runde zählen doppelt.'; }
       break;
     case 'handi': { const t = WHEEL_HC[w.sub % WHEEL_HC.length] || WHEEL_HC[0]; fl.hc.push({k, ri: S.ri + 1, text: t}); res.hc = t; res.why = 'Die ganze nächste Runde gilt für dich: ' + t + '. Von „So geht’s“ bis zur Auswertung, auch mitten im Spiel. Passt es nicht zum Spiel, steht dort eine Ersatzregel für dich.'; break; }
@@ -7268,7 +7313,7 @@ hook('undo', () => { crLeave(); });
 function readSetup() {
   const l = document.querySelector('input[name=len]:checked'), s = document.getElementById('snd');
   S.names = S.names.map((x, i) => { const el = document.getElementById('n' + i); return el ? el.value.trim() : x; });
-  if (l) S.acts = +l.value;
+  if (l) S.len = +l.value;
   if (s) S.sound = s.checked;
   const sc = document.getElementById('school');
   if (sc) S.school = sc.checked;
@@ -7288,7 +7333,7 @@ function act(a, v) {
   const r = S.r, M = S.names && S.names.length > 2;
   switch (a) {
     case 'start': readSetup(); H = []; newGame(); beep(880, .08); buzz(40); break;
-    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); S.acts = fixActs(n, S.acts); seatResize(); break; }
+    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); seatResize(); break; }
     case 'pick-ag': readSetup(); S.pick = +v; break;
     case 'pick-x': S.pick = null; break;
     case 'ag': if (S.pick !== null && AG[v]) { const pk = S.pick; S.ag[pk] = v; S.ag = fixAg(S.names.length, S.ag); beep(880, .08); buzz(30); S.pick = null; emit('agentPicked', pk, v); } S.pick = null; break;
@@ -7560,10 +7605,10 @@ app.addEventListener('change', e => {
   const id = e.target && e.target.id || '', nm = e.target && e.target.name || '';
   /* Schulmodus zeichnet neu (Freaky-Kachel weg, sanfter Modus gesperrt). Länge und Schalter aktualisieren nur den Dauer-Satz und die Zusammenfassung. */
   if (id === 'school') { render(); return; }
-  if (nm === 'len' || id.startsWith('op-')) {
+  if (nm === 'len' || id === 'am' || id === 'ar' || id.startsWith('op-')) {
     const d = document.getElementById('dur'); if (d) d.innerHTML = durHtml();
     const sm = document.querySelector('#setx summary .muted'); if (sm) { const df = optDiffs(); sm.textContent = df.length ? df.join(' · ') : 'Standard'; }
-    document.querySelectorAll('input[name=len]').forEach(inp => { const sp = document.querySelector('label[for=' + inp.id + '] span'); if (sp) sp.textContent = sp.textContent.replace(/etwa \d+ Minuten/, 'etwa ' + estMin(S.names.length, +inp.value, S.opt) + ' Minuten'); });
+    document.querySelectorAll('input[name=len]').forEach(inp => { const sp = document.querySelector('label[for=' + inp.id + '] span'); if (sp) sp.textContent = lenText(+inp.value); });
   }
 });
 /* Offen-Zustand des Einstellungs-Blocks merken (toggle blubbert nicht, darum capture). */
@@ -7661,7 +7706,7 @@ function boot(d) {
   S = (hd && ls && ls.v === 4 ? ((ls.ts || 0) > (hd.ts || 0) ? ls : hd) : (hd || ls)) || startState();
   if (!S.names || S.names.length < 2) S.names = ['', ''];
   const n = S.names.length;
-  if (S.phase === 'start') S.acts = fixActs(n, S.acts);
+  if (S.phase === 'start') S.len = fixLen(S.len, S.acts);
   S.ag = fixAg(n, S.ag);
   if (!S.used) S.used = {};
   if (!S.seen) S.seen = {};
