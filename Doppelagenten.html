@@ -160,6 +160,12 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .seg input:checked+label span{color:var(--plum)}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;min-height:44px;cursor:pointer;touch-action:manipulation}
 .chk input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+/* Lautstärkeregler (Startseite unter „Töne und Vibration“, Menü). Bei Töne aus ausgegraut. */
+.volrow{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-weight:600}
+.volrow label{flex:0 0 auto}
+.volrow input[type=range]{flex:1;min-width:0;accent-color:var(--yel);height:28px}
+.volrow b{flex:0 0 3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.volrow.off{opacity:.45}
 /* Weitergeben und Geheimes */
 .pass{text-align:center;overflow:hidden;animation:passin .26s var(--ease-out) both}
 /* Umschlag: zwei Dreiecke bilden die Lasche oben, der Avatar lugt darüber */
@@ -293,6 +299,10 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .sl-ask[hidden]{display:none}
 .sl-ask span{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
 .sl-ask p{margin:2px 0 0;font-size:22px;font-weight:800;line-height:1.25}
+/* Stirnraten: Chip über dem Wort („Promi“ oder „Begriff“), damit die ratende Person die Art kennt. */
+.sr-tag{margin:0;text-align:center;font-family:var(--f-display);font-size:clamp(18px,4.5vw,26px);letter-spacing:.06em;text-transform:uppercase;color:var(--plum)}
+.sr-tag:not(.dim){background:var(--plum);color:var(--yel);border-radius:999px;padding:4px 16px;align-self:center}
+.sr-tag.dim{opacity:.55}
 /* Jubel */
 .cel{text-align:center}
 .cel .rh{text-align:left}
@@ -2006,7 +2016,7 @@ const MAXP = 15;
 /* Zeitplaner (Vorgabe 26.12.2026): Kurz 15 bis 20, Normal 30 bis 45, Lang 45 bis 60 Minuten, egal wie viele mitspielen. Ab neun Personen darf es je Person eine halbe Minute mehr sein.
    Was pro Person nacheinander läuft (Geheimakte, Auflösung, Glücksrad, Finale), frisst die Zeit. planFor() kürzt deshalb genau das, der Reihe nach, bis die Schätzung passt.
    EST sind geschätzte Sekunden, nicht gemessen: Nach echten Partien hier nachstellen, der Rest passt sich von selbst an. */
-const EST = {round: 125, roundP: 3, slow: 15, act: 35, both: 75, one: 42, wheel: 40, pot: 60, fin: 100, finQ: 28, finP: 18, finPQ: 9};
+const EST = {round: 125, roundP: 3, slow: 15, act: 35, both: 75, one: 42, wheel: 40, pot: 60, fin: 100, finQ: 28, finP: 18, finPQ: 9, xd: 70};
 const LEN = {1: {name: 'Kurz', min: 1, max: 1, to: 20, wheel: 4, cap: 6}, 2: {name: 'Normal', min: 2, max: 3, to: 45, wheel: 8, cap: 8}, 3: {name: 'Lang', min: 3, max: 4, to: 60, wheel: 15, cap: 8}};
 /* S.len: 1 Kurz, 2 Normal, 3 Lang. Ältere Stände kennen nur die Zahl der Akte. */
 const fixLen = (len, acts) => LEN[len] ? len : acts === 1 || acts === 2 ? 1 : acts === 4 ? 3 : 2;
@@ -2014,7 +2024,7 @@ const fixLen = (len, acts) => LEN[len] ? len : acts === 1 || acts === 2 ? 1 : ac
 const WHEEL_PER = 4;
 const wheelSlots = total => total <= 3 ? [0, 1] : Array.from({length: Math.max(0, total - 2)}, (_, i) => i + 1);
 /* Geschätzte Minuten für einen Plan c = {acts, both: Mission und Rolle zusammen, sec: Personen mit Auftrag je Akt, wheel: Drehungen, qs: Fragen im Finale}. */
-const estPlan = (n, c, opt) => (c.acts * (3 * (EST.round + EST.roundP * (n - 2) + (opt.slowT ? EST.slow : 0)) + EST.act + c.sec * (c.both ? EST.both : EST.one)) +
+const estPlan = (n, c, opt) => (c.acts * (3 * (EST.round + EST.roundP * (n - 2) + (opt.slowT ? EST.slow : 0)) + EST.act + c.sec * (c.both ? EST.both : EST.one) + (opt.duel === false ? 0 : EST.xd)) +
   c.wheel * EST.wheel + EST.pot + EST.fin + c.qs * EST.finQ + n * (EST.finP + c.qs * EST.finPQ)) / 60;
 function planFor(n, len, opt, addons) {
   const L = LEN[fixLen(len)], o = opt || OPT_DEF, ad = addons || {mis: true, role: true}, top = L.to + Math.max(0, n - 8) * .5;
@@ -2248,6 +2258,10 @@ function gate(name, ...args) { return (REG.hooks[name] || []).some(f => { try { 
    damit überlagerte Töne nicht knallen. Der Context entsteht erst beim ersten Ton (also nach einer Nutzergeste,
    weil alle Töne aus Tipp-Handlern oder aus runFx nach einem Tipp kommen). S.sound wird überall beachtet. */
 let master = null, heroUntil = 0;
+/* Lautstärke 0 bis 100 (S.vol, Regler auf der Startseite und im Menü). 70 entspricht dem alten festen Master-Gain von 0,7. */
+const VOL_DEF = 70;
+const volOf = () => { const v = S && typeof S.vol === 'number' ? S.vol : VOL_DEF; return Math.max(0, Math.min(100, Math.round(v / 10) * 10)); };
+function applyVol() { try { if (master && ac) master.gain.setTargetAtTime(volOf() / 100, ac.currentTime, .02); } catch (e) { /* egal */ } }
 function audio() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === 'suspended') ac.resume();
@@ -2255,14 +2269,17 @@ function audio() {
     try {
       const comp = ac.createDynamicsCompressor();
       comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .12;
-      master = ac.createGain(); master.gain.value = .7;
+      master = ac.createGain(); master.gain.value = volOf() / 100;
       master.connect(comp); comp.connect(ac.destination);
     } catch (e) { master = null; }
   }
   return ac;
 }
-const sndOn = () => !!(S && S.sound);
-const out = () => master || ac.destination;
+const sndOn = () => !!(S && S.sound) && volOf() > 0;
+/* Ausgang aller Klänge: Master-Gain mit Limiter, notfalls direkt der Lautsprecher. (Bis 26.12.2026 fehlte diese Funktion, jeder Ton lief in einen stillen Fehler: das Spiel war stumm.) */
+const sndOut = () => master || ac.destination;
+/* Zähler für die Testläufe: wie viele Klänge wirklich gestartet wurden. */
+let sndCount = 0;
 /* Ein Ton mit Hüllkurve (Attack a, Decay d), Tonhöhen-Gleiten f → f2 und Vibrato (vib in Hz Hub). at = Startzeit im Context. */
 function tone(o) {
   if (!sndOn()) return;
@@ -2273,7 +2290,7 @@ function tone(o) {
     if (o.f2 && o.f2 !== o.f) osc.frequency.exponentialRampToValueAtTime(o.f2, t + a + d);
     if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = o.vib; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + a + d + .05); }
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d);
-    osc.connect(g); g.connect(sndOut()); osc.start(t); osc.stop(t + a + d + .05);
+    osc.connect(g); g.connect(sndOut()); osc.start(t); osc.stop(t + a + d + .05); sndCount++;
   } catch (e) { /* kein Ton */ }
 }
 /* Rauschen mit Filter (type lowpass/bandpass), Filter-Sweep f → f2 über d, swell = an- und abschwellend statt Abfall. */
@@ -2290,7 +2307,7 @@ function hiss(o) {
     g.gain.setValueAtTime(0, t);
     if (o.swell) { g.gain.linearRampToValueAtTime(vol, t + d * .4); g.gain.linearRampToValueAtTime(.0001, t + d); }
     else { g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); }
-    s.buffer = b; s.connect(fl); fl.connect(g); g.connect(sndOut()); s.start(t); s.stop(t + d + .02);
+    s.buffer = b; s.connect(fl); fl.connect(g); g.connect(sndOut()); s.start(t); s.stop(t + d + .02); sndCount++;
   } catch (e) { /* kein Ton */ }
 }
 /* Hero-Klänge (Fanfare, Siegeslauf, Jubel, Trombone, Gong): höchstens einer je 2 s. Laufende werden nicht gestoppt, neue warten.
@@ -2345,7 +2362,7 @@ function boom() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 
 const SFX = {tick: tickSnd, klack, tada, stempel, whoosh, sweep, jubel, ohh, sadTrombone, buzzer, heartbeat, pling, hammer, gong, pfft, boing, psst, boom, fanfare, sad, winSound, noise, beep};
 function sfx(name, ...a) { const f = SFX[name]; if (f) f(...a); }
 /* Testzugang (nur mit ?test in der Adresse): window.__sfx.tada() */
-if (/[?&]test\b/.test(location.search)) window.__sfx = SFX;
+if (/[?&]test\b/.test(location.search)) { window.__sfx = SFX; window.__sndCount = () => sndCount; }
 /* ---- Konfetti auf Canvas, passt sich beim Drehen des Geräts an (W/H neu lesen) ---- */
 function confetti(n) {
   if (reduced()) return;
@@ -2432,7 +2449,7 @@ function load() {
 function startState(p) {
   p = p || {};
   const names = p.names && p.names.length >= 2 ? p.names.slice(0, MAXP) : ['', ''];
-  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), len: fixLen(p.len, p.acts), acts: p.acts || 3, sound: p.sound !== false, used: p.used || {}, seen: p.seen || {},
+  return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), len: fixLen(p.len, p.acts), acts: p.acts || 3, sound: p.sound !== false, vol: typeof p.vol === 'number' ? p.vol : VOL_DEF, used: p.used || {}, seen: p.seen || {},
     modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null };
 }
 /* Jede Person hat einen eigenen Agenten. Fehlende werden der Reihe nach aufgefüllt. */
@@ -2488,7 +2505,7 @@ function newGame() {
   /* Einstellungen: im Schulmodus ist der sanfte Modus immer an. */
   const opt = fixOpt(S.opt); if (school) opt.soft = true;
   const len = fixLen(S.len, S.acts), cfg = planFor(n, len, opt, S.addons);
-  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), len, cfg, acts: cfg.acts, sound: S.sound, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt, seat: seatOn() ? S.seat : null, seatEdit: null,
+  S = { v: 4, phase: 'hand', names: S.names, ag: fixAg(n, S.ag), len, cfg, acts: cfg.acts, sound: S.sound, vol: typeof S.vol === 'number' ? S.vol : VOL_DEF, used: S.used || {}, seen: S.seen || {}, modes: modes.length ? modes : ['fun'], addons: S.addons, opt, seat: seatOn() ? S.seat : null, seatEdit: null,
     act: 1, ri: 0, queue: [], team: 0, teamMax: 0, pts: z(), sus: Array(n).fill(2), mis: Array(n).fill(null), rol: Array(n).fill(null), tg: derange(n), mlog: [], rlog: [], badges: [],
     turns: z(), pt: z(), last: -1, first, streak: 0, tIdx: -1, leader: null,
     h: null, r: null, d: null, f: null, modal: null, menu: false, rules: false, pick: null,
@@ -2920,7 +2937,11 @@ const IMPO = [
 const STIRN = ['Pinguin','Zahnbürste','Achterbahn','Pirat','Weihnachtsmann','Giraffe','Staubsauger','Vampir','Fußball','Regenschirm','Spaghetti','Feuerwehr','Känguru','Zahnarzt','Popcorn','Dinosaurier','Seifenblase','Friseur','Mumie','Toilette','Roboter','Kaktus','Gitarre','Schneemann','Trampolin','Oma','Hexe','Elefant','Rutsche','Sonnenbrand','Clown','Waschmaschine','Hai','Ritter','Kaugummi','Eiffelturm','Schluckauf','Zauberer','Wassermelone','Yoga','Fahrstuhl','Prinzessin','Ketchup','Wecker','Astronaut','Schnecke','Flugzeug','Zahnspange','Eichhörnchen','Skifahren','Gespenst','Hamster','Handstand','Bademeister','Stau','Zwiebel','Hängematte','Detektiv','Luftballon','Spinne','Tankstelle','Meerjungfrau','Schnarchen','Kamel','Lagerfeuer','Blitzer','Tango','Papagei','Rasenmäher','Cowboy','Zebrastreifen','Oktopus','Selfie','Sauna','Faultier','Klassenfahrt','Pfannkuchen','Marathon','Gummistiefel','Türsteher','Krokodil','Lichtschwert','Seilspringen','Ohrwurm','Klopapier','Superheld','Kuckucksuhr','Zuckerwatte','Einhorn','Fernbedienung'];
 const SELL = ['eine einzelne Socke','einen Regenschirm mit Löchern','eine leere Flasche','ein halbes Kaugummi','einen Wecker, der nie klingelt','eine Tüte warme Luft','einen Löffel ohne Mulde','einen Kaktus zum Kuscheln','eine Sonnenbrille aus Holz','ein Puzzle mit nur einem Teil','eine Taschenlampe, die nur im Hellen leuchtet','ein gebrauchtes Pflaster','einen Schlüssel ohne Schloss','ein Buch mit leeren Seiten','einen Stein','Wasser in Pulverform','einen aufblasbaren Dartpfeil','eine durchsichtige Zahnbürste ohne Borsten','ein Handy aus Käse','einen linken Handschuh','eine Fernbedienung ohne Batteriefach','einen Föhn mit Solarbetrieb','ein Kissen aus Beton','einen Kalender von 1987','eine Leiter mit einer Sprosse','einen nassen Teebeutel','ein Fahrrad ohne Räder','Socken für Fische','eine Pfanne mit Loch','einen Schneemann im Sommer','einen Einkaufszettel von gestern','eine Tür ohne Haus','einen Toaster für Suppe','ein Haar aus deiner Bürste','einen Papierkorb ohne Boden','ein Schloss aus Butter','einen Stuhl mit zwei Beinen','eine Luftgitarre','eine Wanduhr ohne Zeiger','eine Schere, die nichts schneidet'];
 const SELL_Q = ['„Geht das auch in Grün?“','„Und was, wenn es regnet?“','„Mein Nachbar hat das billiger bekommen.“','„Ist das vegan?“','„Warum riecht das so?“','„Kann das explodieren?“','„Gibt es darauf Garantie?“','„Passt das in eine Handtasche?“','„Was sagt Ihre Mutter dazu?“','„Und das soll zeitgemäß sein?“','„Kann mein Hund das auch benutzen?“','„Warum brauche ich davon gleich drei?“','„Ist das nicht verboten?“','„Hat das WLAN?“'];
-Object.assign(BASE, {impo: IMPO, stirn: STIRN, sell: SELL});
+/* Promis fürs Stirnraten (Feedback 26.12.2026): nur Leute und Figuren, die wirklich jeder kennt. Der Bildschirm zeigt dazu den Chip „Promi“, damit die ratende Person weiß, dass eine Person gesucht wird. */
+const STIRN_PROMI = ['Michael Jackson','Cristiano Ronaldo','Lionel Messi','Donald Trump','Barack Obama','Angela Merkel','Albert Einstein','Elvis Presley','Marilyn Monroe','Taylor Swift','Beyoncé','Rihanna','Elon Musk','Bill Gates','Arnold Schwarzenegger','Leonardo DiCaprio','Brad Pitt','Johnny Depp','Will Smith','Tom Cruise','Dwayne „The Rock“ Johnson','Mr. Bean','Harry Potter','Spider-Man','Batman','Superman','Micky Maus','SpongeBob','Pikachu','Shrek','Darth Vader','Homer Simpson','Super Mario','Barbie','Elsa aus „Die Eiskönigin“','Napoleon','Mozart','Beethoven','Picasso','Leonardo da Vinci','Kim Kardashian','Justin Bieber','Eminem','Snoop Dogg','Lady Gaga','Ed Sheeran','Shakira','Michael Jordan','Mike Tyson','Muhammad Ali','Usain Bolt','Lewis Hamilton','Michael Schumacher','Dirk Nowitzki','Manuel Neuer','Thomas Müller','Lukas Podolski','Jürgen Klopp','Helene Fischer','Dieter Bohlen','Stefan Raab','Heidi Klum','Thomas Gottschalk','Boris Becker','Mario Barth','Apache 207','Shirin David','Knossi','MontanaBlack','Rezo','Julien Bam','MrBeast','Olaf Scholz','Markus Söder','Wladimir Putin','Greta Thunberg','Nelson Mandela','Neymar','Kylian Mbappé','Zinedine Zidane','David Beckham','Pelé','Diego Maradona','Erling Haaland','Toni Kroos','Gandalf','Yoda','Jack Sparrow','James Bond','Rocky Balboa','Terminator','Hulk','Iron Man','Joker','Sherlock Holmes','Robin Hood','Dracula','Tarzan','Pippi Langstrumpf','Asterix','Obelix','Donald Duck','Winnie Puuh','Bugs Bunny','Tom und Jerry','Nemo','Biene Maja','Kermit der Frosch','Garfield','Charlie Chaplin','Freddie Mercury','Bob Marley','Madonna','Adele','Billie Eilish','Drake','Ariana Grande','Harry Styles','Sido','Capital Bra','Jan Böhmermann','Matthias Schweighöfer','Lena Meyer-Landrut','Kim Jong-un','Königin Elisabeth II.','Jesus','Cleopatra','Julius Cäsar','Goethe','Der Grinch','Olaf der Schneemann','Bibi Blocksberg','Pumuckl','Lara Croft','Sonic','Gollum','Minion','Pinocchio','Aladdin','Ronaldinho','Mesut Özil','Bastian Schweinsteiger','Lothar Matthäus','Oliver Kahn','Serena Williams','Roger Federer','Bruce Lee','Jackie Chan','Steve Jobs','Mark Zuckerberg','Jeff Bezos','Oliver Pocher','Bushido','Haftbefehl','Nina Chuba','Ski Aggu','Peter Fox','Mark Forster','Die Toten Hosen','Rammstein'];
+const STIRN_P = new Set(STIRN_PROMI.map(x => x.toLowerCase()));
+const stirnIsPromi = x => STIRN_P.has(String(x).toLowerCase());
+Object.assign(BASE, {impo: IMPO, stirn: STIRN.concat(STIRN_PROMI), sell: SELL});
 NEUTRAL.add('stirn');
 const NEU_EX = {
   deep: {impo: [['Wofür bist du dankbar?', 'Was nimmst du viel zu oft für selbstverständlich?'], ['Welche Eigenschaft magst du an dir?', 'Welche Eigenschaft hättest du gern?'], ['Was macht dich wütend?', 'Was macht dich traurig?'], ['Was willst du in zehn Jahren geschafft haben?', 'Was hast du dir schon dreimal vorgenommen und nie gemacht?'], ['Wem würdest du alles verzeihen?', 'Bei wem solltest du dich mal wieder melden?'], ['Was ist dir wichtiger als Geld?', 'Wofür gibst du zu viel Geld aus?']],
@@ -2939,7 +2960,7 @@ const NEU_EX = {
 Object.keys(NEU_EX).forEach(m => { EXTRA[m] = EXTRA[m] || {}; Object.keys(NEU_EX[m]).forEach(l => { EXTRA[m][l] = NEU_EX[m][l]; }); });
 Object.assign(TYPES, {
   impo: {name: 'Fragen-Imposter', icon: '🕵️', team: false, min: 3, blurb: 'Eine Person hatte eine andere Frage. Wer?'},
-  stirn: {name: 'Stirnraten', icon: '📱', team: true, max: 5, blurb: 'Handy an die Stirn, die anderen erklären.'},
+  stirn: {name: 'Stirnraten', icon: '📱', team: true, max: 5, blurb: 'Handy an die Stirn, die anderen erklären Begriffe und Promis.'},
   sell: {name: 'Verkauf mir das', icon: '🧦', team: false, blurb: '30 Sekunden Werbung für etwas Sinnloses.'}
 });
 
@@ -3017,7 +3038,7 @@ function vStirn() {
   if (r.stage === 'done') return vCel();
   if (r.stage === 'run') return card(head() + '<p>' + N(g) + ' rät gerade.</p>');
   return card(head() + howBox() + turnBox(g) + '<p class="big">' + secOf(60) + ' Sekunden</p>' +
-    '<p><b>' + N(g) + '</b> rät und sieht den Begriff nicht. ' + OTc(g) + (M ? ' erklären' : ' erklärt') + ' ihn, ohne das Wort zu sagen. Vormachen ist erlaubt.</p>' +
+    '<p><b>' + N(g) + '</b> rät und sieht den Begriff nicht. ' + OTc(g) + (M ? ' erklären' : ' erklärt') + ' ihn, ohne das Wort zu sagen. Vormachen ist erlaubt. Es kommen Begriffe und Promis, die jeder kennt; bei Promis steht „Promi“ über dem Namen.</p>' +
     '<ul class="sr-how"><li><b>Am Handy:</b> Halt es dir an die Stirn, Bildschirm nach vorn. Erraten? Bildschirm kurz zum Boden kippen. Zu schwer? Kurz zur Decke kippen.</li><li><b>Am PC oder Tablet:</b> ' + N(g) + ' setzt sich mit dem Rücken zum Bildschirm. ' + OTc(g) + (M ? ' tippen' : ' tippt') + ' auf die Knöpfe.</li></ul>' +
     '<p class="muted">Die Knöpfe gehen immer, auch wenn das Kippen nicht klappt.</p><div class="row">' + btn('sr-start', 'Bereit, Uhr starten', 'pri') + '</div>');
 }
@@ -3025,7 +3046,7 @@ onOverlay(() => {
   if (!stRun()) return '';
   const r = S.r, left = Math.max(0, r.endAt - Date.now()), len = Math.max(4, ...String(r.item).split(/[\s-]+/).map(x => x.length));
   return '<div class="sr-full" role="dialog" aria-label="Stirnraten"><div class="sr-top"><span id="tleft">' + Math.ceil(left / 1000) + '</span><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><span class="sr-got">✓ ' + r.got + '</span></div>' +
-    '<p class="sr-word" style="--l:' + len + '">' + esc(r.item) + '</p><div class="sr-btns">' + btn('sr-skip', 'Weiter') + btn('sr-hit', 'Erraten', 'pri') + '</div></div>';
+    (stirnIsPromi(r.item) ? '<p class="sr-tag">Promi</p>' : '<p class="sr-tag dim">Begriff</p>') + '<p class="sr-word" style="--l:' + len + '">' + esc(r.item) + '</p><div class="sr-btns">' + btn('sr-skip', 'Weiter') + btn('sr-hit', 'Erraten', 'pri') + '</div></div>';
 });
 onAct('sr-start', () => {
   const go = () => { busy = false; if (!S.r || S.r.t !== 'stirn') return; countdown(() => { const r = S.r; r.got = 0; r.skip = 0; r.log = []; r.stage = 'run'; stArm = false; setTimer(r, 60); stirnNext(r); beep(990, .2); buzz(60); render(); }); };
@@ -4556,12 +4577,17 @@ function durHtml() {
   return '<p class="dur"><b>Etwa ' + estMin(n, len, o, S.addons) + ' Minuten</b> zu ' + (NUMW[n] || n) + ', ' + incl + '.' + (o.slowT ? ' Die Uhren laufen eineinhalbmal so lang.' : '') + '</p>' +
     (cut.length ? '<p class="dur hint">Damit es nicht länger dauert: ' + cut.join(' ') + '</p>' : '');
 }
+/* Lautstärkeregler (Startseite und Menü). Bei „Töne aus“ ausgegraut; der Wert bleibt erhalten. Live-Änderung in 95-events.js, Probeton beim Loslassen. */
+function volHtml() {
+  const v = volOf();
+  return '<div class="volrow' + (S.sound ? '' : ' off') + '"><label for="vol">Lautstärke</label><input type="range" id="vol" min="0" max="100" step="10" value="' + v + '" aria-label="Lautstärke der Töne"' + (S.sound ? '' : ' disabled') + '><b id="volv">' + v + ' %</b></div>';
+}
 /* Aufklappbarer Block „Einstellungen“ auf der Startseite. */
 function optHtml() {
   const o = fixOpt(S.opt), school = !!S.school, diffs = optDiffs();
   const row = (id, on, label, hint, lock) => '<label class="chk opt' + (lock ? ' lock' : '') + '"><input type="checkbox" id="op-' + id + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
   return '<details class="setx" id="setx"' + (setOpen ? ' open' : '') + '><summary><b>Einstellungen</b><span class="muted">' + (diffs.length ? diffs.join(' · ') : 'Standard') + '</span></summary>' +
-    row('duel', o.duel !== false, 'Streit-Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Aus: Mehrheit entscheidet, bei Gleichstand die Münze.') +
+    row('duel', o.duel !== false, 'Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Dazu Gleichstand-Duell, Aufholjagd und Stichduell. Aus: Mehrheit entscheidet, bei Gleichstand die Münze, keine Extra-Duelle.') +
     row('wheel', o.wheel !== false, 'Glücksrad', 'Die Zentrale ruft ans Rad, jede Person höchstens einmal. Wie viele drehen, hängt von Länge und Personenzahl ab.') +
     row('wild', !!o.wild, 'Wildes Rad', '±20 möglich, kann die Partie drehen.') +
     row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
@@ -4585,7 +4611,7 @@ function vStart() {
     '<fieldset><legend>Geheime Extras</legend>' +
     '<label class="chk"><input type="checkbox" id="am"' + (ad.mis ? ' checked' : '') + '> Missionen: ' + (n > 2 ? 'jemand anderen' : 'die andere Person') + ' zu etwas bringen</label>' +
     '<label class="chk"><input type="checkbox" id="ar"' + (ad.role ? ' checked' : '') + '> Rollen: heimlich eine Rolle für dich selbst spielen</label></fieldset>' +
-    '<label class="chk"><input type="checkbox" id="snd"' + (S.sound ? ' checked' : '') + '> Töne und Vibration</label>' +
+    '<label class="chk"><input type="checkbox" id="snd"' + (S.sound ? ' checked' : '') + '> Töne und Vibration</label>' + volHtml() +
     optHtml() +
     '<div class="row">' + btn('start', 'Spiel starten', 'pri') + btn('rules', 'So geht’s') + '</div>' +
     (INAPP ? '<p class="inapp">Tipp: Für Speichern und Vollbild im Browser öffnen (⋯ → Im Browser öffnen).</p>' : '') +
@@ -4903,18 +4929,19 @@ function vRules() {
     '<ul><li><b>Wer bekommt was?</b> In kleinen Runden hat jede Person pro Akt Mission und Rolle. Je mehr ihr seid und je kürzer das Spiel, desto weniger: Dann gibt es nur eins von beiden, oder die Zentrale lost aus, wer einen Auftrag bekommt.</li><li><b>Mission:</b> Du bekommst heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
     '<li><b>Rolle:</b> Du bekommst heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
     '<h3>Geheimakte und Verdacht</h3><ul><li><b>Geheimakte:</b> Oben antippen, Namen wählen, gedrückt halten. So siehst du deine Mission und Rolle jederzeit nochmal.</li><li><b>Verdacht!</b> Tipp oben auf „Verdacht!“, wähle, wer wen verdächtigt, und tipp ein, was du für die Mission, die Rolle oder beides hältst. Die verdächtigte Person prüft. Jeder richtige Tipp: +2 für dich, die Sache fliegt auf. Jeder falsche: +1 für die verdächtigte Person. Zwei Verdachte pro Person und Akt.</li></ul>' +
-    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen.</li></ul>' +
+    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen. Es kommen Begriffe und Promis, die jeder kennt.</li></ul>' +
     '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter. In großen Runden wird bei „Drei in Fünf“ und „Fragen-Imposter“ ausgelost, wer mitspielt.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
     '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
     '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
     '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. <b>Zu zweit</b> führt jeder Einspruch sofort ins Duell. Nur wer sich selbst Punkte abzieht, korrigiert ohne Kampf.</li>' +
-    '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze.</li></ul>' +
+    '<li><b>Extra-Duelle:</b> Stehen nach einer Runde zwei Personen punktgleich, trennt sie sofort ein <b>Gleichstand-Duell</b>. Gab es in einem Akt keins, fordert am Aktende die letzte Person die direkt vor ihr heraus (<b>Aufholjagd</b>). Endet die Partie unentschieden, gibt es auf Wunsch ein <b>Stichduell</b>. Höchstens ein Extra-Duell pro Akt, nie in einer Pause mit Glücksrad oder Einspruch. Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.</li>' +
+    '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze, und es gibt keine Extra-Duelle.</li></ul>' +
     '<h3>Glücksrad</h3><p>Die Zentrale ruft euch ans Glücksrad, jede Person höchstens einmal pro Partie. Es hat 12 Felder: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Damit das Spiel nicht zu lang wird, lost die Zentrale in größeren Runden aus, wer drehen darf. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
     '<h3>Serien</h3><p>Wer mehrere Runden hintereinander punktet, steigt auf: Warm, Heiß, Kocht, Delivert. Null-Runden kosten keine Punkte, aber die Figur rutscht vom Podest. Serien bringen Ruhm, keine Punkte.</p>' +
     '<h3>Teamkasse</h3><p>Vor dem Finale werden eure Wir-Punkte ausgezahlt: Die Hälfte geht gleichmäßig an alle, die andere Hälfte an die, die hinten liegen. Alle haben mitgesammelt, die Hinteren bekommen etwas mehr: höchstens ein Viertel vom Rückstand, und niemand wird dadurch überholt. Der Rest bleibt im Teamtitel.</p>' +
     '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: je nach Länge ein bis drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
-    '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze, zu zweit einigt ihr euch), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration sowie der Schulmodus.</p>' +
+    '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze, zu zweit einigt ihr euch), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration mit Lautstärkeregler (auch im Menü während des Spiels) sowie der Schulmodus.</p>' +
     '<h3>Abwechseln und Zurück</h3><p>Die Runden kommen in zufälliger Reihenfolge. Wer zuerst schauen, erklären oder erzählen darf, wechselt sich ab. Mit „‹ Zurück“ oben links macht ihr den letzten Schritt rückgängig. Jedes Fenster hat auch einen eigenen Zurück-Knopf.</p>' +
     '<h3>Gedrückt halten</h3><p>Geheimes erscheint nur, solange man den Finger drauf hält. Die anderen schauen so lange weg.</p>' +
     '</div><div class="row">' + backBtn('rules-x') + btn('rules-x', 'Verstanden', 'pri') + '</div>') + '</div>';
@@ -4924,7 +4951,7 @@ function vMenu() {
   if (S.menu === 'confirm') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spiel beenden">' + card('<h2>Spiel beenden?</h2><p>Der aktuelle Spielstand geht verloren.</p><div class="row">' + backBtn('quit-no') + btn('quit-yes', 'Ja, beenden', 'pri') + '</div>') + '</div>';
   const diffs = optDiffs();
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Menü">' + card('<h2>Menü</h2><p class="muted">Themen: ' + modeNames() + (S.school ? ' · Schulmodus' : '') + '</p>' +
-    (diffs.length ? '<p class="muted optl">Einstellungen: ' + diffs.join(' · ') + '</p>' : '') + '<div class="row">' + btn('rules', 'Regeln') + btn('snd', 'Töne und Vibration: ' + (S.sound ? 'an' : 'aus')) + (fsHide() ? '' : btn('fs', 'Vollbild an/aus')) + (multi() ? btn('seat-edit', seatOn() ? 'Sitzplan ändern' : 'Sitzplan festlegen') : '') + '</div><div class="row">' + btn('quit', 'Spiel beenden') + '</div><div class="row">' + btn('menu-x', '‹ Zurück zum Spiel', 'pri') + '</div>') + '</div>';
+    (diffs.length ? '<p class="muted optl">Einstellungen: ' + diffs.join(' · ') + '</p>' : '') + '<div class="row">' + btn('rules', 'Regeln') + btn('snd', 'Töne und Vibration: ' + (S.sound ? 'an' : 'aus')) + (fsHide() ? '' : btn('fs', 'Vollbild an/aus')) + '</div>' + volHtml() + '<div class="row">' + (multi() ? btn('seat-edit', seatOn() ? 'Sitzplan ändern' : 'Sitzplan festlegen') : '') + '</div><div class="row">' + btn('quit', 'Spiel beenden') + '</div><div class="row">' + btn('menu-x', '‹ Zurück zum Spiel', 'pri') + '</div>') + '</div>';
 }
 /* Tarnkappe vom Glücksrad: in diesem Akt kann die Person kein Verdacht treffen. */
 const cloaked = t => !!(S.flags && S.flags.cloak && S.flags.cloak.k === t && S.flags.cloak.act === S.act);
@@ -6082,6 +6109,110 @@ hook('boot', () => {
   const drawn = duDraw(d.a, d.b, d.seed || 1);
   ['a', 'b'].forEach(s => { if (d.champ[s] === null || d.champ[s] === undefined || !d[s].includes(d.champ[s])) d.champ[s] = drawn[s]; });
   if (d.stage === 'champ' && !duNeedChamp().length) d.stage = 'intro';
+});
+/* ---------- Mehr Duelle (Feedback 26.12.2026): Gleichstand-Duell, Aufholjagd, Stichduell ----------
+   Bisher gab es Duelle nur bei knappen Einsprüchen. Jetzt kommen sie öfter, aber höchstens eins pro Akt (Zeitplan: EST.xd) und nur mit „Streit-Duelle“ an:
+   1. Gleichstand-Duell: Stehen nach einer Runde zwei Personen punktgleich, duellieren sie sich sofort. Es zählt die höchste punktgleiche Gruppe,
+      jedes Paar nur einmal pro Partie.
+   2. Aufholjagd: Gab es in diesem Akt kein Gleichstand-Duell, fordert am Aktende die letzte Person die direkt vor ihr heraus.
+   3. Stichduell: Endet die Partie unentschieden an der Spitze, gibt es auf der Endkarte den Knopf dafür.
+   Wie bei jedem Duell: Sieg +DUEL_WIN, Niederlage DUEL_LOSS (Keller-Grenze FLOOR), Münze statt Spiel = keine Punkte.
+   Ein Show-Moment pro Pause (KORREKTUR Leitsatz 1): Das Rad hat Vorrang (87-wheel.js hängt sich früher in gate 'next'), nach einem Einspruch
+   oder einem Rad in derselben Pause gibt es kein Extra-Duell. Alles ohne Math.random: Zurück und erneut „Weiter“ geben dasselbe Paar.
+   Zustand in S.xd = {act: letzter Akt mit Extra-Duell, pairs: ['a-b'], pend: {kind, a, b} während des Duells, n: Zahl der Extra-Duelle}. */
+const xdOn = () => !!S && ((S.opt || {}).duel !== false) && typeof startDuel === 'function';
+const xdNew = () => ({act: 0, pairs: [], pend: null, n: 0});
+const xdKey = (a, b) => (a < b ? a + '-' + b : b + '-' + a);
+const xdName = i => S.names[i] || AG[agOf(i)].short;   /* ungeschützt: das Duell-Modul schützt Titel, Grund und Seiten selbst */
+const XD_TITLE = {tie: 'Gleichstand-Duell', chase: 'Aufholjagd', end: 'Stichduell'};
+hook('newGame', () => { S.xd = xdNew(); });
+hook('boot', () => {
+  if (S.phase === 'start') return;
+  if (!S.xd || typeof S.xd !== 'object') S.xd = xdNew();
+  if (!Array.isArray(S.xd.pairs)) S.xd.pairs = [];
+  if (typeof S.xd.n !== 'number') S.xd.n = 0;
+  if (typeof S.xd.act !== 'number') S.xd.act = 0;
+  if (S.xd.pend && !(S.phase === 'duel' && S.duel)) S.xd.pend = null;
+});
+/* Höchste punktgleiche Gruppe, darin das erste Paar, das sich noch nicht duelliert hat. */
+function xdTiePair() {
+  const g = {};
+  ids().forEach(i => { (g[S.pts[i]] = g[S.pts[i]] || []).push(i); });
+  const scores = Object.keys(g).map(Number).filter(p => g[p].length >= 2).sort((x, y) => y - x);
+  for (const p of scores) {
+    const m = g[p];
+    for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) if (!S.xd.pairs.includes(xdKey(m[i], m[j]))) return [m[i], m[j]];
+  }
+  return null;
+}
+/* Letzte Person gegen die Person direkt davor (erste mit mehr Punkten in Sitzreihenfolge). */
+function xdChasePair() {
+  const srt = ids().sort((a, b) => S.pts[a] - S.pts[b] || a - b), last = srt[0], above = srt.find(i => S.pts[i] > S.pts[last]);
+  if (above === undefined || S.xd.pairs.includes(xdKey(last, above))) return null;
+  return [last, above];
+}
+function xdStart(kind, a, b) {
+  S.xd.act = S.act; S.xd.pairs.push(xdKey(a, b)); S.xd.n++;
+  S.xd.pend = {kind, a, b, ri: S.ri, act: S.act};
+  const why = kind === 'tie' ? xdName(a) + ' und ' + xdName(b) + ' stehen beide bei ' + fmt(S.pts[a]) + '. Das Duell trennt die beiden.' :
+    kind === 'chase' ? xdName(a) + ' liegt mit ' + fmt(S.pts[a]) + ' hinten und fordert ' + xdName(b) + ' (' + fmt(S.pts[b]) + ') heraus.' :
+    'Unentschieden an der Spitze: Das Stichduell entscheidet die Partie.';
+  startDuel({a: [a], b: [b], la: xdName(a) + ' vorn', lb: xdName(b) + ' vorn', title: XD_TITLE[kind] || 'Duell!', why, ret: 'xd',
+    seed: ((S.obj && S.obj.seed) || 7) + S.ri * 131 + S.act * 17 + a * 7 + b * 3 + S.xd.n * 1009});
+  fx = {snd: hammer, buzz: [60, 40, 60]};
+}
+/* Vor der nächsten Runde oder der Lagebesprechung, nach dem Rad-Haken. */
+hook('next', () => {
+  if (!xdOn() || !S.xd || S.phase !== 'round') return false;
+  if (S.xd.act === S.act) return false;
+  if (S.obj && Array.isArray(S.obj.log) && S.obj.log.some(x => x.ri === S.ri)) return false;
+  if (S.wheel && Array.isArray(S.wheel.at) && (S.opt || {}).wheel !== false && S.wheel.at.some(x => x === S.ri)) return false;
+  let pair = xdTiePair(), kind = 'tie';
+  if (!pair && (S.ri + 1) % 3 === 0) { pair = xdChasePair(); kind = 'chase'; }
+  if (!pair) return false;
+  xdStart(kind, pair[0], pair[1]);
+  return true;
+});
+/* Ergebnis: das Duell-Modul ruft onDuelResult(side, champ, info) auf. Einspruch-Duelle gehen weiter an 65-obj.js, unsere (ret 'xd') landen hier. */
+const xdObjResult = typeof onDuelResult === 'function' ? onDuelResult : null;
+onDuelResult = function (side, champ, info) {
+  if (info && info.ret === 'xd' && S.xd && S.xd.pend) { xdFinish(side, champ, info); return; }
+  if (xdObjResult) xdObjResult(side, champ, info);
+};
+function xdFinish(side, champ, info) {
+  const p = S.xd.pend, back = (info && info.back) || {};
+  S.xd.pend = null; S.duel = null;
+  S.phase = back.phase || (p.kind === 'end' ? 'end' : 'round'); S.modal = back.modal || null;
+  const real = champ !== null && champ !== undefined, win = side === 'a' ? p.a : p.b, lose = side === 'a' ? p.b : p.a, lines = [];
+  if (real) {
+    addPts(win, DUEL_WIN); lines.push(xdName(win) + ' ' + sgn(DUEL_WIN));
+    const was = S.pts[lose]; addPts(lose, DUEL_LOSS);
+    lines.push(S.pts[lose] === was ? xdName(lose) + ' bleibt bei ' + fmt(FLOOR) : xdName(lose) + ' ' + sgn(DUEL_LOSS));
+    if (p.kind !== 'end' && typeof checkLead === 'function') { try { checkLead(); } catch (e) { /* nur Banner */ } }
+  }
+  chron({t: 'xd', kind: p.kind, a: p.a, b: p.b, winner: real ? win : null, coin: !real});
+  const title = XD_TITLE[p.kind] || 'Duell';
+  fx = real ? {conf: 90, snd: fanfare, buzz: [40, 60, 90], toast: [title + ': ' + esc(xdName(win)) + ' gewinnt', esc(lines.join(' · '))]} : {snd: sad, buzz: [120], toast: [title, 'Ohne Spiel keine Punkte.']};
+  if (p.kind === 'end') {
+    S.phase = 'end';
+    const w = leaderOf(), wl = winnersAndLosers();
+    chron({t: 'end', pts: S.pts.slice(), winner: wl.winner, losers: wl.losers, tie: wl.tie, flip: !!(S.f && w !== null && S.f.before !== w), before: S.f ? S.f.before : null, team: S.team, pct: pctTeam(), stich: true});
+  } else nextRound();
+  render();
+}
+/* Endkarte: Knopf fürs Stichduell, solange die Spitze geteilt ist (bei mehr als zwei erst die ersten beiden, danach steht der Knopf wieder da). */
+function endExtra() {
+  if (!xdOn() || S.phase !== 'end' || !S.xd) return '';
+  const top = Math.max(...S.pts), champs = ids().filter(i => S.pts[i] === top);
+  if (champs.length < 2) return '';
+  return '<div class="row end-row xd-end"><button class="buzzer" data-a="xd-end">⚔️ Stichduell: ' + N(champs[0]) + ' gegen ' + N(champs[1]) + '</button></div>' +
+    '<p class="muted xd-hint">Unentschieden? Ein Duell entscheidet: Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.' + (champs.length > 2 ? ' Erst die beiden, danach kommt der Knopf wieder, falls es noch unentschieden ist.' : '') + '</p>';
+}
+onAct('xd-end', () => {
+  if (!xdOn() || S.phase !== 'end' || !S.xd) return false;
+  const top = Math.max(...S.pts), champs = ids().filter(i => S.pts[i] === top);
+  if (champs.length < 2) return false;
+  xdStart('end', champs[0], champs[1]);
 });
 /* ---------- Finisher: Endszene und Poster (Modul, FINISHER.md Abschnitt 3) ----------
    window.Finisher = {play, skip, stop, poster}. Läuft auch ohne Kern-Erweiterungen und ohne Abspann-Modul.
@@ -7315,6 +7446,7 @@ function readSetup() {
   S.names = S.names.map((x, i) => { const el = document.getElementById('n' + i); return el ? el.value.trim() : x; });
   if (l) S.len = +l.value;
   if (s) S.sound = s.checked;
+  const vo = document.getElementById('vol'); if (vo) S.vol = Math.max(0, Math.min(100, +vo.value || 0));
   const sc = document.getElementById('school');
   if (sc) S.school = sc.checked;
   const md = [...document.querySelectorAll('input[name=mode]:checked')].map(x => x.value).filter(m => !(S.school && m === 'freaky'));
@@ -7597,14 +7729,18 @@ app.addEventListener('input', e => {
   const t = e.target;
   if (/^n\d+$/.test(t.id) && S.phase === 'start') { const k = +t.id.slice(1), lb = document.getElementById('lb' + k); S.names[k] = t.value.trim(); if (lb) { lb.textContent = S.names[k] || 'Person ' + (k + 1); const L = S.names[k].length; lb.classList.toggle('long', L > 7); lb.classList.toggle('xlong', L > 10); } save(); }
   if (t.id === 'guess') { S.r.guess = +t.value; save(); }
+  /* Lautstärke: sofort übernehmen (Master-Gain gleitet mit), Anzeige nachziehen, kein Neuzeichnen. */
+  if (t.id === 'vol') { S.vol = Math.max(0, Math.min(100, +t.value || 0)); const v = document.getElementById('volv'); if (v) v.textContent = volOf() + ' %'; applyVol(); save(); }
   if ((t.id === 'sg-m' || t.id === 'sg-r') && S.modal) S.modal[t.id === 'sg-m' ? 'gm' : 'gr'] = t.value;
 });
 app.addEventListener('change', e => {
+  /* Regler losgelassen: Probeton in der neuen Lautstärke, auf der Startseite und im Menü. */
+  if (e.target && e.target.id === 'vol') { S.vol = Math.max(0, Math.min(100, +e.target.value || 0)); applyVol(); save(); tada(); buzz(30); return; }
   if (S.phase !== 'start') return;
   readSetup(); save();
   const id = e.target && e.target.id || '', nm = e.target && e.target.name || '';
   /* Schulmodus zeichnet neu (Freaky-Kachel weg, sanfter Modus gesperrt). Länge und Schalter aktualisieren nur den Dauer-Satz und die Zusammenfassung. */
-  if (id === 'school') { render(); return; }
+  if (id === 'school' || id === 'snd') { render(); return; }
   if (nm === 'len' || id === 'am' || id === 'ar' || id.startsWith('op-')) {
     const d = document.getElementById('dur'); if (d) d.innerHTML = durHtml();
     const sm = document.querySelector('#setx summary .muted'); if (sm) { const df = optDiffs(); sm.textContent = df.length ? df.join(' · ') : 'Standard'; }
@@ -7714,6 +7850,7 @@ function boot(d) {
   if (!S.addons) S.addons = {mis: true, role: true};
   if (S.pick === undefined) S.pick = null;
   if (S.school === undefined) S.school = false;
+  if (typeof S.vol !== 'number') S.vol = VOL_DEF;
   if (S.seat === undefined) S.seat = null;
   S.seatEdit = null;
   /* Einstellungen: fehlende Felder bei alten Ständen ergänzen; Schulmodus zieht den sanften Modus nach. */
