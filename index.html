@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZWGEEz+tEiLFB8+jB+CjE1/0pX58CvGu3+QeMPnZdkY=' 'sha256-0Pb8DC71bc8UectKUCmd0SMDA9jD9mcwJNAUADBtjRw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fff3d6" media="(prefers-color-scheme: light)">
@@ -166,6 +168,20 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .volrow input[type=range]{flex:1;min-width:0;accent-color:var(--yel);height:28px}
 .volrow b{flex:0 0 3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .volrow.off{opacity:.45}
+
+/* Start in zwei Schritten (App-Umbau, 26.12.2026): Schritt 1 Startseite (Titel, Lobby), Schritt 2 Partie einrichten.
+   Der Hauptknopf klebt unten am Bildschirm, wie in einer App. .stw füllt genau die Höhe zwischen den Rändern von #app. */
+.stw{display:flex;flex-direction:column;min-height:calc(100vh - 44px);min-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - max(32px,env(safe-area-inset-bottom,0px)))}
+.home{flex:1;display:flex;flex-direction:column}
+.cta{position:sticky;bottom:0;z-index:3;margin-top:auto;padding:16px 0 6px}
+.cta::before{content:"";position:absolute;inset:0 -16px -40px;background:linear-gradient(to bottom,transparent,var(--bg) 18px);z-index:-1;pointer-events:none}
+.cta .row{margin-top:0}
+.cta .row>button{flex:1 1 110px}
+.cta .row>button.pri{flex:2 1 200px;min-height:58px;font-size:19px}
+.sth{display:flex;align-items:center;gap:10px;min-height:44px}
+.sth-t{flex:1;margin:0;text-align:center;font-size:clamp(24px,6vw,30px);color:var(--on)}
+.sth .mini{flex:none}
+.stw .card.setup{margin-top:10px}
 /* Weitergeben und Geheimes */
 .pass{text-align:center;overflow:hidden;animation:passin .26s var(--ease-out) both}
 /* Umschlag: zwei Dreiecke bilden die Lasche oben, der Avatar lugt darüber */
@@ -303,6 +319,12 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .sr-tag{margin:0;text-align:center;font-family:var(--f-display);font-size:clamp(18px,4.5vw,26px);letter-spacing:.06em;text-transform:uppercase;color:var(--plum)}
 .sr-tag:not(.dim){background:var(--plum);color:var(--yel);border-radius:999px;padding:4px 16px;align-self:center}
 .sr-tag.dim{opacity:.55}
+
+/* Wie gut kennst du mich?: Ergebnis des vorigen Zugs über der nächsten Karte */
+.kn-last{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(127,127,127,.14);font-weight:600}
+.kn-last.ok{background:rgba(46,160,90,.18)}
+/* Uhr-Zeile: Sekunden bleiben in einer Zeile, auch bei langen Namen */
+.tl{gap:10px}.tl>span:last-child{flex:none;white-space:nowrap}.tl>span:first-child{min-width:0;overflow-wrap:anywhere}
 /* Jubel */
 .cel{text-align:center}
 .cel .rh{text-align:left}
@@ -840,6 +862,7 @@ legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1.
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
 .agt{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;padding:10px 8px;min-height:0}
 .agt.on{background:var(--yel);color:var(--plum)}
+.agt.tk{opacity:.7}
 .agt b{line-height:1.2}
 .agt small{font-weight:400;font-size:13px;line-height:1.3}
 .chip.pc{padding-left:4px}
@@ -1313,17 +1336,16 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 body{font-size:18px}
 .muted,.lead{font-size:17px}
 .lead{font-size:21px}
-.stw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
-.stw .intro{position:sticky;top:16px}
+/* Start: eine Spalte in der Mitte, erst Startseite, dann Einrichten (vorher zwei Hälften nebeneinander). */
+.stw{max-width:860px;width:100%;margin:0 auto}
 .stw h1{font-size:64px}
-.stw .squad{--ls:min(150px,calc((min(100vw,1320px) / 2 - 130px) / var(--n)))}
+.stw .squad{--ls:min(150px,calc((min(100vw,860px) - 130px) / var(--n)))}
 .stw .lobby{padding:22px 10px 18px}
 .stw .slot .nm{font-size:16px}
 .stw .slot.me .nm{font-size:18px}
 .stw .slot .nm.long{font-size:13px}
 .stw .slot.me .nm.long{font-size:15px}
 .stw .slot .ag{font-size:13px}
-.stw .card{margin-top:0}
 .gw{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
 .gw .top{position:sticky;top:16px;background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);padding:14px;margin:16px 0 0}
 .gw .top,.gw .top .prog{color:var(--ink)}
@@ -1543,6 +1565,7 @@ const HC_RULES = {
     impo: 'Hände auf dem Rücken? Deine Antwort tippst du mit der Nase. Kurz halten lohnt sich.',
     stirn: {g: 'Hände auf dem Rücken? Jemand hält dir das Gerät an die Stirn, die anderen tippen auf die Knöpfe.', o: 'Hände auf dem Rücken? Dann erklärst du nur mit Worten.'},
     five: 'Hände auf dem Rücken? Jemand anders tippt für dich auf „Aufgabe zeigen“ und „Fertig!“. Du rufst nur.',
+    kenn: 'Hände auf dem Rücken? Jemand anders tippt für dich auf „Frage zeigen“ und auf das Urteil. Du antwortest nur.',
     duel: 'Hände auf dem Rücken? Im Duell tippst und wischst du mit der Nase. Ja, wirklich.'
   },
   'auf einem Bein stehen': {
@@ -1557,7 +1580,8 @@ const HC_RULES = {
     lie: {g: 'Nur in Reimen? Dann wird die Geschichte ein Gedicht. Holpern ist erlaubt.'},
     laugh: {g: HC_LAUGH_VOICE},
     chain: 'Nur in Reimen? Sag dein Kettenwort plus einen Reim darauf. Zählen tut nur das Kettenwort.',
-    five: 'Nur in Reimen? Nenn die drei Dinge, dann reimst du einen Spruch drauf. Die Uhr zählt nur für die drei Dinge, der Reim macht sie gültig.'
+    five: 'Nur in Reimen? Nenn die drei Dinge, dann reimst du einen Spruch drauf. Die Uhr zählt nur für die drei Dinge, der Reim macht sie gültig.',
+    kenn: 'Nur in Reimen? Sag erst deine Antwort, dann einen Reim darauf. Es zählt nur die Antwort.'
   },
   'nur in Fragen sprechen': {
     lie: {g: 'Nur in Fragen? Erzähl die Geschichte als Fragen: „Wisst ihr, was mir im Zug passiert ist?“ Wer’s vergisst, kriegt Buhrufe, keine Strafe.'},
@@ -1581,6 +1605,7 @@ const ROLES = [
 const MODES = {
   fun: {name: 'Lustig', desc: 'Albern und drüber'},
   deep: {name: 'Ernst', desc: 'Große Gefühle, viel Drama'},
+  talk: {name: 'Deep Talk', desc: 'Extrem tief. Lernt euch wirklich kennen'},
   freaky: {name: 'Freaky', desc: 'Ab 18. Komplett schamlos'},
   love: {name: 'Romantisch', desc: 'Kitsch bis zum Anschlag'},
   retro: {name: 'Nostalgie', desc: 'Kindheit und Peinlichkeiten'},
@@ -1608,6 +1633,18 @@ const EXTRA = {
     m: ['Bring {B} dazu, von einem Traum für die Zukunft zu erzählen.','Bring {B} dazu, dir zu erzählen, wofür {B} dankbar ist.','Bring {B} dazu, von einem Vorbild zu erzählen.','Bring {B} dazu, „Das ist mir wichtig“ zu sagen.','Bring {B} dazu, von einer Angst zu erzählen.','Bring {B} dazu, über den Sinn des Lebens zu reden.','Bring {B} dazu, von einem Moment zu erzählen, der {B} verändert hat.','Bring {B} dazu, „Ich bin stolz auf dich“ zu sagen.'],
     role: ['Du bist ein tiefgründiger Philosoph und findest in allem den Sinn des Lebens.','Du stellst zu allem eine viel zu tiefe Rückfrage.','Du bist bei jeder Kleinigkeit zu Tränen gerührt.','Du zitierst ständig erfundene Lebensweisheiten.','Du redest, als würdest du gerade eine Abschlussrede halten.','Du steckst in einer riesigen Sinnkrise und zweifelst an allem.','Du tust bei jedem Thema so, als ginge es um Leben und Tod.','Du sprichst nur noch in schweren, langsamen Sätzen.'],
     laugh: ['Halte eine bewegende Trauerrede für eine abgelaufene Milchtüte.','Erklär mit Tränen in den Augen, was dir dein Toaster bedeutet.','Gib ein dramatisches Interview über deine Kindheit als Socke.','Lies eine Einkaufsliste vor, als wäre sie ein Abschiedsbrief.','Halte einen Vortrag über die Einsamkeit eines Kühlschranks.','Erzähl die Lebensgeschichte eines Gummibärchens als großes Drama.']
+  },
+  /* Deep Talk (28.12.2026): extrem tief und persönlich, zum echten Kennenlernen. Bewusst ohne heikle Themen, ab 12. */
+  talk: {
+    who: ["nach außen stark wirken und sich innen oft ganz anders fühlen?", "„Mir geht es gut“ sagen, obwohl es gar nicht stimmt?", "sich hinter Witzen verstecken, wenn es ernst wird?", "erst um Hilfe bitten, wenn es wirklich nicht mehr anders geht?", "den eigenen Eltern ähnlicher sein, als man zugeben will?", "als Erstes merken, wenn sich jemand in der Runde allein fühlt?", "eine alte Freundschaft vermissen und sich trotzdem nicht melden?", "sich selbst nur schwer verzeihen?", "mitten in der Nacht losfahren, wenn jemand aus dieser Runde anruft?", "merken, dass es jemandem hier schlecht geht, bevor ein Wort fällt?", "öfter „Ich hab dich lieb“ denken, als es auszusprechen?", "lange brauchen, um jemandem wirklich zu vertrauen?", "einen alten Traum aufgegeben haben, ohne es jemandem zu sagen?", "sich an einen kleinen Satz erinnern, den jemand hier vor Jahren gesagt hat?"],
+    sync: ["Ein Ort, der sich nach Zuhause anfühlt", "Ein Satz, den man viel zu selten hört", "Etwas, das Vertrauen sofort zerstört", "Ein Gefühl, das nachts lauter wird", "Etwas, das man von den Eltern übernimmt", "Ein Wort, das diese Runde beschreibt", "Etwas, wofür man sich zu selten bedankt", "Ein Grund, warum man sich nicht meldet"],
+    scale: [["Erzähle ich jedem", "Weiß fast niemand"], ["Längst verarbeitet", "Beschäftigt mich bis heute"], ["Fällt mir leicht", "Kostet mich Überwindung"], ["Hat mich kaum geprägt", "Hat mich geformt"], ["Lässt mich kalt", "Trifft mich mitten ins Herz"], ["Darüber rede ich ständig", "Darüber rede ich fast nie"], ["Trennt uns", "Schweißt uns zusammen"], ["Zeige ich offen", "Verstecke ich gut"]],
+    lie: ["einem Satz aus deiner Kindheit, den du bis heute im Ohr hast", "einem Moment, in dem dich jemand wirklich gesehen hat", "einer Freundschaft, die leise zu Ende ging", "einem Satz, den du gern zurücknehmen würdest", "einem Moment, in dem du Hilfe gebraucht und nicht gefragt hast", "einer Entschuldigung, die du noch jemandem schuldest", "einem Moment, in dem jemand unerwartet für dich da war", "einem Menschen, den du heimlich bewunderst"],
+    five: ["Dinge, die kaum jemand über dich weiß", "Sätze, die dir Mut machen", "Momente, in denen du ganz du selbst bist", "Dinge, die du nur schwer zugeben kannst", "Dinge, die du von zu Hause mitgenommen hast", "Dinge, die du von jemandem hier gelernt hast", "Dinge, die nur gute Freunde über dich wissen", "Menschen, denen du noch etwas sagen möchtest"],
+    final: [["verstanden werden", "bewundert werden"], ["Trost bekommen", "Lösungen bekommen"], ["reden, wenn es schwer wird", "erst mal allein sein"], ["gebraucht werden", "frei sein"], ["vor anderen weinen", "alles herunterschlucken"], ["einen alten Streit klären", "ihn ruhen lassen"], ["zu viel fühlen", "zu wenig fühlen"], ["den ersten Schritt machen", "auf den anderen warten"], ["Nähe zeigen mit Worten", "Nähe zeigen mit Taten"], ["zusammen schweigen können", "zusammen alles bereden"], ["ein Ort als Zuhause", "ein Mensch als Zuhause"], ["ehrliche Kritik hören", "ehrliches Lob hören"]],
+    m: ["Bring {B} dazu, „Das habe ich noch nie jemandem erzählt“ zu sagen.", "Bring {B} dazu, von dem Ort zu erzählen, an dem {B} aufgewachsen ist.", "Bring {B} dazu, dir zu sagen, was {B} an dir schätzt.", "Bring {B} dazu, „Das fällt mir schwer“ zu sagen.", "Bring {B} dazu, von jemandem zu erzählen, den {B} vermisst.", "Bring {B} dazu, „Das wusste ich gar nicht von dir“ zu sagen.", "Bring {B} dazu, sich bei jemandem in der Runde zu bedanken.", "Bring {B} dazu, dich etwas Persönliches zu fragen."],
+    role: ["Du fragst bei jeder Antwort sanft nach: „Und wie hat sich das angefühlt?“", "Du fasst jede Antwort der anderen noch einmal einfühlsam zusammen.", "Du erkennst in jeder Kleinigkeit ein Muster aus der Familie.", "Du weichst jeder persönlichen Frage mit einem Witz aus.", "Du setzt immer wieder zu einem Geständnis an und brichst kurz vorher ab.", "Du schaust allen eine Sekunde zu lang in die Augen, bevor du antwortest.", "Du bedankst dich nach jeder ehrlichen Antwort feierlich für den Mut.", "Du tust so, als wäre heute der letzte gemeinsame Abend vor einem langen Abschied."],
+    laugh: ["Führ ein einfühlsames Therapiegespräch mit deinem linken Schuh.", "Stell dich vor wie in einer Selbsthilfegruppe für Menschen, die zu früh Tschüss sagen.", "Leite eine Achtsamkeitsübung an, bei der alle ihr inneres Butterbrot spüren.", "Spiel beide Seiten eines Versöhnungsgesprächs nach dem Streit um die letzte Pommes.", "Stell die Runde vor wie in einer Naturdoku über eine seltene, rührende Tierart.", "Lies eine ungesendete Nachricht an deinen Wecker vor, voller Vorwürfe und Reue."]
   },
   freaky: {
     who: ['beim Sex einen Krampf bekommen und trotzdem weitermachen?','beim Dirty Talk so lachen müssen, dass nichts mehr geht?','so laut sein, dass die Nachbarn an die Wand klopfen?','Handschellen kaufen und den Schlüssel verlieren?','sich ein Sexspielzeug aus Versehen ins Büro liefern lassen?','beim Sexting die Nachricht in die Familiengruppe schicken?','mitten im Vorspiel einschlafen?','das Schlafzimmerkostüm so lange anlassen, bis der Pizzabote klingelt?','beim Strip-Poker absichtlich verlieren?','im Hotel so übertreiben, dass die Rezeption anruft?','in der Umkleidekabine mehr als nur Hosen anprobieren?','einen Porno nur wegen der Handlung zu Ende schauen?','heimlich die Spiegel im Schlafzimmer neu ausrichten?','nach einer wilden Nacht mit Muskelkater ins Büro humpeln?'],
@@ -1674,6 +1711,7 @@ const HARD = [
   {q: 'Mit welchem Essen wirst du dich nie anfreunden?', o: ['Rosenkohl', 'Oliven', 'Leber', 'Koriander']}
 ];
 const HARD_EX = {
+  talk: [{"q": "Was brauchst du, wenn es dir schlecht geht?", "o": ["Jemanden, der zuhört", "Ruhe für mich", "Ablenkung", "Eine Umarmung"]}, {"q": "Was fällt dir am schwersten zu sagen?", "o": ["Ich brauche Hilfe", "Ich lag falsch", "Du fehlst mir", "Das hat mich verletzt"]}, {"q": "Woran merkst du, dass dich jemand wirklich mag?", "o": ["Fragt nach", "Nimmt sich Zeit", "Merkt sich Kleinigkeiten", "Sagt es einfach"]}, {"q": "Woran merkt man, dass du jemandem vertraust?", "o": ["Ich werde still", "Ich rede ohne Filter", "Ich zeige Schwäche", "Ich bitte um Rat"]}],
   fun: [
     {q: 'Wofür würdest du am ehesten verhaftet werden?', o: ['Zu laut singen', 'Pizza klauen', 'Tauben füttern', 'Falsch parken']},
     {q: 'Was nimmst du in der Zombie-Apokalypse als Waffe?', o: ['Bratpfanne', 'Regenschirm', 'Gartenschlauch', 'Baguette']},
@@ -1738,7 +1776,7 @@ Object.keys(HARD_EX).forEach(m => { (EXTRA[m] = EXTRA[m] || {}).hard = HARD_EX[m
 /* icon: Emoji für die große Rundenüberschrift (Spieltest 22.12.2026, Punkt 5). */
 const TYPES = {
   sync: {name:'Gedankensync', icon:'🧠', team:true, max:3, blurb:'Gleichzeitig dasselbe Wort sagen.'},
-  who: {name:'Wer von uns?', icon:'👉', team:true, max:3, blurb:'Gleichzeitig auf dieselbe Person zeigen.'},
+  who: {name:'Wer von uns?', icon:'👉', team:true, max:3, blurb:'Zeigen, wer es eher tun würde. Seht ihr es gleich?'},
   scale: {name:'Skala', icon:'🎚️', team:true, max:4, blurb:'Einen Begriff genau richtig einordnen.'},
   taboo: {name:'Verboten', icon:'🚫', team:true, max:5, blurb:'Erklären, ohne die verbotenen Wörter.'},
   panto: {name:'Pantomime', icon:'🎭', team:true, max:5, blurb:'Vorspielen ohne Worte. Mit Handicap.'},
@@ -1777,7 +1815,7 @@ const AG = {
       '<path d="M43 65.5q6 2 13 0" fill="none" stroke-width="2"/>' +
       '<rect x="46" y="62" width="15" height="7" rx="3.5" fill="#2f5fd0" stroke-width="1.8" transform="rotate(-6 53 65)"/>' +
       '<rect x="49.5" y="62" width="3.2" height="7" fill="#fff" stroke="none" transform="rotate(-6 53 65)"/>'},
-  josi: {name: 'Agentin Stiftgrinsi', short: 'Stiftgrinsi', bg: '#ff9ec7', tag: 'Kaut auf jedem Stift rum. Grinst, als wüsste sie längst alles.',
+  stift: {name: 'Agentin Stiftgrinsi', short: 'Stiftgrinsi', bg: '#ff9ec7', tag: 'Kaut auf jedem Stift rum. Grinst, als wüsste sie längst alles.',
     svg: '<circle cx="55" cy="16" r="11" fill="#b78653"/><path d="M48 13c4-3 10-3 13 1M50 19c3 1 7 1 10-1" fill="none" stroke="#8e6238" stroke-width="1.8"/>' +
       '<path d="M66 14c6 3 8 9 6 15" fill="none" stroke="#b78653" stroke-width="2.4"/>' +
       '<path d="M12 100c2-16 16-25 38-25s36 9 38 25z" fill="#221b2a"/>' +
@@ -2003,16 +2041,22 @@ const AG = {
       '<path d="M32 76q18 10 36 0" fill="none" stroke-width="7"/><path d="M32 76q18 10 36 0" fill="none" stroke="#e5392b" stroke-width="4"/><circle cx="50" cy="84" r="5" fill="#ffcc29"/><path d="M50 85v3M46.6 83.4h6.8" fill="none" stroke-width="1.6"/>'}
 };
 const AGS = Object.keys(AG);
+/* Die Agentin hieß im Spielstand früher anders. Alte Stände, Verläufe und Lauf-Rekorde werden beim Laden umgeschrieben. */
+const AG_OLD = 'jo' + 'si', agNew = a => a === AG_OLD ? 'stift' : a;
 const avSvg = id => '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b1238" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' + (AG[id] || AG.spion).svg + '</g></svg>';
 
 /* ---------- Hilfen ---------- */
 const app = document.getElementById('app');
 const KEY = 'doppelagenten-v4', HKEY = 'doppelagenten-v4-h';
-const NOSNAP = new Set(['undo','menu','menu-x','rules','rules-x','snd','quit','quit-no','quit-yes','start','again','reset','ch-next','f-stake','f-own','f-guess','deb-go','sus','sus-who','sus-whom','sus-check','sus-mark','sus-back','sus-x','peek','peek-who','peek-back','peek-x','cnt','pick-ag','pick-x','ag','lie-v']);
+const NOSNAP = new Set(['undo','menu','menu-x','rules','rules-x','snd','quit','quit-no','quit-yes','start','again','reset','ch-next','f-stake','f-own','f-guess','deb-go','sus','sus-who','sus-whom','sus-check','sus-mark','sus-back','sus-x','peek','peek-who','peek-back','peek-x','cnt','pick-ag','pick-x','ag','lie-v','st-go','st-back','again-no','reset-yes']);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+/* Tipp-Sperre nach einem Kartenwechsel (lockUntil, tapLock), Mindestabstand für Zähl-Knöpfe (fastAt), Verlauf nur schreiben, wenn er sich geändert hat (hVer, hSaved). */
+let lockUntil = 0, tapOff = false, fastAt = 0, hVer = 0, hSaved = '';
+const tapLock = ms => { lockUntil = Math.max(lockUntil, performance.now() + ms); };
+const FAST_ACT = new Set(['ch-next', 'tb-hit', 'tb-skip', 'sr-hit', 'sr-skip']);
 let S = null, H = [], busy = false, tick = null, lastSec = 0, ac = null, fx = null, prev = null, animNow = false;
 
 const MAXP = 15;
@@ -2045,8 +2089,8 @@ function planFor(n, len, opt, addons) {
   return c;
 }
 /* „Drei in Fünf“ und „Fragen-Imposter“ laufen reihum: In großen Runden spielen nur so viele mit, ausgelost unter denen, die am seltensten dran waren. */
-function capOrder(order, first) {
-  const cap = (S.cfg && S.cfg.cap) || MAXP;
+function capOrder(order, first, max) {
+  const cap = Math.min((S.cfg && S.cfg.cap) || MAXP, max || MAXP);
   if (order.length <= cap) return order;
   const rest = shuffle(order.filter(i => i !== first)).sort((a, b) => (S.turns[a] || 0) - (S.turns[b] || 0)).slice(0, cap - (first === undefined ? 0 : 1)), on = new Set(first === undefined ? rest : [first, ...rest]);
   return order.filter(i => on.has(i));
@@ -2108,8 +2152,15 @@ const INAPP = /FBAN|FBAV|Instagram|TikTok|Snapchat/i.test(navigator.userAgent ||
 const capFor = p => clamp(Math.ceil((Math.max(...S.pts) - S.pts[p]) / FIN_UNIT) + 1, FIN_CMIN, FIN_CMAX);
 const ladderFor = cap => FIN_LADDER[cap] || FIN_LADDER[FIN_CMIN];
 /* Zahlen mit echtem Minuszeichen. */
-const fmt = n => n < 0 ? '−' + (-n) : String(n);
+/* Kennung dieses Tabs und Merker „Seite wird verlassen“: für die Erkennung eines zweiten Tabs (92-schutz.js) */
+/* Restzeit einer Rundenuhr, auch während sie steht */
+const leftOf = r => r.rest !== undefined ? r.rest : Math.max(0, r.endAt - Date.now());
+const TAB_ID = Math.random().toString(36).slice(2), QKEY = KEY + '-leise';
+let leaving = false;
+const fmt = n => { n = +n || 0; return n < 0 ? '−' + (-n) : String(n); };   /* immer eine Zahl: Der Wert kann aus einem fremden Spielstand stammen */
 const sgn = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '±0';
+/* Testzugang und Testschalter gelten nur auf dem eigenen Rechner, nie auf der öffentlichen Adresse. */
+const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname), TESTQ = LOCAL && /[?&]test\b/.test(location.search);
 const NP = () => S.names.length;
 const multi = () => NP() > 2;
 const ids = () => S.names.map((_, i) => i);
@@ -2119,6 +2170,9 @@ const N = i => esc(S.names[i] || AG[agOf(i)].short);
 /* Wer sonst gemeint ist: bei zwei Personen der Name, sonst „die anderen“. */
 const OT = k => multi() ? 'die anderen' : N(1 - k);
 const OTc = k => multi() ? 'Die anderen' : N(1 - k);
+/* Ungeschützte Namen für Stellen, die selbst schützen (Duell-Karte, textContent): sonst steht dort D&#39;Arcy. */
+const rawN = i => S.names[i] || AG[agOf(i)].short;
+const listRaw = a => a.map(rawN).reduce((s, x, i, arr) => s + (i ? (i === arr.length - 1 ? ' und ' : ', ') : '') + x, '');
 const listN = a => a.map(N).reduce((s, x, i, arr) => s + (i ? (i === arr.length - 1 ? ' und ' : ', ') : '') + x, '');
 const av = (i, s = 26) => '<span class="av" style="--s:' + s + 'px;background:' + AG[agOf(i)].bg + '">' + avSvg(agOf(i)) + '</span>';
 const avId = (id, s) => '<span class="av" style="--s:' + s + 'px;background:' + AG[id].bg + '">' + avSvg(id) + '</span>';
@@ -2265,9 +2319,12 @@ let master = null, heroUntil = 0;
 const VOL_DEF = 70;
 const volOf = () => { const v = S && typeof S.vol === 'number' ? S.vol : VOL_DEF; return Math.max(0, Math.min(100, Math.round(v / 10) * 10)); };
 function applyVol() { try { if (master && ac) master.gain.setTargetAtTime(volOf() / 100, ac.currentTime, .02); } catch (e) { /* egal */ } }
+/* Zeit des Tonkontexts, ohne Web Audio 0: Die Klangfunktionen dürfen nie einen Fehler in den Spielablauf werfen. */
+const acNow = () => { try { return audio().currentTime; } catch (e) { return 0; } };
 function audio() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
+  /* Auch 'interrupted' (iPhone nach Anruf oder Sperre), nicht nur 'suspended'. */
+  if (ac.state !== 'running' && ac.state !== 'closed') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* egal */ } }
   if (!master) {
     try {
       const comp = ac.createDynamicsCompressor();
@@ -2328,13 +2385,13 @@ function beep(f = 660, d = .12, type = 'square', vol = .05) { tone({f, d, type, 
 function noise(d = .5, vol = .25) { hiss({d, vol, f: 900}); }
 const buzz = p => { try { if (S && S.sound && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* keine Vibration */ } };
 function fanfare() { const t = heroAt(.5); if (t === null) return; tone({f: 660, d: .1, at: t}); tone({f: 880, d: .1, at: t + .11}); tone({f: 1320, d: .26, at: t + .22}); }
-function sad() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 330, d: .18, type: 'sawtooth', at: t}); tone({f: 220, d: .3, type: 'sawtooth', at: t + .19}); }
+function sad() { if (!sndOn()) return; const t = acNow(); tone({f: 330, d: .18, type: 'sawtooth', at: t}); tone({f: 220, d: .3, type: 'sawtooth', at: t + .19}); }
 function winSound(p) { const n = [523, 659, 784, 1047, 1319, 1568], k = Math.min(6, 2 + (p || 0)), t = heroAt(.1 * k + .3); if (t === null) return; n.slice(0, k).forEach((f, i) => tone({f, d: i === k - 1 ? .3 : .1, at: t + i * .095})); }
 /* ---- Sound-Vokabular (jeder Klang hat eine Bedeutung, Tabelle in research/design.md 8) ---- */
 function tickSnd() { tone({f: 900, d: .03, vol: .03, a: .002}); }                                   /* jeder Knopf */
 function klack() { tone({f: 1400, d: .015, vol: .035, a: .001}); }                                /* Rad-Feldwechsel, Jeton */
-function tada() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 660, type: 'triangle', d: .09, vol: .07, at: t}); tone({f: 990, type: 'triangle', d: .12, vol: .07, at: t + .1}); } /* Agent gewählt, bestätigt */
-function stempel() { if (!sndOn()) return; const t = audio().currentTime; hiss({d: .05, f: 500, vol: .28, at: t}); tone({f: 150, f2: 60, type: 'sine', d: .12, vol: .14, at: t}); } /* Sticker, Stempel, Aufdecken */
+function tada() { if (!sndOn()) return; const t = acNow(); tone({f: 660, type: 'triangle', d: .09, vol: .07, at: t}); tone({f: 990, type: 'triangle', d: .12, vol: .07, at: t + .1}); } /* Agent gewählt, bestätigt */
+function stempel() { if (!sndOn()) return; const t = acNow(); hiss({d: .05, f: 500, vol: .28, at: t}); tone({f: 150, f2: 60, type: 'sine', d: .12, vol: .14, at: t}); } /* Sticker, Stempel, Aufdecken */
 function whoosh() { hiss({d: .18, type: 'bandpass', f: 300, f2: 3000, q: 1, vol: .22}); }        /* Wortbanner, großer Wechsel */
 function sweep() { tone({f: 200, f2: 1200, type: 'sawtooth', d: .25, vol: .045}); }              /* Serie, Podium wächst */
 function jubel() { const t = heroAt(.6); if (t === null) return; hiss({d: .6, type: 'bandpass', f: 1200, q: .7, vol: .3, swell: true, at: t}); } /* Serie, Finale gedreht */
@@ -2344,10 +2401,10 @@ function sadTrombone() {                                                        
   [[330, 311], [311, 294], [294, 262]].forEach(([f, f2], i) => tone({f, f2, type: 'sawtooth', d: .22, vol: .05, vib: 4, a: .01, at: t + i * .25}));
   tone({f: 262, f2: 250, type: 'sawtooth', d: .42, vol: .05, vib: 7, a: .01, at: t + .75});
 }
-function buzzer() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 120, d: .35, vol: .05, a: .01, at: t}); tone({f: 123, d: .35, vol: .05, a: .01, at: t}); } /* Frühstart, Minus, Zeit um */
-function heartbeat() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 60, type: 'sine', d: .08, vol: .28, a: .004, at: t}); tone({f: 60, type: 'sine', d: .08, vol: .22, a: .004, at: t + .2}); } /* letzte 5 s */
+function buzzer() { if (!sndOn()) return; const t = acNow(); tone({f: 120, d: .35, vol: .05, a: .01, at: t}); tone({f: 123, d: .35, vol: .05, a: .01, at: t}); } /* Frühstart, Minus, Zeit um */
+function heartbeat() { if (!sndOn()) return; const t = acNow(); tone({f: 60, type: 'sine', d: .08, vol: .28, a: .004, at: t}); tone({f: 60, type: 'sine', d: .08, vol: .22, a: .004, at: t + .2}); } /* letzte 5 s */
 function pling() { tone({f: 1200, f2: 1800, type: 'sine', d: .06, vol: .06, a: .002}); }          /* jede Münze */
-function hammer() { if (!sndOn()) return; const t = audio().currentTime; [0, .15].forEach(dt => { hiss({d: .06, f: 400, vol: .3, at: t + dt}); tone({f: 110, type: 'sine', d: .12, vol: .16, a: .003, at: t + dt}); }); } /* Einspruch */
+function hammer() { if (!sndOn()) return; const t = acNow(); [0, .15].forEach(dt => { hiss({d: .06, f: 400, vol: .3, at: t + dt}); tone({f: 110, type: 'sine', d: .12, vol: .16, a: .003, at: t + dt}); }); } /* Einspruch */
 function gong() { const t = heroAt(1.2); if (t === null) return; tone({f: 220, type: 'sine', d: 1.2, vol: .12, a: .01, at: t}); tone({f: 440, type: 'sine', d: 1, vol: .05, a: .01, at: t}); } /* Gruppenaufgabe, Akt-Ende */
 function pfft() { hiss({d: .12, f: 600, vol: .2}); }                                              /* Serie bricht */
 function boing() {                                                                                 /* Krone springt */
@@ -2360,12 +2417,12 @@ function boing() {                                                              
   } catch (e) { /* kein Ton */ }
 }
 function psst() { hiss({d: .2, type: 'bandpass', f: 3000, q: 2, vol: .18}); }                     /* Weitergeben */
-function boom() { if (!sndOn()) return; const t = audio().currentTime; tone({f: 80, f2: 50, type: 'sine', d: .5, vol: .25, a: .005, at: t}); hiss({d: .04, f: 200, vol: .3, at: t}); } /* Vine-Boom-Ersatz (Brainrot), eigener Klang */
+function boom() { if (!sndOn()) return; const t = acNow(); tone({f: 80, f2: 50, type: 'sine', d: .5, vol: .25, a: .005, at: t}); hiss({d: .04, f: 200, vol: .3, at: t}); } /* Vine-Boom-Ersatz (Brainrot), eigener Klang */
 /* Nach Namen aufrufen: sfx('tada'). Unbekannte Namen tun nichts. */
 const SFX = {tick: tickSnd, klack, tada, stempel, whoosh, sweep, jubel, ohh, sadTrombone, buzzer, heartbeat, pling, hammer, gong, pfft, boing, psst, boom, fanfare, sad, winSound, noise, beep};
 function sfx(name, ...a) { const f = SFX[name]; if (f) f(...a); }
 /* Testzugang (nur mit ?test in der Adresse): window.__sfx.tada() */
-if (/[?&]test\b/.test(location.search)) { window.__sfx = SFX; window.__sndCount = () => sndCount; }
+if (TESTQ) { window.__sfx = SFX; window.__sndCount = () => sndCount; }
 /* ---- Konfetti auf Canvas, passt sich beim Drehen des Geräts an (W/H neu lesen) ---- */
 function confetti(n) {
   if (reduced()) return;
@@ -2410,7 +2467,9 @@ function toast(t, s) {
   if (base) o.style.setProperty('--base', Math.round(base + 6) + 'px');
   o.innerHTML = '<b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '');
   /* Antippen räumt die Bauchbinde sofort weg (Feedback 24.12.: alles Eingeblendete muss wegtippbar sein). */
-  o.addEventListener('pointerdown', () => { o.remove(); layoutToasts(); });
+  /* Beim Klick, nicht beim Aufsetzen des Fingers: Sonst träfe der Klick desselben Tipps den Knopf, der unter der Bauchbinde liegt. */
+  o.addEventListener('pointerdown', e => e.preventDefault());
+  o.addEventListener('click', e => { e.stopPropagation(); o.remove(); layoutToasts(); });
   document.body.append(o);
   setTimeout(() => { if (o.isConnected) { o.remove(); layoutToasts(); } }, life);
 }
@@ -2435,12 +2494,34 @@ function runFx(f) {
 let navKey = null;
 hook('rendered', () => {
   try {
-    const k = S ? [S.phase, S.act, S.ri, S.r && S.r.stage, S.r && S.r.k, S.h && S.h.stage, S.h && S.h.i, S.f && S.f.stage, S.f && S.f.i, S.d && S.d.i, S.d && S.d.stage, S.modal && S.modal.kind, S.modal && S.modal.stage, !!S.menu, !!S.rules, S.pick, S.w && S.w.stage, S.duel && S.duel.stage].join('|') : '';
-    app.classList.toggle('nav', navKey !== null && k !== navKey); navKey = k;
+    const k = S ? [S.phase, S.act, S.ri, S.r && S.r.stage, S.r && S.r.k, S.h && S.h.stage, S.h && S.h.i, S.f && S.f.stage, S.f && S.f.i, S.d && S.d.i, S.d && S.d.stage, S.modal && S.modal.kind, S.modal && S.modal.stage, S.menu || 0, !!S.rules, S.pick, S.w && S.w.stage, S.duel && S.duel.stage, S.step, S.d && !!S.d.res, shopUi && shopUi.v].join('|') : '';
+    const nav = navKey !== null && k !== navKey;
+    app.classList.toggle('nav', nav); navKey = k;
+    if (nav) tapLock(350);
   } catch (e) { /* ohne Übergang */ }
 });
 /* ---------- Spielstand ---------- */
-function save() { try { S.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) { /* ohne Speicher */ } }
+/* Speichern. Ein pausierter Tab (zweiter Tab, 92-schutz.js) schreibt nicht. Ist der Speicher voll, geht der Spielstand vor:
+   erst wird der Zurück-Verlauf gekürzt, zur Not ganz weggelassen. Klappt gar nichts, kommt einmal ein Hinweis. */
+let saveBad = false;
+function save() {
+  if (tabLock) return;
+  let s;
+  try { S.ts = Date.now(); s = JSON.stringify(S); } catch (e) { return; }
+  /* Der Verlauf (bis zu 50 Kopien des Stands) wird nur geschrieben, wenn er sich geändert hat: Regler und Namensfelder speichern bei jeder Bewegung. */
+  const put = h => {
+    /* Verdeckt oder im Gehen geschrieben: Andere Tabs sollen das nicht für „dort wird gespielt“ halten. */
+    if (document.hidden || leaving) localStorage.setItem(QKEY, TAB_ID + ':' + Date.now());
+    localStorage.setItem(KEY, s);
+    const sig = h === null ? 'x' : hVer + ':' + h.length;
+    if (h === null) localStorage.removeItem(HKEY); else if (sig !== hSaved) localStorage.setItem(HKEY, JSON.stringify(h));
+    hSaved = sig;
+  };
+  try { put(H); saveBad = false; return; } catch (e) { /* voll oder gesperrt: kleiner versuchen */ }
+  try { localStorage.removeItem(HKEY); hSaved = ''; if (H.length > 10) H = H.slice(-10); put(H); saveBad = false; return; } catch (e) { /* noch kleiner */ }
+  try { put(null); saveBad = false; return; } catch (e) { /* ohne Speicher */ }
+  if (!saveBad && S.phase !== 'start') { saveBad = true; try { toast('Speichern geht gerade nicht', 'Lasst die Seite offen, sonst ist die Partie weg.'); } catch (e) { /* egal */ } }
+}
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 4) return d; } catch (e) { /* weiter */ }
   /* Ältere Spielstände (Version 1 bis 5): Namen, Agenten und Einstellungen übernehmen, die Partie selbst beginnt neu. */
@@ -2453,7 +2534,7 @@ function startState(p) {
   p = p || {};
   const names = p.names && p.names.length >= 2 ? p.names.slice(0, MAXP) : ['', ''];
   return { v: 4, phase: 'start', names, ag: fixAg(names.length, p.ag), len: fixLen(p.len, p.acts), acts: p.acts || 3, sound: p.sound !== false, vol: typeof p.vol === 'number' ? p.vol : VOL_DEF, used: p.used || {}, seen: p.seen || {},
-    modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null };
+    modes: p.modes && p.modes.length ? p.modes : ['fun'], addons: p.addons || {mis: true, role: true}, pick: null, school: !!p.school, opt: fixOpt(p.opt), seat: p.seat || null, seatEdit: null, step: p.step === 2 ? 2 : 1 };
 }
 /* Jede Person hat einen eigenen Agenten. Fehlende werden der Reihe nach aufgefüllt. */
 function fixAg(n, ag) {
@@ -2525,16 +2606,53 @@ function newGame() {
   emit('newGame');
   startAct();
 }
-function snap() {
+function snapStr() {
   const c = Object.assign({}, S);
   delete c.menu; delete c.rules;
-  H.push(JSON.stringify(c));
+  /* Kein Spielzug: Ton, Lautstärke, die (großen) Merklisten gespielter Inhalte und alles, was Zurück nie zurückdreht. undo() nimmt sie aus dem laufenden Stand. */
+  delete c.used; delete c.seen; delete c.sound; delete c.vol; delete c.duDone; delete c.fpre; delete c.fkeep;
+  return JSON.stringify(c);
+}
+function snap() {
+  H.push(snapStr()); hVer++;
   if (H.length > 50) H.shift();
+}
+/* Finale: Was festgelegt oder schon aufgelöst ist, bleibt (Einsatz, nach der ersten Auflösung auch Tipps und eigene Antworten). */
+function finKeep(f, fk) {
+  f.lk = fk.lk.slice();
+  fk.lk.forEach((x, p) => { if (!x) return; if (!f.lad || !f.lad[p] || f.lad[p].includes(fk.stake[p])) f.stake[p] = fk.stake[p]; else f.lk[p] = false; });
+  const fits = a => Array.isArray(a) && a.length === f.own.length && a.every((row, p) => Array.isArray(row) && row.length === f.own[p].length);
+  if (fk.seen && fits(fk.own) && fits(fk.guess)) { f.seen = true; f.own = fk.own; f.guess = fk.guess; }
+}
+/* Laufende Runde zurück auf ihre Startkarte: bei Zurück kurz vor Ablauf und nach dem Neuladen mitten in der Runde. */
+function runBack(r) {
+  if (r.t === 'taboo' || r.t === 'panto') { r.stage = 'ready'; r.got = 0; r.skip = 0; }
+  else if (r.t === 'five') r.stage = 'ready';
+  else r.stage = 'how';
+  delete r.rest;
 }
 /* Zurück: letzten Schritt rückgängig. Geheimes wird dabei wieder verdeckt. */
 function undo() {
   if (!H.length) return;
-  const s = JSON.parse(H.pop());
+  /* Kaputte oder unpassende Schritte im Verlauf werden übersprungen, statt das Spiel zu sprengen. */
+  /* Übersprungen werden auch Schritte ohne Ausweg: mitten in einem entschiedenen Einspruch (das Fenster verdeckt die Kopfleiste,
+     Zurück hinge in einer Schleife) und mitten in einem schon gespielten Duell (Zurück ist nie ein zweiter Versuch). */
+  const dead = x => !!(x.modal && x.modal.kind === 'obj') || (typeof duSkip === 'function' && duSkip(x));
+  /* Ein Schritt, der genau dem jetzigen Stand gleicht (Einspruch geöffnet und wieder abgebrochen), wäre ein Tipp ohne Wirkung: auch überspringen. */
+  let cur = ''; try { cur = snapStr(); } catch (e) { /* ohne Vergleich */ }
+  let s = null, i = H.length, alt = null, altI = 0;
+  while (i > 0 && !s) { i--; if (H[i] === cur) continue; try { const x = JSON.parse(H[i]); if (x && typeof x === 'object' && Array.isArray(x.names) && S && x.names.length === S.names.length) {
+    if (!dead(x)) s = x;
+    else if (!alt && x.modal && x.modal.kind === 'obj' && (x.modal.stage === 'who' || x.modal.stage === 'fix')) { alt = x; altI = i; } } } catch (e) { /* überspringen */ } }
+  hVer++;
+  /* Notausgang: Besteht der Verlauf nur noch aus Einspruch- und Duell-Schritten, gilt der Stand, in dem der Einspruch gerade erst geöffnet war, ohne das Fenster. */
+  if (!s && alt) { s = alt; s.modal = alt.modal.back ? alt.modal.back.modal : null; i = altI; }
+  if (!s) { H = []; return; }
+  H.length = i;
+  /* Ton, Lautstärke und Merklisten sind kein Spielzug. Gespielte Duelle und das ausgeloste Finale bleiben, wie sie sind. */
+  s.used = S.used || {}; s.seen = S.seen || {}; s.sound = S.sound; s.vol = S.vol;
+  if (S.duDone) s.duDone = S.duDone;
+  if (S.fpre) s.fpre = S.fpre;
   /* Der Auto-Start des Abspanns bleibt verbraucht, auch nach Zurück. */
   if (S && S.creditsAuto) s.creditsAuto = true;
   s.menu = false; s.rules = false;
@@ -2543,17 +2661,24 @@ function undo() {
   if (s.phase === 'hand' && s.h && s.h.stage === 'show') s.h.stage = 'pass';
   if (s.phase === 'final' && s.f && (s.f.stage === 'secret' || s.f.stage === 'stake')) s.f.stage = 'pass';
   /* Ein festgelegter Einsatz bleibt fest, auch nach Zurück. Sonst könnte man nach dem Blick auf die Fragen umsetzen. */
-  if (s.f && S.f && S.f.lk) { s.f.lk = S.f.lk.slice(); S.f.lk.forEach((x, p) => { if (x) s.f.stake[p] = S.f.stake[p]; }); }
+  /* Führt Zurück bis vor das Finale, merkt S.fkeep beides, initFinal() setzt es wieder ein. Nach der ersten Auflösung gilt das auch für
+     Tipps und eigene Antworten: Sonst ließen sie sich nach dem Blick aufs Ergebnis ändern. */
+  { const F = S.f, fk = F && (F.lk || F.seen) ? {lk: (F.lk || []).slice(), stake: F.stake.slice(), seen: !!F.seen, own: F.seen ? F.own : null, guess: F.seen ? F.guess : null} : S.fkeep || null;
+    if (fk) { s.fkeep = fk; if (s.f) finKeep(s.f, fk); } }
+  /* Eine neu gezogene Mission oder Rolle bleibt neu gezogen: ein Neuziehen je Akt, auch nach Zurück. */
+  if (s.act === S.act && Array.isArray(s.plan)) [['mis', 'mis'], ['rol', 'rol']].forEach(([key, pk]) => (S[key] || []).forEach((it, k) => {
+    const o = s[key] && s[key][k], p = s.plan[s.act - 1];
+    if (it && it.rr && o && !o.rr && o.st === 'aktiv') { o.rr = true; o.text = it.text; if (p && Array.isArray(p[pk])) p[pk][k] = it.text; }
+  }));
   if (s.modal && s.modal.kind === 'peek') s.modal = null;
   if (s.modal && s.modal.stage === 'check') s.modal.stage = 'type';
   const r = s.r;
   if (s.phase === 'round' && r) {
     if (r.stage === 'secret') r.stage = 'pass';
-    if (r.stage === 'run' && r.endAt - Date.now() < 1500) {
-      if (r.t === 'taboo' || r.t === 'panto') { r.stage = 'ready'; r.got = 0; r.skip = 0; }
-      else if (r.t === 'five') r.stage = 'ready';
-      else r.stage = 'how';
-    }
+    /* Uhr: Es gilt der laufende Stand, nicht der alte Endzeitpunkt aus dem Schnappschuss (dazwischen kann eine Pause gelegen haben). */
+    const live = S && S.phase === 'round' && S.r;
+    if (r.stage === 'run' && live && live.stage === 'run' && live.t === r.t && s.act === S.act && s.ri === S.ri) { r.endAt = live.endAt; r.dur = live.dur; if (live.rest !== undefined) r.rest = live.rest; else delete r.rest; }
+    if (r.stage === 'run' && (r.rest !== undefined ? r.rest : r.endAt - Date.now()) < 1500) runBack(r);
   }
   S = s;
   emit('undo');
@@ -2589,11 +2714,11 @@ function startRound() {
   if (NEU[t]) Object.assign(r, NEU[t].start());
   /* Gedankensync: ab drei Personen spielt jeder Versuch ein neues Paar (Spieltest, Punkt 1; Wechsel in 'sync-no'). */
   if (t === 'sync') { Object.assign(r, {cat: draw('sync'), k: 1}); if (multi()) r.pp = syncPair(); }
-  if (t === 'who') { const qs = [draw('who')]; qs.push(draw('who', qs[0])); qs.push(draw('who', qs[1])); Object.assign(r, {qs, k: 0, hits: 0}); }
+  if (t === 'who') { const qs = [draw('who')]; qs.push(draw('who', qs[0])); qs.push(draw('who', qs[1], qs.slice())); Object.assign(r, {qs, k: 0, hits: 0}); if (multi()) r.ora = [lead(), lead(), lead()]; }
   if (t === 'scale') Object.assign(r, {g: lead(), pair: draw('scale'), target: 8 + rnd(85), guess: 50, stage: 'pass'});
   if (t === 'taboo' || t === 'panto') Object.assign(r, {g: lead(), item: null, hc: null, got: 0, skip: 0, stage: 'pass'});
   /* Rückenpost: Partner bevorzugt vom anderen Geschlecht (Spieltest, Punkt 2). */
-  if (t === 'back') { const a = draw('back'), b = draw('back', a), c = draw('back', b), g = lead(); Object.assign(r, {g, o: partner(g, true), items: [a, b, c], k: 0, hits: 0, stage: 'how'}); }
+  if (t === 'back') { const a = draw('back'), b = draw('back', a), c = draw('back', b, [a, b]), g = lead(); Object.assign(r, {g, o: partner(g, true), items: [a, b, c], k: 0, hits: 0, stage: 'how'}); }
   if (t === 'lie') { const g = lead(); Object.assign(r, {g, topic: draw('lie'), truth: Math.random() < .5, stage: 'how', votes: ids().map(() => null)}); }
   if (t === 'laugh') { const g = lead(); Object.assign(r, {g, o: partner(g), task: draw('laugh'), stage: 'how'}); }
   if (t === 'chain') Object.assign(r, {g: lead(), word: draw('chain'), n: 0, stage: 'how'});
@@ -2687,15 +2812,19 @@ const qText = q => isHard(q) ? esc(q.q) : 'Lieber ' + esc(q[0]) + ' oder ' + esc
 const qOpts = q => isHard(q) ? q.o : q;
 function initFinal() {
   if (gate('final')) return;
-  const L = leaderOf(), n = NP(), qs = [draw('final')], nq = (S.cfg && S.cfg.qs) || 4;
-  while (qs.length < nq - 1) qs.push(draw('final', qs[qs.length - 1]));
-  qs.push(draw('hard'));
+  const L = leaderOf(), n = NP(), nq = (S.cfg && S.cfg.qs) || 4;
+  /* Fragen und Zuordnung werden je Partie genau einmal ausgelost (S.fpre): Zurück zur Teamkasse und erneut „Weiter zum Finale“ bringt dasselbe Finale. */
+  const pre = S.fpre && Array.isArray(S.fpre.qs) && S.fpre.qs.length === nq && Array.isArray(S.fpre.ft) && S.fpre.ft.length === n ? S.fpre : null;
+  const qs = pre ? pre.qs.slice() : [draw('final')];
+  if (!pre) { while (qs.length < nq - 1) qs.push(draw('final', qs[qs.length - 1], qs.slice())); qs.push(draw('hard')); }
   const low = ids().reduce((m, i) => S.pts[i] < S.pts[m] ? i : m, S.first);
   const nul = () => ids().map(() => qs.map(() => null));
   /* Einsatz-Deckel nach Rückstand (nach der Teamkasse!): je weiter hinten, desto mehr darf man setzen. */
   const cap = ids().map(capFor);
-  S.f = {stage: 'show', qs, ft: derange(n), order: seatFrom(low), i: 0, stake: ids().map(() => 0),
+  S.f = {stage: 'show', qs, ft: pre ? pre.ft.slice() : derange(n), order: seatFrom(low), i: 0, stake: ids().map(() => 0),
     own: nul(), guess: nul(), q: 0, open: false, res: [], before: L, start: S.pts.slice(), cap, lad: cap.map(ladderFor)};
+  S.fpre = {qs: qs.slice(), ft: S.f.ft.slice()};
+  if (S.fkeep && Array.isArray(S.fkeep.lk) && Array.isArray(S.fkeep.stake) && S.fkeep.stake.length === n) finKeep(S.f, S.fkeep);
   S.phase = 'final';
 }
 /* Was eine Person im Finale mit Einsatz E höchstens gewinnt und verliert (alle Entweder-oder plus Bonusfrage). */
@@ -2708,7 +2837,7 @@ function applyFinal() {
   f.res[j] = {r: ids().map(p => ({ok: f.guess[p][j] === f.own[ftOf(p)][j], obj: false, d: 0})), before: S.pts.slice(), team0: S.team, tmax0: S.teamMax, lead0: S.leader, void: false, lead: null};
   calcFinal(j);
   { const x = f.res[j]; chron({t: 'final', q: j, hard: isHard(f.qs[j]), ok: x.r.map(y => y.ok), d: x.r.map(y => y.d), stake: f.stake.slice()}); }
-  f.open = true;
+  f.open = true; f.seen = true;
   fx = f.res[j].r.some(x => x.ok) ? {conf: 130, snd: fanfare, buzz: [40, 60, 90]} : {snd: sad, buzz: [200]};
 }
 /* Punkte einer Finalfrage neu berechnen, auch nach Einspruch. Bonusfrage: Treffer doppelt, Fehler einfach. */
@@ -2767,8 +2896,9 @@ function hcRole(r, k) {
   if (isOut(k)) return null;
   const t = r.t;
   if (t === 'sync') return !r.pp || r.pp.includes(k) ? 'all' : null;
-  if (t === 'who' || t === 'chain') return 'all';
-  if (t === 'five' || t === 'impo') return r.order && r.order.includes(k) ? 'all' : null;
+  if (t === 'who') return Array.isArray(r.ora) && r.ora[r.k] === k ? null : 'all';   /* wer gerade rät, zeigt nicht */
+  if (t === 'chain') return 'all';
+  if (t === 'five' || t === 'impo' || t === 'kenn') return r.order && r.order.includes(k) ? 'all' : null;
   if (t === 'back' || t === 'laugh') return k === r.g ? 'g' : k === pOf(r) ? 'o' : null;
   return k === r.g ? 'g' : 'o';
 }
@@ -2944,13 +3074,17 @@ const SELL_Q = ['„Geht das auch in Grün?“','„Und was, wenn es regnet?“'
 const STIRN_PROMI = ['Michael Jackson','Cristiano Ronaldo','Lionel Messi','Donald Trump','Barack Obama','Angela Merkel','Albert Einstein','Elvis Presley','Marilyn Monroe','Taylor Swift','Beyoncé','Rihanna','Elon Musk','Bill Gates','Arnold Schwarzenegger','Leonardo DiCaprio','Brad Pitt','Johnny Depp','Will Smith','Tom Cruise','Dwayne „The Rock“ Johnson','Mr. Bean','Harry Potter','Spider-Man','Batman','Superman','Micky Maus','SpongeBob','Pikachu','Shrek','Darth Vader','Homer Simpson','Super Mario','Barbie','Elsa aus „Die Eiskönigin“','Napoleon','Mozart','Beethoven','Picasso','Leonardo da Vinci','Kim Kardashian','Justin Bieber','Eminem','Snoop Dogg','Lady Gaga','Ed Sheeran','Shakira','Michael Jordan','Mike Tyson','Muhammad Ali','Usain Bolt','Lewis Hamilton','Michael Schumacher','Dirk Nowitzki','Manuel Neuer','Thomas Müller','Lukas Podolski','Jürgen Klopp','Helene Fischer','Dieter Bohlen','Stefan Raab','Heidi Klum','Thomas Gottschalk','Boris Becker','Mario Barth','Apache 207','Shirin David','Knossi','MontanaBlack','Rezo','Julien Bam','MrBeast','Olaf Scholz','Markus Söder','Wladimir Putin','Greta Thunberg','Nelson Mandela','Neymar','Kylian Mbappé','Zinedine Zidane','David Beckham','Pelé','Diego Maradona','Erling Haaland','Toni Kroos','Gandalf','Yoda','Jack Sparrow','James Bond','Rocky Balboa','Terminator','Hulk','Iron Man','Joker','Sherlock Holmes','Robin Hood','Dracula','Tarzan','Pippi Langstrumpf','Asterix','Obelix','Donald Duck','Winnie Puuh','Bugs Bunny','Tom und Jerry','Nemo','Biene Maja','Kermit der Frosch','Garfield','Charlie Chaplin','Freddie Mercury','Bob Marley','Madonna','Adele','Billie Eilish','Drake','Ariana Grande','Harry Styles','Sido','Capital Bra','Jan Böhmermann','Matthias Schweighöfer','Lena Meyer-Landrut','Kim Jong-un','Königin Elisabeth II.','Jesus','Cleopatra','Julius Cäsar','Goethe','Der Grinch','Olaf der Schneemann','Bibi Blocksberg','Pumuckl','Lara Croft','Sonic','Gollum','Minion','Pinocchio','Aladdin','Ronaldinho','Mesut Özil','Bastian Schweinsteiger','Lothar Matthäus','Oliver Kahn','Serena Williams','Roger Federer','Bruce Lee','Jackie Chan','Steve Jobs','Mark Zuckerberg','Jeff Bezos','Oliver Pocher','Bushido','Haftbefehl','Nina Chuba','Ski Aggu','Peter Fox','Mark Forster','Die Toten Hosen','Rammstein'];
 const STIRN_P = new Set(STIRN_PROMI.map(x => x.toLowerCase()));
 const stirnIsPromi = x => STIRN_P.has(String(x).toLowerCase());
-Object.assign(BASE, {impo: IMPO, stirn: STIRN.concat(STIRN_PROMI), sell: SELL});
-NEUTRAL.add('stirn');
+/* Wie gut kennst du mich? (28.12.2026): Fragen über die Person {B}, die sie selbst sofort mit Stimmt oder Falsch bewerten kann. Ohne Genitiv und ohne „sein/ihr“, damit jeder Name passt. */
+const KENN = ["Was isst {B} am liebsten zum Frühstück?", "Was trinkt {B} morgens als Erstes?", "Welchen Belag will {B} auf der Pizza?", "Welche Eissorte nimmt {B} immer?", "Welches Essen rührt {B} nicht an?", "Welche Süßigkeit kann {B} nicht liegen lassen?", "Welches Getränk bestellt {B} im Restaurant?", "Was kann {B} richtig gut kochen?", "Welche Sorte Chips nimmt {B} zuerst?", "Was kauft {B} beim Bäcker?", "Was bestellt {B} beim Italiener?", "In welchem Monat hat {B} Geburtstag?", "Wie viele Geschwister hat {B}?", "Welche Schuhgröße hat {B}?", "Welches Sternzeichen hat {B}?", "In welcher Stadt ist {B} geboren?", "Welche Farbe mag {B} am liebsten?", "Um wie viel Uhr klingelt bei {B} der Wecker?", "Wie kommt {B} morgens zur Schule oder zur Arbeit?", "Welche App öffnet {B} am häufigsten?", "Welches Emoji benutzt {B} am häufigsten?", "Was zeigt der Sperrbildschirm von {B}?", "Welche Serie hat {B} zuletzt geschaut?", "Welchen Film hat {B} am häufigsten gesehen?", "Welches Lied kann {B} komplett auswendig?", "Welche Musik hört {B} am liebsten?", "Welches Spiel spielt {B} am liebsten?", "Welchen Sport macht {B} am liebsten?", "Welchem Verein drückt {B} die Daumen?", "Welches Instrument hat {B} mal gelernt?", "Welches Schulfach mag oder mochte {B} am liebsten?", "Was wollte {B} als Kind werden?", "Welches Tier hätte {B} gern als Haustier?", "Vor welchem Tier hat {B} am meisten Angst?", "Wohin würde {B} sofort in den Urlaub fahren?", "Welche Jahreszeit mag {B} am liebsten?", "Welches Wort sagt {B} ständig?", "Was hat {B} außer Handy und Schlüssel immer dabei?", "Was vergisst oder verliert {B} am häufigsten?", "Was sammelt {B} oder hat {B} früher gesammelt?"];
+Object.assign(BASE, {impo: IMPO, stirn: STIRN.concat(STIRN_PROMI), sell: SELL, kenn: KENN});
+NEUTRAL.add('stirn'); NEUTRAL.add('kenn');   /* Grundliste gilt in jedem Thema, Themenfragen kommen gewichtet dazu */
 const NEU_EX = {
   deep: {impo: [['Wofür bist du dankbar?', 'Was nimmst du viel zu oft für selbstverständlich?'], ['Welche Eigenschaft magst du an dir?', 'Welche Eigenschaft hättest du gern?'], ['Was macht dich wütend?', 'Was macht dich traurig?'], ['Was willst du in zehn Jahren geschafft haben?', 'Was hast du dir schon dreimal vorgenommen und nie gemacht?'], ['Wem würdest du alles verzeihen?', 'Bei wem solltest du dich mal wieder melden?'], ['Was ist dir wichtiger als Geld?', 'Wofür gibst du zu viel Geld aus?']],
     sell: ['einen Eimer voll Reue','eine zweite Chance, leicht gebraucht','ein Schweigen von fünf Minuten','deine schlechte Laune von heute früh','eine Erinnerung, die keiner mehr will']},
   love: {impo: [['Was gehört zu einem perfekten Date?', 'Was ruiniert jedes Date?'], ['Welchen Kosenamen findest du schön?', 'Welcher Kosename ist dir peinlich?'], ['Wo wäre der schönste Ort für einen Antrag?', 'Wo wäre der peinlichste Ort für eine Trennung?'], ['Was macht jemanden sofort sympathisch?', 'Was macht jemanden sofort unsympathisch?'], ['Welcher Film ist was fürs Herz?', 'Bei welchem Film bist du eingeschlafen?']],
     stirn: ['Heiratsantrag','Liebesbrief','Händchen halten','Hochzeitstorte','Schmetterlinge im Bauch','Romeo und Julia','Amor','Brautstrauß'], sell: ['einen verwelkten Rosenstrauß','einen Liebesbrief an jemand anderen','einen halben Ehering','ein Herzkissen, das schreit']},
+  talk: {impo: [["Was hat dir als Kind Halt gegeben?", "Was gibt dir heute Halt?"], ["Wer kennt dich am besten?", "Wem erzählst du es zuerst, wenn etwas schiefgeht?"], ["Was zeigst du anderen nur selten?", "Was behältst du am liebsten für dich?"], ["Welcher Satz hat dir mal richtig gutgetan?", "Welchen Satz sagst du selbst zu selten?"], ["Wann fühlst du dich jemandem richtig nah?", "Wann fühlst du dich richtig verstanden?"], ["Was schätzt du an der Person rechts von dir?", "Was würdest du gern von der Person rechts von dir lernen?"]],
+    sell: ["eine Entschuldigung, die zehn Jahre zu spät kommt", "einen Kloß im Hals, kaum benutzt", "eine Umarmung, die genau eine Sekunde zu lang dauert", "ein Geheimnis, das schon drei Leute kennen", "den Mut von gestern Abend, originalverpackt"]},
   retro: {impo: [['Was war deine liebste Süßigkeit als Kind?', 'Was musstest du als Kind immer aufessen?'], ['Welches Schulfach mochtest du am liebsten?', 'In welchem Schulfach hast du am meisten geschlafen?'], ['Was war dein liebstes Spielzeug?', 'Was hast du als Kind kaputt gemacht?'], ['Welche Serie hast du als Kind geschaut?', 'Welche Serie war dir als Kind zu gruselig?'], ['Wie alt warst du bei deinem ersten Handy?', 'Wie alt warst du, als du zuletzt ein Kuscheltier gekauft hast?']],
     stirn: ['Kassette','Freundebuch','Topfschlagen','Murmeln','Wählscheibe','Gummitwist','Pausenbrot','Zeugnis'], sell: ['eine Videokassette ohne Band','ein ausgefülltes Freundebuch','einen gebrauchten Radiergummi','ein Schulbrot vom letzten Jahr']},
   chaos: {impo: [['Womit würdest du gegen einen Bären kämpfen?', 'Womit würdest du einen Bären beruhigen?'], ['Was findest du in einer Drachenhöhle?', 'Was findest du unter deinem Bett?'], ['Wie viele Enten könntest du tragen?', 'Wie viele Enten wären dir unheimlich?'], ['Welches Tier wäre der beste Bundeskanzler?', 'Welches Tier wäre der schlechteste Pilot?'], ['Was baust du auf dem Mond als Erstes?', 'Was fehlt dir im Keller?']],
@@ -2960,11 +3094,23 @@ const NEU_EX = {
   freaky: {impo: [['Was macht dich sofort schwach?', 'Was ist der größte Abtörner?'], ['Wo war dein aufregendster Kuss?', 'Wo wurdest du mal fast erwischt?'], ['Was trägst du nachts im Bett?', 'Was trägst du für ein heißes Date?'], ['Was sagst du beim Flirten?', 'Was sagst du, um jemanden loszuwerden?'], ['Wie viele Dates braucht es bis zum ersten Kuss?', 'Wie viele Minuten dauert der perfekte Kuss?']],
     stirn: ['Striptease','Handschellen','Knutschfleck','One-Night-Stand','Dessous','Massageöl','Wasserbett','Dirty Talk'], sell: ['eine einzelne Handschelle','ein benutztes Wasserbett','einen Knutschfleck zum Aufkleben','Schlagsahne, leicht angebrochen','einen Gutschein für einen schlechten Striptease']}
 };
+const KENN_EX = {
+  fun: ["Welches Lied singt {B} unter der Dusche?", "Welches Tier kann {B} am besten nachmachen?", "Welche Ausrede benutzt {B} am häufigsten?", "Welches Lied würde {B} beim Karaoke wählen?", "Welchen Tanzschritt packt {B} auf jeder Party aus?", "Welchen Spitznamen hatte {B} früher?", "Was holt sich {B} nachts aus dem Kühlschrank?", "Als welche Figur würde {B} zu Fasching gehen?"],
+  deep: ["Bei welchem Film muss {B} weinen?", "Worauf ist {B} besonders stolz?", "An welchem Ort fühlt sich {B} am wohlsten?", "Welchen Gegenstand würde {B} niemals weggeben?", "Welches Buch hat {B} am meisten beeindruckt?", "Welchen Beruf würde {B} gern mal ausprobieren?", "Was will {B} unbedingt noch lernen?", "Welches Lied macht {B} sofort wehmütig?"],
+  talk: ["Wer ist für {B} ein Vorbild?", "Wen ruft {B} bei großen Neuigkeiten zuerst an?", "Welche Eigenschaft schätzt {B} an Freunden am meisten?", "Wobei vergisst {B} komplett die Zeit?", "Was braucht {B} nach einem schlechten Tag?", "Welchen Traum will sich {B} unbedingt erfüllen?", "Wofür hätte {B} gern mehr Zeit?", "In welcher Stadt würde {B} gern einmal leben?"],
+  freaky: ["Welchen Promi findet {B} richtig heiß?", "Worauf achtet {B} bei anderen zuerst?", "Welches Lied legt {B} zum Knutschen auf?", "Was trägt {B} zum Schlafen?", "Welche Filmfigur findet {B} unwiderstehlich?", "Welchen Kosenamen findet {B} am schlimmsten?", "Was ist für {B} beim Date ein sofortiges No-Go?", "Wie alt war {B} beim ersten Kuss?"],
+  love: ["Welche Blumen mag {B} am liebsten?", "Welchen Liebesfilm mag {B} am liebsten?", "Welches Lied findet {B} am romantischsten?", "Welche Stadt findet {B} am romantischsten?", "Welchen Kosenamen hört {B} am liebsten?", "Wohin würde {B} beim perfekten Date gehen?", "Über welches kleine Geschenk freut sich {B} am meisten?", "Welchen Duft riecht {B} am liebsten?"],
+  retro: ["Welche Zeichentrickserie hat {B} als Kind geliebt?", "Wie hieß das liebste Kuscheltier von {B}?", "Welches Spielzeug war {B} als Kind am wichtigsten?", "Was war das erste Handy von {B}?", "Welches Videospiel hat {B} als Erstes gespielt?", "Welches Lied hat {B} als Kind rauf und runter gehört?", "Welches Spiel hat {B} auf dem Pausenhof gespielt?", "Als was hat sich {B} als Kind am liebsten verkleidet?"],
+  chaos: ["Welches Tier wäre {B} gern für einen Tag?", "Welche Superkraft würde {B} wählen?", "Was nimmt {B} bei einer Zombie-Apokalypse als Waffe?", "Welches Gemüse würde {B} für immer verbieten?", "Welches Geräusch macht {B} wahnsinnig?", "In welches Jahr würde {B} mit einer Zeitmaschine reisen?", "Welches Essen könnte {B} ein Jahr lang jeden Tag essen?", "In welcher Filmwelt würde {B} gern leben?"],
+  rot: ["Wie viele Stunden Bildschirmzeit hat {B} am Tag?", "Welches Meme schickt {B} am häufigsten?", "Welchem Creator schaut {B} am meisten zu?", "Welches Jugendwort benutzt {B} viel zu oft?", "Welchen Sound hat {B} gerade als Ohrwurm?", "Welches Game suchtet {B} gerade?", "Welcher Snack ist für {B} absolut goated?", "Was bestellt {B} im Burgerladen?"]
+};
+Object.keys(KENN_EX).forEach(m => { (NEU_EX[m] = NEU_EX[m] || {}).kenn = KENN_EX[m]; });
 Object.keys(NEU_EX).forEach(m => { EXTRA[m] = EXTRA[m] || {}; Object.keys(NEU_EX[m]).forEach(l => { EXTRA[m][l] = NEU_EX[m][l]; }); });
 Object.assign(TYPES, {
   impo: {name: 'Fragen-Imposter', icon: '🕵️', team: false, min: 3, blurb: 'Eine Person hatte eine andere Frage. Wer?'},
   stirn: {name: 'Stirnraten', icon: '📱', team: true, max: 5, blurb: 'Handy an die Stirn, die anderen erklären Begriffe und Promis.'},
-  sell: {name: 'Verkauf mir das', icon: '🧦', team: false, blurb: '30 Sekunden Werbung für etwas Sinnloses.'}
+  sell: {name: 'Verkauf mir das', icon: '🧦', team: false, blurb: '30 Sekunden Werbung für etwas Sinnloses.'},
+  kenn: {name: 'Wie gut kennst du mich?', icon: '🧐', team: false, blurb: '15 Sekunden für eine Frage über die Person, die nach dir dran ist.'}
 });
 
 /* ---- Bausteine der drei Runden: start() liefert die Felder von S.r, view() die Karte, time() läuft bei Ablauf der Uhr. ---- */
@@ -2974,6 +3120,9 @@ const NEU = {
     view: vImpo
   },
   stirn: {start: () => ({g: lead(), item: null, got: 0, skip: 0, log: [], stage: 'how'}), view: vStirn, time: stirnEnd},
+  /* Reihum: Wer dran ist, beantwortet eine Frage über die nächste Person, die letzte über die erste. Zu zweit je zwei Fragen, in großen Runden sechs ausgeloste Personen. */
+  kenn: {start: () => { const p = lead(); return {g: p, order: multi() ? capOrder(seatFrom(p, seatOn() ? -1 : 1).filter(i => !isOut(i)), p, 6) : [p, 1 - p, p, 1 - p], k: 0, res: ids().map(() => 0), log: [], q: null, last: null, late: false, stage: 'how'}; },
+    view: vKenn, time: () => { S.r.stage = 'judge'; S.r.late = true; fx = {buzz: [180]}; }},
   sell: {start: () => ({g: lead(), item: draw('sell'), ask: SELL_Q[rnd(SELL_Q.length)], buy: ids().map(() => 0), stage: 'how'}), view: vSell, time: () => { S.r.stage = 'judge'; fx = {buzz: [180]}; }}
 };
 
@@ -3026,7 +3175,7 @@ function stOrient(e) {
   if (!stRun() || busy) { stArm = false; return; }
   const R = Math.PI / 180, u = Math.cos(e.beta * R) * Math.cos(e.gamma * R);
   if (Math.abs(u) < .35) { stArm = true; return; }
-  if (!stArm || Date.now() - stLast < 500 || S.r.endAt - Date.now() < 100) return;
+  if (!stArm || Date.now() - stLast < 500 || leftOf(S.r) < 100 || clockHeld()) return;
   if (u < -.65 || u > .65) { stArm = false; act(u < 0 ? 'sr-hit' : 'sr-skip'); }
 }
 window.addEventListener('deviceorientation', stOrient);
@@ -3047,7 +3196,7 @@ function vStirn() {
 }
 onOverlay(() => {
   if (!stRun()) return '';
-  const r = S.r, left = Math.max(0, r.endAt - Date.now()), len = Math.max(4, ...String(r.item).split(/[\s-]+/).map(x => x.length));
+  const r = S.r, left = leftOf(r), len = Math.max(4, ...String(r.item).split(/[\s-]+/).map(x => x.length));
   return '<div class="sr-full" role="dialog" aria-label="Stirnraten"><div class="sr-top"><span id="tleft">' + Math.ceil(left / 1000) + '</span><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><span class="sr-got">✓ ' + r.got + '</span></div>' +
     (stirnIsPromi(r.item) ? '<p class="sr-tag">Promi</p>' : '<p class="sr-tag dim">Begriff</p>') + '<p class="sr-word" style="--l:' + len + '">' + esc(r.item) + '</p><div class="sr-btns">' + btn('sr-skip', 'Weiter') + btn('sr-hit', 'Erraten', 'pri') + '</div></div>';
 });
@@ -3066,7 +3215,7 @@ function vSell() {
   if (r.stage === 'done') return vCel();
   if (r.stage === 'how') return card(head() + howBox() + turnBox(g) + item + '<p><b>' + N(g) + '</b> hat ' + secOf(30) + ' Sekunden, um ' + (M ? 'euch' : N(1 - g)) + ' genau das anzudrehen. Nach der Hälfte kommt eine Frage aus dem Publikum, die muss ' + N(g) + ' beantworten.</p>' +
     '<p class="muted">' + (M ? 'Alle kaufen: +3. Mehr als die Hälfte: +2. Mindestens eine Person: +1.' : 'Kauft ' + N(1 - g) + ': +2 für ' + N(g) + ' und +1 Schnäppchen-Punkt für ' + N(1 - g) + '.') + '</p><div class="row">' + btn('sl-start', 'Uhr starten', 'pri') + btn('sl-reroll', 'Anderer Gegenstand') + '</div>');
-  if (r.stage === 'run') { const half = r.endAt - Date.now() <= r.dur / 2; return card(head() + timerHtml(r, N(g) + ' verkauft') + item + '<div class="sl-ask" id="sl-ask"' + (half ? '' : ' hidden') + '><span>Frage aus dem Publikum</span><p>' + esc(r.ask) + '</p></div><div class="row">' + btn('sl-stop', 'Fertig', 'pri') + '</div>'); }
+  if (r.stage === 'run') { const half = leftOf(r) <= r.dur / 2; return card(head() + timerHtml(r, N(g) + ' verkauft') + item + '<div class="sl-ask" id="sl-ask"' + (half ? '' : ' hidden') + '><span>Frage aus dem Publikum</span><p>' + esc(r.ask) + '</p></div><div class="row">' + btn('sl-stop', 'Fertig', 'pri') + '</div>'); }
   if (!M) return card(head() + item + '<p class="big">' + N(1 - g) + ', gekauft?</p><div class="row">' + btn('sl-two', 'Gekauft!', 'pri', 1) + btn('sl-two', 'Nein danke', '', 0) + '</div>');
   const vs = voters(g), nb = vs.filter(i => r.buy[i]).length;
   return card(head() + item + '<p class="big">Wer kauft? Hände hoch!</p><p class="muted">Tippt alle an, die kaufen. Ehrlich sein: Es zählt, ob es euch überzeugt oder zum Lachen gebracht hat.</p>' +
@@ -3092,6 +3241,40 @@ hook('tick', (r, left) => {
   r.asked = true;
   const el = document.getElementById('sl-ask'); if (el) el.hidden = false;
   beep(660, .12); setTimeout(() => beep(880, .12), 130); buzz(40);
+});
+
+/* ---- Wie gut kennst du mich? ---- */
+const kennT = r => r.order[(r.k + 1) % r.order.length];
+function vKenn() {
+  const r = S.r, M = multi();
+  if (r.stage === 'done') return vCel();
+  const cur = r.order[r.k], t = kennT(r), n = '<p class="muted">Frage ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
+  if (r.stage === 'how') {
+    const L = r.last, strip = !L ? '' : '<p class="kn-last' + (L.ok ? ' ok' : '') + '">' + (L.ok ? 'Stimmt! +1 für ' + N(L.a) + '.' : (L.late ? 'Zeit um. ' : 'Daneben. ') + N(L.t) + ', verrat die richtige Antwort.') + '</p>';
+    return card(head() + (r.k === 0 ? howBox() + (M && r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '. Alle anderen hören zu.</p>' : '') : strip) + n + turnBox(cur) +
+      '<p>Gleich kommt eine Frage über <b>' + N(t) + '</b>. Sobald du tippst, laufen ' + secOf(15) + ' Sekunden. Lies die Frage laut vor und sag eine Antwort. Die erste zählt. ' + N(t) + ' sagt dann, ob es stimmt.</p>' +
+      (r.k === 0 ? '<p class="muted">Stimmt: +1 für dich. Danach geht das Gerät an die Person, um die es ging.</p>' : '') + '<div class="row">' + btn('kn-go', 'Frage zeigen', 'pri') + '</div>');
+  }
+  const q = '<p class="big">' + mtext(r.q, t) + '</p>', bs = '<div class="row">' + btn('kn', 'Stimmt', 'pri', 1) + btn('kn', 'Falsch', '', 0) + '</div>';
+  if (r.stage === 'run') return card(head() + n + timerHtml(r, N(cur) + ' über ' + N(t)) + q + '<p class="muted">Die erste Antwort zählt. ' + N(t) + ' entscheidet.</p>' + bs);
+  return card(head() + n + q + '<p><b>Zeit um! ' + N(t) + ', kam die richtige Antwort noch vor dem Buzzer?</b></p>' + bs);
+}
+onAct('kn-go', () => { const r = S.r; if (!r || r.t !== 'kenn' || r.stage !== 'how') return false; r.q = draw('kenn', r.q === null ? undefined : r.q); r.late = false; r.stage = 'run'; setTimer(r, 15); buzz(40); });
+onAct('kn', v => {
+  const r = S.r; if (!r || r.t !== 'kenn' || (r.stage !== 'run' && r.stage !== 'judge')) return false;
+  const cur = r.order[r.k], t = kennT(r), ok = v === '1';
+  if (ok) { r.res[cur]++; beep(990, .1); buzz(30); } else beep(300, .12, 'sawtooth');
+  r.log.push([cur, t, ok ? 1 : 0]); r.last = {a: cur, t, ok, late: !!r.late};
+  if (r.k < r.order.length - 1) { r.k++; r.stage = 'how'; return; }
+  const pair = x => N(x[0]) + ' über ' + N(x[1]), hit = r.log.filter(x => x[2]), miss = r.log.filter(x => !x[2]);
+  const body = '<p>' + (hit.length ? 'Gewusst: ' + hit.map(pair).join(', ') + '. ' : '') + (miss.length ? 'Daneben: ' + miss.map(pair).join(', ') + '. Jetzt will die Runde die richtigen Antworten hören.' : '') + '</p>';
+  if (!multi()) {
+    const [x, y] = r.res, w = x === y ? null : (x > y ? 0 : 1);
+    finishSolo([[0, x], [1, y]], w === null ? 'Gleichstand!' : N(w) + ' kennt ' + N(1 - w) + ' besser', '<p>' + N(0) + ' wusste ' + x + ' von 2, ' + N(1) + ' wusste ' + y + ' von 2.</p>', [0, 1].filter(i => r.res[i] === 2).map(i => [i, 'Insider']));
+  } else {
+    const played = [...new Set(r.order)];
+    finishSolo(played.map(i => [i, r.res[i]]), !miss.length ? 'Ihr kennt euch!' : !hit.length ? 'Keiner wusste Bescheid' : hit.length + ' von ' + r.log.length + ' gewusst', body, []);
+  }
 });
 /* ---------- Einspruch (Modal 'obj') ---------- */
 /* Überall, wo die Gruppe ein Ergebnis festgelegt hat, kann danach eine Person Einspruch erheben: Korrektur vorschlagen,
@@ -3128,7 +3311,9 @@ function objDuel(m, yes, no) {
     m.stage = 'duel'; S.obj.pend = m; S.modal = null;
     const w = a => a.length > 1 ? ' wollen' : ' will';
     startDuel({a: yes, b: no, la: 'Korrektur', lb: 'Bleibt so', title: 'Duell um den Einspruch',
-      why: listN(yes) + w(yes) + ' die Korrektur, ' + listN(no) + w(no) + ', dass es so bleibt.', ret: {kind: 'obj'}});
+      why: listRaw(yes) + w(yes) + ' die Korrektur, ' + listRaw(no) + w(no) + ', dass es so bleibt.', ret: {kind: 'obj'},
+      /* Kennung der beanstandeten Wertung (nicht des Vorschlags): Ein Einspruch gegen eine andere Wertung ist ein neues Duell. */
+      ck: ['obj', m.k, m.src.kind, m.src.j === undefined ? '' : m.src.j, m.src.k === undefined ? '' : m.src.k, S.act, S.ri].join(':')});
     return true;
   } catch (e) { console.error('startDuel', e); S.obj.pend = null; S.modal = m; m.stage = was; return false; }
 }
@@ -3218,7 +3403,7 @@ function objApply(m, ok, noPen) {
 /* Den Stand der Quelle nachziehen und die Karte markieren. */
 function objCommit(m, mark) {
   const s = m.src;
-  if (s.kind === 'cel') { const c = S.r.cel; if (mark === 'ok') c.gains.forEach((g, i) => { g.n = s.after[i].n; }); c.obj = mark; }
+  if (s.kind === 'cel') { const c = S.r && S.r.cel; if (c) { if (mark === 'ok') c.gains.forEach((g, i) => { if (s.after && s.after[i]) g.n = s.after[i].n; }); c.obj = mark; } }
   else if (s.kind === 'mis' || s.kind === 'role') {
     /* Nur solange die Ergebniskarte noch steht; sonst wandern nur die Punkte. */
     const x = S.phase === 'debrief' && S.d && S.d.res && S.d.res.k === s.k && S.d.res.kind === s.kind ? S.d.res : null;
@@ -3322,13 +3507,13 @@ function vObj() {
       '<p class="muted tally">' + what + '</p>' +
       (selfFix ? '<p class="muted">' + N(m.k) + ' korrigiert den eigenen Gewinn nach unten: keine Strafe für Falschaussage.</p>' :
         losers.length === 1 ? '<div class="row"><button class="schere" data-a="obj-schere">✂️ Schere, mein Fehler<small>' + N(losers[0].w) + ' gibt den Fehler zu: Korrektur sofort, ohne Strafe.</small></button></div>' : '') +
-      '<div class="row">' + btn('obj-eval', 'Auswerten', 'pri buzzer') + '</div>';
+      '<div class="row">' + btn('obj-eval', 'Auswerten', 'pri buzzer') + '</div><div class="row">' + btn('obj-undo', '‹ Einspruch zurückziehen') + '</div>';
   } else if (m.stage === 'agree') {
     /* Nur zu zweit mit „Streit-Duelle“ aus: keine Abstimmung, die andere Person tippt. */
     const o = 1 - m.k, pen = objPen(), losers = objLosers(m.prop), schere = losers.length === 1 && losers[0].w === o, selfFix = losers.length > 0 && losers.every(x => x.w === m.k);
     h = '<h2>Einigt euch</h2><p><b>' + N(m.k) + '</b> schlägt vor: ' + diffText(m.prop.before, m.prop.after) + '.</p><p class="big">' + N(o) + ', stimmt das?</p>' +
       '<p class="muted">' + N(o) + ' tippt. ' + (schere ? 'Stimmst du zu, gibst du den Fehler selbst zu: Korrektur ohne Strafe (Schere).' : selfFix ? N(m.k) + ' korrigiert den eigenen Gewinn nach unten: Korrektur ohne Strafe.' + (pen ? ' Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : '') : pen ? 'Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : 'Schulmodus: keine Strafe, egal wie es ausgeht.') + '</p>' +
-      '<div class="row">' + btn('obj-agree', schere ? '✂️ Stimmt, mein Fehler' : 'Stimmt, Korrektur', 'pri', 1) + btn('obj-agree', 'Nein, bleibt so', '', 0) + '</div>';
+      '<div class="row">' + btn('obj-agree', schere ? '✂️ Stimmt, mein Fehler' : 'Stimmt, Korrektur', 'pri', 1) + btn('obj-agree', 'Nein, bleibt so', '', 0) + '</div><div class="row">' + btn('obj-undo', '‹ Einspruch zurückziehen') + '</div>';
   } else if (m.stage === 'coin') {
     const yesWin = m.win === 'a';
     h = '<h2>Münzwurf</h2><p>' + listN(m.sides.a) + ' gegen ' + listN(m.sides.b) + ': zu knapp für eine Mehrheit. Die Münze entscheidet.</p>' +
@@ -3347,7 +3532,12 @@ onModal('obj', vObj);
 
 /* ---- Aktionen ---- */
 onAct('obj-open', v => { const s = objSrc(v); if (!s) return false; S.modal = {kind: 'obj', stage: 'who', src: s, k: null, prop: null, votes: null, back: {phase: S.phase, modal: S.modal}}; });
-onAct('obj-x', () => { const m = S.modal; S.modal = m && m.back ? m.back.modal : null; });
+/* Ohne Schnappschuss: Sonst läge nach „Weiter“ ein Stand mit offenem Ergebnisfenster im Verlauf, und Zurück führte immer wieder dorthin. */
+/* Abbruch vor der Abstimmung: Der Zurück-Schritt vom Öffnen kommt wieder weg, sonst wäre der nächste Tipp auf „Zurück“ ohne Wirkung.
+   Im offenen Fenster entstehen keine Schritte (actRaw), also liegt er obenauf. */
+onAct('obj-x', () => { const m = S.modal; if (m && m.kind === 'obj' && m.stage === 'who' && H.length) { H.pop(); hVer++; } S.modal = m && m.back ? m.back.modal : null; }, {nosnap: true});
+/* Auch nach „Hände hoch!“ gibt es einen Weg zurück: Stand vor dem Einspruch, Marke und Zähler sind dort wieder da. */
+onAct('obj-undo', () => { const m = S.modal; if (!m || m.kind !== 'obj' || (m.stage !== 'vote' && m.stage !== 'agree')) return false; undo(); }, {nosnap: true});
 onAct('obj-back', () => { S.modal.stage = 'who'; S.modal.k = null; });
 onAct('obj-who', v => { const m = S.modal; if (!canObj(+v)) return false; m.k = +v; m.stage = 'fix'; });
 onAct('obj-adj', v => { const [i, d] = v.split(',').map(Number), s = S.modal.src, g = s.after[i], mx = g.w === 'team' ? TYPES[s.t].max : Math.max(4, s.before[i].n); g.n = clamp(g.n + d, 0, mx); beep(d > 0 ? 880 : 440, .05); }, {nosnap: true});
@@ -3475,7 +3665,9 @@ const HOW = {
   five: ['Du siehst eine Aufgabe.', 'Nenne in fünf Sekunden drei passende Dinge.', 'Geschafft = +1.'],
   impo: ['Jede Person beantwortet heimlich eine Frage. Eine hat eine leicht andere.', 'Alle Antworten werden aufgedeckt, komische muss man verteidigen.', 'Alle zeigen gleichzeitig auf den Verdächtigen.'],
   stirn: ['Eine Person hält sich das Gerät an die Stirn und rät.', 'Die anderen erklären das Wort, ohne es zu sagen.', 'Jeder erratene Begriff = Punkt.'],
-  sell: ['Du bekommst einen sinnlosen Gegenstand.', 'Preis ihn an, bis die Uhr abläuft.', 'Danach heben alle die Hand, die ihn kaufen.']
+  sell: ['Du bekommst einen sinnlosen Gegenstand.', 'Preis ihn an, bis die Uhr abläuft.', 'Danach heben alle die Hand, die ihn kaufen.'],
+  kenn: ['Du bekommst eine Frage über die Person, die nach dir dran ist.', 'Sag in 15 Sekunden eine Antwort. Die erste zählt.', 'Stimmt sie, gibt es +1. Dann ist diese Person dran.'],
+  whoM: ['Eine Person macht die Augen zu. Lest die Frage laut vor.', 'Auf „Jetzt!“ zeigen alle anderen auf eine Person und lassen den Finger stehen.', 'Die Person mit den Augen zu nennt einen Namen. Zeigen die meisten dorthin = Punkt.']
 };
 function howBox(t) {
   t = t || (S.r && S.r.t);
@@ -3496,7 +3688,7 @@ function secretHtml(k) {
     (S.addons.role && S.rol[k] ? '<span class="stamp">Rolle</span><p class="mission">' + mtext(S.rol[k].text, o) + '</p>' + st(S.rol[k]) : '');
 }
 const nextBtn = () => btn('next', (S.ri + 1) % 3 === 0 ? 'Zur Lagebesprechung' : 'Nächste Runde', 'pri');
-const timerHtml = (r, label) => { const left = Math.max(0, r.endAt - Date.now()); return '<div class="tl"><span>' + label + '</span><span><span id="tleft">' + Math.ceil(left / 1000) + '</span> s</span></div><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div>'; };
+const timerHtml = (r, label) => { const left = leftOf(r); return '<div class="tl"><span>' + label + '</span><span><span id="tleft">' + Math.ceil(left / 1000) + '</span> s</span></div><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div>'; };
 const modeNames = () => (S.modes && S.modes.length ? S.modes : ['fun']).map(m => MODES[m].name).join(', ');
 const turnBox = k => '<div class="turn" style="background:' + AG[agOf(k)].bg + '">' + av(k, 54) + '<div><span>Dran</span><p class="big">' + N(k) + '</p></div></div>';
 /* Zwei Personen sind dran (Gedankensync ab drei Personen): groß, mit beiden Avataren. */
@@ -3529,7 +3721,7 @@ function vCel() {
 
 /* ---------- Lobby ---------- */
 let lobbyPrev = null;
-function lobby() {
+function lobby(bare) {
   const n = S.names.length, co = a => { const o = []; a.forEach((k, j) => j % 2 ? o.unshift(k) : o.push(k)); return o; };
   /* Bis acht Personen Reihen zu vier, darüber zu fünf; Person 1 steht immer vorn in der Mitte. */
   const w = n > 8 ? 5 : 4, all = ids(), rows = [];
@@ -3544,7 +3736,7 @@ function lobby() {
   };
   const per = Math.min(n, w) + .25;
   const slots = rows.map((r, ri) => '<div class="squad' + (ri < rows.length - 1 ? ' back' : '') + '" style="--n:' + per + '">' + r.map((i, d) => slot(i, d + ri * w)).join('') + '</div>').join('');
-  return '<div class="lobby"><div class="ltop"><span>Lobby</span><span>' + n + ' Agenten bereit</span></div>' + slots + '<p class="lhint">Tippe auf einen Agenten, um ihn zu wechseln</p>' + (typeof lobbyExtra === 'function' ? lobbyExtra() : '') + '</div>';
+  return '<div class="lobby"><div class="ltop"><span>Lobby</span><span>' + n + ' Agenten bereit</span></div>' + slots + '<p class="lhint">Tippe auf einen Agenten, um ihn zu wechseln</p>' + (!bare && typeof lobbyExtra === 'function' ? lobbyExtra() : '') + '</div>';
 }
 
 /* ---------- Sitzplan (ab drei Personen) ---------- */
@@ -3633,16 +3825,31 @@ const seatRing = () => seatOn() ? seatTour(S.seat) : ids();
 function seatFrom(s, dir) { const g = seatRing(), n = g.length, i = Math.max(0, g.indexOf(s)); return g.map((x, j) => g[(i + (dir === -1 ? n - j : j)) % n]); }
 /* Wer eine Runde aus lauter Personen eröffnet: mit Sitzplan die Person, die als Nächstes dran ist (das Gerät ist schon in ihrer Nähe), sonst wie bisher reihum je Akt. */
 const seatStart = () => seatOn() ? leadPick() : (S.first + S.act - 1) % NP();
-/* Personenzahl geändert: Vorlage neu verteilen, freie Pläne bei den verbliebenen Personen lassen. */
+/* Personenzahl geändert. Vorlage: neu verteilen, aber in der bisherigen Reihenfolge am Tisch (getauschte Plätze bleiben getauscht),
+   Neue kommen ans Ende. Frei verschoben: Alle bleiben sitzen, Neue bekommen den Platz mit dem meisten Abstand zu den anderen. */
 function seatResize() {
   const s = S.seat, n = NP();
   if (!s || n < 3 || seatFits(s)) return;
-  S.seat = SEAT_TPL[s.tpl] ? {tpl: s.tpl, p: seatLayout(s.tpl, n)} : s.p && s.p.length > n ? {tpl: 'frei', p: s.p.slice(0, n)} : {tpl: 'rund', p: seatLayout('rund', n)};
+  const old = (Array.isArray(s.p) ? s.p : []).filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map(q => [+q[0], +q[1]]);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (SEAT_TPL[s.tpl]) {
+    const L = seatLayout(s.tpl, n), base = old.length ? seatLayout(s.tpl, old.length) : [];
+    const slot = i => { let b = 0, d = Infinity; base.forEach((q, k) => { const e = dist(q, old[i]); if (e < d) { d = e; b = k; } }); return b; };
+    const order = ids().filter(i => i < old.length).map(i => [slot(i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[1]).concat(ids().filter(i => i >= old.length));
+    const p = []; order.forEach((i, k) => { p[i] = L[k]; });
+    S.seat = {tpl: s.tpl, p};
+  } else if (old.length >= n) S.seat = {tpl: 'frei', p: old.slice(0, n)};
+  else if (!old.length) S.seat = {tpl: 'rund', p: seatLayout('rund', n)};
+  else {
+    const p = old.slice(), cand = seatLayout('rund', 12).concat(seatLayout('tafel', 12), [[50, 32]]);
+    while (p.length < n) { let b = cand[0], d = -1; cand.forEach(c => { const m = Math.min(...p.map(q => dist(q, c))); if (m > d) { d = m; b = c; } }); p.push(b.slice()); }
+    S.seat = {tpl: 'frei', p};
+  }
 }
 const seatName = i => S.names[i] ? N(i) : 'Person ' + (i + 1);
 const seatWay = e => { const g = seatTour(e); return g.map(seatName).join(' → ') + ' → ' + seatName(g[0]); };
 /* In einer Reihe ohne die Linie zurück zum Anfang, die liefe sonst quer durchs Bild. */
-const seatPts = e => { const g = seatTour(e); return (e.tpl === 'reihe' ? g : g.concat(g[0])).map(k => e.p[k].join(',')).join(' '); };
+const seatPts = e => { const g = seatTour(e); return (e.tpl === 'reihe' ? g : g.concat(g[0])).map(k => e.p[k].slice(0, 2).map(Number).join(',')).join(' '); };
 const seatSvg = (e, t = SEAT_TPL[e.tpl] ? e.tpl : e.tbl) => '<svg class="srt" viewBox="0 0 100 70" aria-hidden="true">' + (t === 'tafel' ? '<rect class="stb" x="12" y="25" width="76" height="17" rx="5"/>' : t === 'sofa' ? '<rect class="stb" x="33" y="32" width="34" height="18" rx="5"/>' : t === 'rund' ? '<ellipse class="stb" cx="50" cy="33" rx="21" ry="10"/>' : '') + '<polyline class="sway" points="' + seatPts(e) + '"/></svg>';
 const seatAt = q => 'left:' + q[0] + '%;top:' + (q[1] / 70 * 100) + '%';
 /* Block auf der Startseite, unter den Namen. */
@@ -3737,7 +3944,13 @@ onAct('seat-x', () => { S.seatEdit = null; seatSel = null; }, {nosnap: true});
 const RUN_KEY = 'doppelagenten-run';
 const RUN_INK = '#2b1238';
 /* Rekorde lesen und schreiben. */
-function runRecs() { try { return JSON.parse(localStorage.getItem(RUN_KEY)) || {}; } catch (e) { return {}; } }
+function runRecs() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RUN_KEY)), o = {};
+    if (r && typeof r === 'object') Object.keys(r).forEach(k => { const id = agNew(k), m = Math.round(+r[k]); if (AG[id] && isFinite(m) && m > 0) o[id] = Math.max(o[id] || 0, Math.min(99999, m)); });
+    return o;
+  } catch (e) { return {}; }
+}
 function runRecSave(id, m) {
   const r = runRecs();
   if (!(m > (r[id] || 0))) return false;
@@ -3860,6 +4073,7 @@ const Runner = {
       runTap(I);
     };
     const onKey = e => {
+      if (app.querySelector('.ov, .selov')) return;   /* Regeln, Agentenwahl oder Laden liegen darüber: Die Taste gehört dem Fenster */
       if (e.defaultPrevented) return;   /* Auftritt, Serien-Show oder Abspann haben die Taste schon verbraucht (document-Handler laufen vor window) */
       if (e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'Spacebar') return;
       const a = document.activeElement, tg = a && a.tagName;
@@ -4201,7 +4415,7 @@ hook('rendered', () => {
   let closed = false;
   const close = () => {
     if (closed) return;
-    closed = true; selClear();
+    closed = true; selClear(); document.removeEventListener('keydown', onKey);
     typed.forEach(el => { el.textContent = el.dataset.t || ''; el.classList.remove('typing'); });
     if (!o.isConnected) return;
     o.classList.add('out');
@@ -4209,11 +4423,18 @@ hook('rendered', () => {
     setTimeout(() => { if (o.isConnected) o.remove(); }, calm ? 0 : 140);
   };
   /* Feedback 24.12.: bleibt stehen, bis jemand tippt (oder Enter, Leertaste, Esc am PC). Kein Zeitlimit mehr. */
-  const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); if (!ready()) return; document.removeEventListener('keydown', onKey); close(); } };
+  const onKey = e => { if (closed || !o.isConnected) { document.removeEventListener('keydown', onKey); return; } if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); if (!e.repeat && ready()) close(); } };
   document.addEventListener('keydown', onKey);
   selTimers.push(setTimeout(() => { const chk = () => { if (!o.isConnected) document.removeEventListener('keydown', onKey); else if (!closed) selTimers.push(setTimeout(chk, 500)); }; chk(); }, 500));
-  o.addEventListener('pointerdown', e => { e.preventDefault(); if (ready()) close(); });
-  o.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); if (ready()) close(); } });
+  /* Der Auftritt geht schon beim Aufsetzen des Fingers. Der Klick desselben Tipps entsteht erst beim Loslassen und träfe sonst
+     den Knopf darunter (Personenzahl, Thema, Start): Er wird einmal geschluckt. */
+  o.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (!ready()) return;
+    const eat = x => { x.stopPropagation(); x.preventDefault(); document.removeEventListener('click', eat, true); };
+    document.addEventListener('click', eat, true); setTimeout(() => document.removeEventListener('click', eat, true), 600);
+    close();
+  });
+  o.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); if (!e.repeat && ready()) close(); } });
 });
 /* Bei Zurück oder neuem Spiel: nichts Altes stehen lassen. */
 hook('undo', () => { selPick = null; });
@@ -4477,7 +4698,7 @@ hook('rendered', () => {
     const t0 = performance.now();
     const go = () => { if (stEl !== el || performance.now() - t0 < 350) return; el.classList.add('out'); if (stTimer) clearTimeout(stTimer); stTimer = setTimeout(stClose, reduced() ? 0 : 180); };
     el.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); go(); });
-    stKeyFn = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); go(); } };
+    stKeyFn = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); if (!e.repeat) go(); } };
     document.addEventListener('keydown', stKeyFn);
   } catch (e) { console.error('Serien-Show', e); stClose(); }
 });
@@ -4556,14 +4777,13 @@ function endTitles() {
   ids().forEach(k => { if (got[k] === undefined) got[k] = cand.find(c => c.k === k) || {k, t: 'Chaos-Joker', why: 'Dabei gewesen. Das zählt.'}; });
   return ids().map(k => ({k, title: got[k].t, why: got[k].why}));
 }
-/* Karte „Eure Titel“ für die Endansicht. Abzeichen Minus-Rekord wird hier einmalig vergeben. */
-function endExtra() {
-  const T = endTitles();
+/* Karte „Eure Titel“ für die Endansicht. Abzeichen Minus-Rekord wird hier einmalig vergeben.
+   Hieß bis 26.12.2026 endExtra() wie der Stichduell-Knopf in 88-mehr-duelle.js; die spätere Datei gewann, die Karte fehlte. */
+function endTitlesCard() {
+  /* Ein Fehler hier darf die Endkarte nicht verhindern. Das Abzeichen Minus-Rekord vergibt endBadges(), eine Ansicht ändert den Stand nicht. */
+  let T = [];
+  try { T = endTitles() || []; } catch (e) { console.error('Titel', e); }
   if (!T.length) return '';
-  try {
-    const low = Math.min(...S.pts);
-    if (low < 0 && !(S.badges || []).some(b => b.n === 'Minus-Rekord')) { const k = S.pts.indexOf(low); S.badges.push({n: 'Minus-Rekord', who: k}); }
-  } catch (e) { /* egal */ }
   const rows = T.map(x => '<li>' + av(x.k, 44) + '<span><b class="st-title">' + esc(x.title) + '</b><span class="st-who">' + N(x.k) + '</span><span class="st-why">' + x.why + '</span></span></li>').join('');
   return card('<h2>Eure Titel</h2><ul class="st-titles">' + rows + '</ul><p class="muted">Jede Person bekommt genau einen Titel. Aus Punkteverlauf, Serien und Null-Runden.</p>', 'st-end');
 }
@@ -4596,36 +4816,46 @@ function optHtml() {
     row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
     row('slowT', !!o.slowT, 'Entspannte Timer +50 %', 'Alle Uhren laufen eineinhalbmal so lang.') + '</details>';
 }
-function vStart() {
+/* Start in zwei Schritten (App-Umbau, 26.12.2026): S.step 1 = Startseite mit Titel und Lobby, S.step 2 = Partie einrichten (nicht S.st: Das sind im Spiel die Serien).
+   Früher standen beide Hälften nebeneinander (PC) oder untereinander (Handy, über 2600 px hoch). */
+function vStart() { return S.step === 2 ? vSetup() : vHome(); }
+function vHome() {
+  return '<section class="intro home"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 15 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() +
+    (INAPP ? '<p class="inapp">Tipp: Für Speichern und Vollbild im Browser öffnen (⋯ → Im Browser öffnen).</p>' : '') +
+    '<p class="muted ver">Doppelagenten, Version 6</p>' +
+    '<div class="cta"><div class="row">' + btn('st-go', 'Partie einrichten', 'pri') + btn('rules', 'So geht’s') + '</div></div></section>';
+}
+function vSetup() {
   const n = S.names.length;
   const lens = [1, 2, 3], len = fixLen(S.len, S.acts);
   const modes = S.modes && S.modes.length ? S.modes : ['fun'], ad = S.addons || {mis: true, role: true};
   const cnt = '<div class="cnt" role="group" aria-label="Anzahl Agenten">' + Array.from({length: MAXP - 1}, (_, i) => i + 2).map(k => '<button class="opt' + (k === n ? ' on' : '') + '" data-a="cnt" data-v="' + k + '" aria-pressed="' + (k === n) + '">' + k + '</button>').join('') + '</div>';
   const pls = ids().map(i => '<div class="pl"><button class="avb" data-a="pick-ag" data-v="' + i + '" aria-label="Agent für Person ' + (i + 1) + ' wählen: ' + esc(AG[agOf(i)].name) + '">' + av(i, 58) + '<small>ändern</small></button>' +
-    '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
+    '<div><label for="n' + i + '">' + esc(AG[agOf(i)].name) + '</label><input type="text" id="n' + i + '" maxlength="16" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Name" value="' + esc(S.names[i] || '') + '"></div></div>').join('');
   const school = !!S.school, mlist = Object.keys(MODES).filter(m => !(school && m === 'freaky'));
-  return '<section class="intro"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 15 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() + '</section>' +
+  return '<header class="sth"><button class="mini" data-a="st-back" aria-label="Zurück zur Startseite">‹ Zurück</button><h2 class="sth-t">Partie einrichten</h2>' + fsInline() + '</header>' +
+  /* Die Lobby steht auch hier ganz oben (Wunsch vom 28.12.2026), ohne das Laufspiel. */
+  '<div class="setlob">' + lobby(true) + '</div>' +
   card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
     '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
-    '<fieldset class="seg two"><legend>Themen (mehrere möglich)</legend>' + mlist.map(m => '<input type="checkbox" name="mode" id="md-' + m + '" value="' + m + '"' + (modes.includes(m) ? ' checked' : '') + '><label for="md-' + m + '"><b>' + MODES[m].name + '</b><span>' + MODES[m].desc + '</span></label>').join('') + '</fieldset>' +
+    '<fieldset class="seg two"><legend>Themen (mehrere möglich)</legend>' + mlist.map(m => '<input type="checkbox" name="mode" id="md-' + m + '" value="' + m + '"' + (modes.includes(m) ? ' checked' : '') + '><label for="md-' + m + '"><b>' + MODES[m].name + shopTag(m) + '</b><span>' + MODES[m].desc + '</span></label>').join('') + '</fieldset>' +
+    '<div id="shopline">' + shopLine() + '</div>' +
     '<fieldset class="seg"><legend>Spiellänge</legend>' + lens.map(k => '<input type="radio" name="len" id="len' + k + '" value="' + k + '"' + (len === k ? ' checked' : '') + '><label for="len' + k + '"><b>' + LEN[k].name + '</b><span>' + lenText(k) + '</span></label>').join('') + '</fieldset>' +
     '<div id="dur">' + durHtml() + '</div>' +
     '<fieldset><legend>Geheime Extras</legend>' +
     '<label class="chk"><input type="checkbox" id="am"' + (ad.mis ? ' checked' : '') + '> Missionen: ' + (n > 2 ? 'jemand anderen' : 'die andere Person') + ' zu etwas bringen</label>' +
     '<label class="chk"><input type="checkbox" id="ar"' + (ad.role ? ' checked' : '') + '> Rollen: heimlich eine Rolle für dich selbst spielen</label></fieldset>' +
     '<label class="chk"><input type="checkbox" id="snd"' + (S.sound ? ' checked' : '') + '> Töne und Vibration</label>' + volHtml() +
-    optHtml() +
-    '<div class="row">' + btn('start', 'Spiel starten', 'pri') + btn('rules', 'So geht’s') + '</div>' +
-    (INAPP ? '<p class="inapp">Tipp: Für Speichern und Vollbild im Browser öffnen (⋯ → Im Browser öffnen).</p>' : '') +
-    '<p class="muted ver">Doppelagenten, Version 6</p>');
+    optHtml(), 'setup') +
+    '<div class="cta"><div class="row">' + btn('start', 'Spiel starten', 'pri') + btn('rules', 'So geht’s') + '</div></div>';
 }
 function vPick() {
   const i = S.pick, mine = agOf(i);
   const tiles = AGS.map(id => {
     const by = S.ag.findIndex((x, j) => x === id && j !== i);
-    return '<button class="agt' + (id === mine ? ' on' : '') + '" data-a="ag" data-v="' + id + '"' + (by >= 0 ? ' disabled' : '') + ' aria-pressed="' + (id === mine) + '">' + avId(id, 72) +
-      '<b>' + esc(AG[id].name) + '</b><small>' + (by >= 0 ? 'Schon vergeben an ' + N(by) : esc(AG[id].tag)) + '</small></button>';
+    return '<button class="agt' + (id === mine ? ' on' : by >= 0 ? ' tk' : '') + '" data-a="ag" data-v="' + id + '"' + ' aria-pressed="' + (id === mine) + '">' + avId(id, 72) +
+      '<b>' + esc(AG[id].name) + '</b><small>' + (by >= 0 ? 'Tauschen mit ' + (S.names[by] ? esc(S.names[by]) : 'Person ' + (by + 1)) : esc(AG[id].tag)) + '</small></button>';
   }).join('');
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Agent wählen">' + card('<h2>Wähl deinen Agenten</h2><p class="muted">Für ' + (S.names[i] ? esc(S.names[i]) : 'Person ' + (i + 1)) + '</p><div class="agrid">' + tiles + '</div><div class="row">' + backBtn('pick-x') + '</div>') + '</div>';
 }
@@ -4684,6 +4914,10 @@ function vWho() {
   const r = S.r, M = multi();
   if (r.stage === 'done') return vCel();
   const q = '<p class="muted">Frage ' + (r.k + 1) + ' von 3 · Wer von euch würde eher …</p><p class="big">' + esc(r.qs[r.k]) + '</p>';
+  /* Ab drei Personen (28.12.2026): Eine Person rät mit geschlossenen Augen, auf wen die meisten zeigen. Eine bloße Mehrheit gab es in großen Runden fast immer. */
+  const o = M && Array.isArray(r.ora) ? r.ora[r.k] : null;
+  if (o !== null && r.stage === 'judge') return card(head() + q + '<p><b>Hat ' + N(o) + ' eine Person genannt, auf die die meisten zeigen?</b></p><div class="row">' + btn('who', 'Ja, Treffer', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div><p class="muted">Gleichstand vorn? Dann zählt jede dieser Personen. Daneben? Erklärt euch kurz. Das ist der beste Teil.</p>');
+  if (o !== null) return card(head() + howBox('whoM') + q + turnBox(o) + '<p><b>' + N(o) + '</b> rät diesmal: Gerät weitergeben und Augen zu. Lest die Frage laut vor. Auf „Jetzt!“ zeigen alle anderen gleichzeitig auf die Person, die es eher tun würde, und lassen den Finger stehen. Auch auf ' + N(o) + ' oder auf sich selbst zeigen ist erlaubt. Stehen alle Finger, ruft ihr: Fertig! Dann sagt ' + N(o) + ' einen Namen und macht erst danach die Augen auf.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
   if (r.stage === 'judge') return card(head() + q + '<p><b>' + (M ? 'Zeigt die Mehrheit auf dieselbe Person?' : 'Auf dieselbe Person gezeigt?') + '</b></p><div class="row">' + btn('who', 'Ja, einig', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div><p class="muted">Uneinig? Erklärt euch kurz. Das ist der beste Teil.</p>');
   return card(head() + howBox() + q + '<p>Auf „Jetzt!“ zeigt ' + (M ? 'ihr alle' : 'ihr beide') + ' gleichzeitig auf die Person, die es eher tun würde.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
 }
@@ -4695,7 +4929,7 @@ function vScale() {
     '<p>Überleg dir einen Begriff (ein Ding, eine Person, ein Essen, einen Film), der genau an diese Stelle zwischen <b>' + esc(L) + '</b> und <b>' + esc(R) + '</b> gehört. Nur den Begriff sagen, nichts erklären.</p>' +
     '<div class="row">' + btn('sc-hide', 'Verstecken und Begriff sagen', 'pri') + '</div>');
   return card(head() + howBox() + '<p><b>' + N(g) + '</b> sagt jetzt den Begriff. <b>' + OTc(g) + '</b>, ' + (M ? 'schiebt den Regler gemeinsam' : 'schieb den Regler') + ' dahin, wo er hingehört.</p>' +
-    '<div class="poles"><span>' + esc(L) + '</span><span>' + esc(R) + '</span></div><div class="scale"><input type="range" id="guess" min="0" max="100" value="' + r.guess + '" aria-label="Tipp zwischen ' + esc(L) + ' und ' + esc(R) + '"></div>' +
+    '<div class="poles"><span>' + esc(L) + '</span><span>' + esc(R) + '</span></div><div class="scale"><input type="range" id="guess" min="0" max="100" value="' + (+r.guess || 0) + '" aria-label="Tipp zwischen ' + esc(L) + ' und ' + esc(R) + '"></div>' +
     '<p class="muted">Ihr dürft diskutieren. Aber ' + N(g) + ' darf nichts mehr erklären.</p><div class="row">' + btn('sc-lock', 'Tipp abgeben', 'pri') + '</div>');
 }
 function vWords() {
@@ -4759,7 +4993,7 @@ function vChain() {
     '<p>Zum Beispiel: Sonn<b>e</b>, <b>E</b>se<b>l</b>, <b>L</b>ampe. Nach jedem Wort auf „Wort gesagt“ tippen, die Uhr pro Zug wird immer kürzer.</p>' +
     '<p class="muted">Nur Nomen, keine Namen. Wer patzt, verliert: ' + (M ? 'alle anderen bekommen +1.' : 'die andere Person bekommt +2.') + ' <b>' + N(r.g) + '</b> fängt an, mit einem Wort auf „' + last + '“.' + (M ? ' Reihenfolge: ' + listN(seatFrom(r.g).filter(i => !isOut(i))) + '.' : '') + '</p>' +
     '<div class="row">' + btn('ch-start', 'Los', 'pri') + btn('ch-reroll', 'Anderes Startwort') + '</div>');
-  const left = Math.max(0, r.endAt - Date.now());
+  const left = leftOf(r);
   return card(head() + '<p class="muted">Wort ' + (r.n + 1) + ' · Startwort ' + esc(r.word) + '</p>' + turnBox(r.cur) +
     '<p class="count" id="tleft">' + Math.ceil(left / 1000) + '</p><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div>' +
     '<div class="row">' + btn('ch-next', 'Wort gesagt', 'pri') + btn('ch-fail', 'Fehler!') + '</div>');
@@ -4770,7 +5004,7 @@ function vFive() {
   const cur = r.order[r.k], n = '<p class="muted">Aufgabe ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
   if (r.stage === 'ready') return card(head() + howBox() + n + turnBox(cur) + '<p>Sobald du tippst, erscheint die Aufgabe und ' + (secOf(5) === 5 ? 'fünf' : secOf(5)) + ' Sekunden laufen. ' + OTc(cur) + (M ? ' passen' : ' passt') + ' auf.</p><div class="row">' + btn('fv-go', 'Aufgabe zeigen', 'pri') + '</div>');
   const prompt = '<p class="muted">Nenne drei …</p><p class="big">' + esc(r.p) + '</p>';
-  if (r.stage === 'run') { const left = Math.max(0, r.endAt - Date.now()); return card(head() + n + prompt + '<p class="count" id="tleft">' + Math.ceil(left / 1000) + '</p><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><div class="row">' + btn('fv-stop', 'Fertig!', 'pri') + '</div>'); }
+  if (r.stage === 'run') { const left = leftOf(r); return card(head() + n + prompt + '<p class="count" id="tleft">' + Math.ceil(left / 1000) + '</p><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><div class="row">' + btn('fv-stop', 'Fertig!', 'pri') + '</div>'); }
   return card(head() + n + prompt + '<p><b>' + OTc(cur) + '</b>, hat ' + N(cur) + ' rechtzeitig drei passende Dinge genannt?</p><div class="row">' + btn('fv', 'Ja (+1)', 'pri', 1) + btn('fv', 'Nein', '', 0) + '</div>');
 }
 function vDebrief() {
@@ -4823,7 +5057,7 @@ function vFinal() {
     const caps = '<p><b>Wer hinten liegt, darf mehr setzen.</b> Deckel: ' + srt.map(i => N(i) + ' ' + lab(i)).join(', ') + '.</p>';
     return '<section class="intro"><h1>Großes Finale</h1><p class="lead">' + status + '</p></section>' +
       card('<h2>Zwischenstand</h2>' + board(i => '<span class="cap">darf bis ' + lab(i) + ' setzen</span>') + caps + '<p class="muted">Die Teamkasse ist schon ausgezahlt. ' + (S.pot && S.pot.rest ? S.pot.rest + ' Wir-Punkte blieben im Teamtitel.' : '') + '</p>') +
-      card('<h2>Kennst du mich?</h2><ol class="how">' +
+      card('<h2>So läuft das Finale</h2><ol class="how">' +
         '<li><span><b>Erst der Einsatz:</b> Jede Person setzt geheim. Je weiter hinten du liegst, desto höher ist dein Deckel: ab ' + FIN_CMIN + ' für die Führung, bis ' + FIN_CMAX + ' ganz hinten. Die Fragen siehst du erst, wenn dein Einsatz feststeht.</span></li>' +
         '<li><span><b>' + QW[f.qs.length] + ' Fragen:</b> ' + eoText(f.qs.length) + ' und eine extrem schwere Bonusfrage mit vier Antworten. Du wählst für dich und tippst, was ' + (M ? 'deine Zielperson' : 'die andere Person') + ' für sich gewählt hat.</span></li>' +
         '<li><span><b>Auflösung:</b> Richtig getippt gewinnt den Einsatz, falsch getippt kostet ihn. <b>Bonusfrage: Treffer bringt das Doppelte, ein Fehler kostet nur einfach.</b> Jeder Treffer bringt außerdem einen Wir-Punkt. Nach jeder Frage ist Einspruch möglich.</span></li></ol>' +
@@ -4895,8 +5129,8 @@ function vEnd() {
     /* Abspann: nur der Primärknopf, direkt unter der Rangliste (Prüfer 24.12.: unten war er bei 8 Personen 8 Bildschirmhöhen tief).
        Feedback 24.12.: kein Auto-Start mehr, die Endkarte bleibt stehen, bis jemand den Knopf drückt (Balken .end-fuse wird nicht mehr gezeichnet). */
     '<div class="row end-row">' + btn('end-credits', S.credits ? 'Abspann nochmal ▶' : 'Abspann ansehen ▶', 'pri end-go') + '</div>' +
-    (typeof endExtra === 'function' ? endExtra() : '') +
-    card('<h2>Euer Team: ' + tt + '</h2><p class="big">' + S.team + (R ? ' Wir-Aura' : ' Wir-Punkte') + '</p><div class="meter"><i style="width:' + pct + '%"></i></div><p class="muted">' + pct + ' Prozent der möglichen Punkte in den gemeinsamen Runden und im Finale.' + (S.pot ? ' Davon ' + (S.pot.W - S.pot.rest) + ' vor dem Finale aus der Teamkasse ausgezahlt.' : '') + '</p>') +
+    (typeof endExtra === 'function' ? endExtra() : '') + (typeof endTitlesCard === 'function' ? endTitlesCard() : '') +
+    card('<h2>Euer Team: ' + tt + '</h2><p class="big">' + (+S.team || 0) + (R ? ' Wir-Aura' : ' Wir-Punkte') + '</p><div class="meter"><i style="width:' + pct + '%"></i></div><p class="muted">' + pct + ' Prozent der möglichen Punkte in den gemeinsamen Runden und im Finale.' + (S.pot ? ' Davon ' + (S.pot.W - S.pot.rest) + ' vor dem Finale aus der Teamkasse ausgezahlt.' : '') + '</p>') +
     (perks ? card('<h2>Auszeichnungen</h2><div class="perks">' + perks + '</div>') : '') +
     (S.mlog.length ? card('<h2>Die Missionen</h2><ul class="mlist">' + S.mlog.map(x => '<li>' + av(x.k, 26) + '<span><b>' + N(x.k) + ':</b> ' + mtext(x.text, x.o) + '</span><em class="st-' + x.st + '">' + lab[x.st] + '</em></li>').join('') + '</ul>') : '') +
     (S.rlog.length ? card('<h2>Die Rollen</h2><ul class="mlist">' + S.rlog.map(x => '<li>' + av(x.k, 26) + '<span><b>' + N(x.k) + ':</b> ' + mtext(x.text, x.o) + '</span><em class="st-' + (rst(x) === 'durchschaut' ? 'aufgeflogen' : rst(x)) + '">' + rlab[rst(x)] + '</em></li>').join('') + '</ul>') : '') +
@@ -4923,17 +5157,17 @@ function vRules() {
     '<li><b>Einspruch und Duell:</b> Wertung korrigieren, Hände hoch, bei knapper Sache ein Minispiel.</li>' +
     '<li><b>Glücksrad:</b> einmal pro Person ruft die Zentrale an.</li>' +
     '<li><b>Serien:</b> Warm, Heiß, Kocht, Delivert. Ruhm, keine Punkte.</li></ul></div>' +
-    '<h3>Länge</h3><p>Kurz hat zwei Akte, Normal drei, Lang vier. Ab acht Personen hat Kurz nur einen Akt, weil dann schon das Verteilen, das Raten und das Finale länger dauern.</p>' +
+    '<h3>Länge</h3><p>Kurz hat einen Akt, Normal zwei bis drei, Lang drei bis vier. Je mehr ihr seid, desto eher wird gekürzt, weil dann schon das Verteilen, das Raten und das Finale länger dauern.</p>' +
     '<h3>Agenten</h3><p>Am Start wählt jede Person ihren Agenten, zum Beispiel Agentin Sonnenschein, Agent Sumo, Agent Wheelie oder Grinsolini Zehennini. Tippt dazu auf das Bild.</p>' +
     '<h3>Sitzplan</h3><p>Ab drei Personen könnt ihr am Start zeigen, wer wo sitzt. Das Gerät geht dann von Platz zu Platz. Wer wie oft drankommt, ändert sich dadurch nicht. Umgesetzt? Im Menü könnt ihr den Plan jederzeit ändern.</p>' +
-    '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
+    '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Deep Talk, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
     '<h3>Zwei Spiele gleichzeitig</h3><ul><li><b>Zusammen:</b> In manchen Runden sammelt ihr Wir-Punkte als Team. Sie landen in der Teamkasse.</li><li><b>Gegeneinander:</b> In anderen Runden und mit den geheimen Extras sammelt jede Person Agentenpunkte.</li></ul>' +
     '<h3>Geheime Missionen und Rollen</h3><p><b>Mach es wirklich. Aber so, dass es keiner merkt.</b> Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>' +
     '<ul><li><b>Wer bekommt was?</b> In kleinen Runden hat jede Person pro Akt Mission und Rolle. Je mehr ihr seid und je kürzer das Spiel, desto weniger: Dann gibt es nur eins von beiden, oder die Zentrale lost aus, wer einen Auftrag bekommt.</li><li><b>Mission:</b> Du bekommst heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
     '<li><b>Rolle:</b> Du bekommst heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
     '<h3>Geheimakte und Verdacht</h3><ul><li><b>Geheimakte:</b> Oben antippen, Namen wählen, gedrückt halten. So siehst du deine Mission und Rolle jederzeit nochmal.</li><li><b>Verdacht!</b> Tipp oben auf „Verdacht!“, wähle, wer wen verdächtigt, und tipp ein, was du für die Mission, die Rolle oder beides hältst. Die verdächtigte Person prüft. Jeder richtige Tipp: +2 für dich, die Sache fliegt auf. Jeder falsche: +1 für die verdächtigte Person. Zwei Verdachte pro Person und Akt.</li></ul>' +
-    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen. Es kommen Begriffe und Promis, die jeder kennt.</li></ul>' +
-    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter. In großen Runden wird bei „Drei in Fünf“ und „Fragen-Imposter“ ausgelost, wer mitspielt.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
+    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde. Ab drei Personen rät eine Person mit geschlossenen Augen, auf wen die meisten zeigen.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen. Es kommen Begriffe und Promis, die jeder kennt.</li></ul>' +
+    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter. In großen Runden wird bei „Drei in Fünf“ und „Fragen-Imposter“ ausgelost, wer mitspielt.</li><li><b>Wie gut kennst du mich?</b> Reihum 15 Sekunden für eine Frage über die nächste Person. Die sagt, ob es stimmt. +1 pro richtiger Antwort. In großen Runden werden sechs Personen ausgelost.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
     '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
     '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
     '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
@@ -4950,6 +5184,7 @@ function vRules() {
     '</div><div class="row">' + backBtn('rules-x') + btn('rules-x', 'Verstanden', 'pri') + '</div>') + '</div>';
 }
 function vMenu() {
+  if (S.menu === 'reset') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Neue Einstellungen">' + card('<h2>Neue Einstellungen?</h2><p>Die Partie ist dann beendet. Endstand und Poster sind danach weg.</p><div class="row">' + backBtn('again-no') + btn('reset-yes', 'Ja, weiter', 'pri') + '</div>') + '</div>';
   if (S.menu === 'again') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Nochmal spielen">' + card('<h2>Nochmal spielen?</h2><p>Gleiche Runde, neue Partie. Endstand und Poster sind danach weg.</p><div class="row">' + backBtn('again-no') + btn('again-yes', 'Ja, nochmal', 'pri') + '</div>') + '</div>';
   if (S.menu === 'confirm') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spiel beenden">' + card('<h2>Spiel beenden?</h2><p>Der aktuelle Spielstand geht verloren.</p><div class="row">' + backBtn('quit-no') + btn('quit-yes', 'Ja, beenden', 'pri') + '</div>') + '</div>';
   const diffs = optDiffs();
@@ -5007,11 +5242,15 @@ function view() {
   if (S.phase === 'actintro') return vActIntro();
   if (S.phase === 'debrief') return vDebrief();
   if (S.phase === 'final') return vFinal();
-  return {sync: vSync, who: vWho, scale: vScale, taboo: vWords, panto: vWords, back: vBack, lie: vLie, laugh: vLaugh, chain: vChain, five: vFive, impo: vImpo, stirn: vStirn, sell: vSell}[S.r.t]();
+  return {sync: vSync, who: vWho, scale: vScale, taboo: vWords, panto: vWords, back: vBack, lie: vLie, laugh: vLaugh, chain: vChain, five: vFive, impo: vImpo, stirn: vStirn, sell: vSell, kenn: vKenn}[S.r.t]();
 }
+/* render() ist die Hülle mit Rettung (92-schutz.js): Lässt sich ein Bildschirm nicht zeichnen, kommt eine Rettungskarte statt einer weißen Seite. */
 function render() {
+  try { renderRaw(); } catch (e) { rescue('render', e); }
+}
+function renderRaw() {
   animNow = !!fx;
-  let h = REG.full.has(S.phase) ? REG.view[S.phase]() : S.phase === 'start' ? '<div class="stw">' + vStart() + '</div>' : (S.phase === 'end' ? '<div class="endw">' + vEnd() + '</div>' : '<div class="gw">' + vTop() + '<main>' + view() + '</main></div>');
+  let h = REG.full.has(S.phase) ? REG.view[S.phase]() : S.phase === 'start' ? '<div class="stw s' + (S.step === 2 ? 2 : 1) + '">' + vStart() + '</div>' : (S.phase === 'end' ? '<div class="endw">' + vEnd() + '</div>' : '<div class="gw">' + vTop() + '<main>' + view() + '</main></div>');
   if (S.phase === 'start' && S.pick !== null && S.pick !== undefined) h += vPick();
   if (S.phase !== 'start' && S.menu) h += vMenu();
   if (S.rules) h += vRules();
@@ -5026,9 +5265,18 @@ function render() {
   save();
   if (fx) { const f = fx; fx = null; runFx(f); }
 }
+/* Die Rundenuhr steht, solange niemand spielen kann: Handy gesperrt, Anruf, anderer Tab, Menü oder Regeln offen.
+   Die Restzeit liegt dann in r.rest und im Spielstand, nach der Rückkehr läuft die Uhr mit ihr weiter. */
+const clockHeld = () => document.hidden || !!S.menu || !!S.rules || !!S.seatEdit || (typeof fsHelp !== 'undefined' && fsHelp) || tabLock;
+function clockHold() { const r = S && S.r; if (S && S.phase === 'round' && r && r.stage === 'run' && r.rest === undefined && typeof r.endAt === 'number') r.rest = Math.max(0, r.endAt - Date.now()); }
+/* Hier wird nicht gespeichert: Eine Seite, die gerade verlassen wird, darf der neu geladenen nicht dazwischenschreiben. Nach dem Neuladen steht die Runde ohnehin auf ihrer Startkarte. */
+document.addEventListener('visibilitychange', () => { if (document.hidden) clockHold(); });
+window.addEventListener('pagehide', () => { leaving = true; clockHold(); });
 function onTick() {
   const r = S.r;
   if (!(S.phase === 'round' && r && r.stage === 'run')) return;
+  if (clockHeld()) { clockHold(); return; }
+  if (r.rest !== undefined) { r.endAt = Date.now() + r.rest; delete r.rest; }
   const now = Date.now(), left = Math.max(0, r.endAt - now), sec = Math.ceil(left / 1000);
   const el = document.getElementById('tleft'), bar = document.getElementById('tbar');
   if (el) el.textContent = sec;
@@ -5037,9 +5285,10 @@ function onTick() {
   const hot = sec <= (r.t === 'chain' ? 3 : 5) && sec > 0;
   if (bar && bar.parentElement) bar.parentElement.classList.toggle('hot', hot);
   if (el) el.classList.toggle('hot', hot);
-  if (hot && sec !== lastSec) { lastSec = sec; if (typeof heartbeat === 'function') heartbeat(); else beep(760, .06); }
+  if (hot && sec !== lastSec) { lastSec = sec; try { if (typeof heartbeat === 'function') heartbeat(); else beep(760, .06); } catch (e) { /* ohne Ton */ } }
   emit('tick', r, left);
-  if (left <= 0) { if (typeof buzzer === 'function') buzzer(); timeUp(); render(); }
+  /* Der Ton darf den Ablauf nie aufhalten (Browser ohne Web Audio). Nach dem Kartenwechsel 0,6 s Tipp-Sperre: Ein Tipp in letzter Sekunde trifft sonst die neue Karte. */
+  if (left <= 0) { try { if (typeof buzzer === 'function') buzzer(); } catch (e) { /* ohne Ton */ } tapLock(600); timeUp(); render(); }
 }
 
 /* Vollbild auf allen Geräten: am PC ein schwebender Knopf oben rechts, auf Handy, Tablet und in kleinen Fenstern ein Knopf auf der
@@ -5180,7 +5429,7 @@ hook('boot', () => {
 });
 /* Würfeln beim Eintritt in die Rad-Phase: Feld, Unterwahl, Tauschpartner, Landeversatz, Drehdauer. Alles aus dem Seed, nichts aus Math.random. */
 function wheelRoll(k) {
-  const rng = wRng((S.wheel.seed || 1) + k * 1000003 + S.ri * 7919), R = n => Math.floor(rng() * n);
+  const rng = wRng((S.wheel.seed || 1) + k * 1000003)   /* nicht von der Runde abhängig: Wandert das Rad in eine spätere Pause, bleibt das Feld dasselbe */, R = n => Math.floor(rng() * n);
   const f = R(WHEEL_FIELDS.length), F = wField(f);
   let sub = null, part = null;
   if (F.id === 'perk') sub = S.addons && S.addons.mis && R(2) ? 'dbl' : 'boost';
@@ -5446,6 +5695,8 @@ hook('rendered', () => {
 function wheelTimerOff() { if (wTimer) { clearInterval(wTimer); wTimer = null; } }
 function wheelTimerOn() {
   wheelTimerOff();
+  /* Schon abgelaufen (jedes Neuzeichnen ruft hierher): nur anzeigen, kein zweiter Schlusston. */
+  { const w = S.w, el = document.getElementById('wt-left'); if (w && w.endAt && el && w.endAt <= Date.now()) { el.textContent = 0; const bar = document.getElementById('wt-bar'), box = el.closest('.wh-timer'); if (bar) bar.style.width = '0%'; if (box) box.classList.add('over'); return; } }
   let lastS = -1;
   const f = () => {
     const w = S.w, el = document.getElementById('wt-left'), bar = document.getElementById('wt-bar');
@@ -5588,8 +5839,8 @@ const DU_G = {
     how: ['Jeder Tipp zieht den Knoten ein Stück zu dir.', 'Zieh ihn über deine gestrichelte Linie.', 'Nach {s} Sekunden gewinnt, wer den Knoten auf seiner Seite hat.']},
   swipe: {name: 'Wisch-Duell', one: 'Pfeile zeigen Richtungen. {s} Sekunden mitwischen, mehr richtige gewinnt.', dur: 8, sim: true, unit: 'richtig', dec: 0,
     how: ['In deiner Hälfte zeigt ein Pfeil in eine Richtung.', 'Wisch genau in diese Richtung, dann kommt der nächste Pfeil.', '{s} Sekunden: Mehr richtige Wischer gewinnen.']},
-  stop: {name: 'Stoppuhr', one: 'Halten und bei genau 5,00 Sekunden loslassen. Ohne Uhr. Näher dran gewinnt.', dur: 8, sim: false, unit: 's daneben', dec: 2, low: true,
-    how: ['Drück auf den Knopf und halte ihn.', 'Lass genau bei 5,00 Sekunden los, ohne Uhr, nur nach Gefühl.', 'Wer näher dran ist, gewinnt.']},
+  stop: {name: 'Stoppuhr', one: 'Halten und bei genau {t} Sekunden loslassen. Ohne Uhr. Näher dran gewinnt.', dur: 8, lbl: 'ein Versuch pro Person', sim: false, unit: 's daneben', dec: 2, low: true, show: 'time',
+    how: ['Drück auf den Knopf und halte ihn.', 'Lass genau bei {t} Sekunden los, ohne Uhr, nur nach Gefühl.', 'Wer näher dran ist, gewinnt.']},
   nums: {name: 'Zahlenjagd', one: 'Tipp 1 bis 9 in der richtigen Reihenfolge an. Schneller gewinnt.', dur: 10, sim: false, unit: 's', dec: 2, low: true,
     how: ['Neun Zahlen liegen durcheinander.', 'Tipp 1, 2, 3 … bis 9 der Reihe nach an.', 'Falsche Zahl kostet eine halbe Sekunde; schneller gewinnt.']},
   memory: {name: 'Merk dich', one: 'Eine Farbfolge aufleuchten sehen und nachtippen. Längere Folge gewinnt.', dur: 10, lbl: '{s} s je Folge', sim: false, unit: 'Farben', dec: 0,
@@ -5602,12 +5853,23 @@ const duHasRunner = () => typeof Runner === 'object' && !!Runner && typeof Runne
 const duOpt = () => (S && S.opt) || {};
 const duDur = g => Math.round(g.dur * (duOpt().slowT ? 1.5 : 1));
 const duMs = g => duDur(g) * 1000;
-const duTxt = (t, g) => t.replace(/\{s\}/g, duDur(g));
+/* Stoppuhr: Zielzeit je Duell aus dem Seed (3 bis 8 Sekunden), für beide Seiten gleich. */
+const DU_STOP_MIN = .5;
+const duStopT = () => S && S.duel ? [5, 3, 7, 4, 6, 8][Math.abs(S.duel.seed || 0) % 6] : 5;
+const duTxt = (t, g) => t.replace(/\{s\}/g, duDur(g)).replace(/\{t\}/g, duStopT() + ',00');
 /* Kleiner Zufallsgenerator mit festem Startwert: nach Zurück fällt alles gleich aus. */
 function duRng(seed) { let t = (seed >>> 0) || 1; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
 function duShuffle(a, rng) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const duNum = (v, dec) => (dec ? (+v).toFixed(dec) : String(Math.round(+v))).replace('.', ',');
-const duSideName = s => 'Seite ' + s.toUpperCase();
+/* Nach einem Seitentausch behalten die Seiten ihren Namen: Getauscht werden nur Hälfte und Reihenfolge. */
+const duSideName = s => 'Seite ' + (S && S.duel && S.duel.flip ? (s === 'a' ? 'B' : 'A') : s.toUpperCase());
+function duSwap(d) {
+  [d.a, d.b] = [d.b, d.a]; [d.la, d.lb] = [d.lb, d.la];
+  d.champ = {a: d.champ.b, b: d.champ.a}; d.rev = {a: d.rev.b, b: d.rev.a};
+  const r = d.result;
+  if (r) { [r.a, r.b] = [r.b, r.a]; [r.ta, r.tb] = [r.tb, r.ta]; if (r.winner) r.winner = r.winner === 'a' ? 'b' : 'a'; }
+  d.flip = !d.flip;
+}
 const duClaim = s => esc(S.duel ? (s === 'a' ? S.duel.la : S.duel.lb) || '' : '');
 /* Champion je Seite aus dem Seed auslosen (nur Seiten mit mehr als einer Person; eine Person ist automatisch Champion). */
 function duDraw(a, b, seed) {
@@ -5640,8 +5902,21 @@ function startDuel(o) {
   }
   S.duel = {a, b, la: String(o.la || 'Korrektur'), lb: String(o.lb || 'Bleibt so'), title: o.title || 'Duell!', why: o.why || '', ret: o.ret === undefined ? null : o.ret,
     back: {phase: S.phase, modal: S.modal || null}, stage: 'intro', champ, rev, picker,
-    offer, game: null, seed, turn: null, sc: null, result: null};
+    offer, game: null, seed, turn: null, sc: null, result: null, ck: String(o.ck || '')};
+  /* Dieses Duell wurde schon gespielt (Zurück und derselbe Weg noch einmal): Das Ergebnis steht, es geht dort weiter. */
+  const e = S.duDone && S.duDone[duKeyOf(S)];
+  if (e && DU_G[e.game]) { const d = S.duel; if (e.flip) duSwap(d); d.game = e.game; d.rev = {a: true, b: true}; d.sc = e.sc ? JSON.parse(JSON.stringify(e.sc)) : null;
+    /* Einspruch-Duell: Es gilt der Vorschlag, um den gespielt wurde, nicht ein nachträglich geänderter. */
+    if (e.obj && S.obj && S.obj.pend) { try { const c = JSON.parse(e.obj); S.obj.pend.src = c.src; S.obj.pend.prop = c.prop; } catch (x) { /* bleibt */ } }
+    if (e.result) { d.result = JSON.parse(JSON.stringify(e.result)); d.turn = e.turn === undefined ? null : e.turn; d.stage = 'result'; } else { d.turn = 'a'; d.stage = 'pass'; } }
   S.phase = 'duel'; S.modal = null;
+}
+/* Gespielte Duelle merken, außerhalb der Zurück-Schritte. Schlüssel: Seed, Zahl der schon beendeten Duelle und beide Seiten. */
+const duKeyOf = st => { const d = st.duel, a = d.flip ? d.b : d.a, b = d.flip ? d.a : d.b; return d.seed + '/' + (st.duN || 0) + '/' + a.join(',') + '/' + b.join(',') + '/' + (d.ck || ''); };
+function duSkip(x) {
+  if (!x || x.phase !== 'duel' || !x.duel || !Array.isArray(x.duel.a) || !Array.isArray(x.duel.b) || !S || !S.duDone) return false;
+  const e = S.duDone[duKeyOf(x)];
+  return !!e && x.duel.stage !== (e.result ? 'result' : 'pass');
 }
 /* Welche Seiten brauchen noch ihre Auslosungs-Show? Größere Seite zuerst. */
 function duNeedChamp() { const d = S.duel; return ['a', 'b'].filter(s => d[s].length > 1 && !d.rev[s]).sort((x, y) => d[y].length - d[x].length); }
@@ -5658,13 +5933,15 @@ function duAdvance() {
   if (!DU_G[d.game] || (d.game === 'sprint' && !duHasRunner())) d.game = d.offer.find(x => DU_G[x] && (x !== 'sprint' || duHasRunner())) || 'tap';
   d.stage = 'how';
 }
-function duWinner() { const d = S.duel, r = d.result || {}; return r.winner || (d.seed % 2 ? 'a' : 'b'); }
+/* Die Münze hängt an der ursprünglichen Zuordnung, damit Karte und Wertung nach einem Seitentausch dieselbe Person meinen. */
+function duWinner() { const d = S.duel, r = d.result || {}; if (r.winner) return r.winner; const c = d.seed % 2 ? 'a' : 'b'; return d.flip ? (c === 'a' ? 'b' : 'a') : c; }
 function duFinish() {
   /* „Kein Bock, Münze entscheidet“: niemand hat gespielt, also kein Champion → der Kern wertet es als Münze (keine Duell-Punkte). */
+  if (S.duel.flip) duSwap(S.duel);   /* zurück in die ursprüngliche Zuordnung: Der Kern kennt Seite a als die Korrektur */
   const d = S.duel, side = duWinner(), champ = (d.result && d.result.coin) || d.champ[side] === null || d.champ[side] === undefined ? null : d.champ[side];
   const info = {a: d.a, b: d.b, la: d.la, lb: d.lb, title: d.title, why: d.why, ret: d.ret, back: d.back, game: d.game, result: d.result, champ: d.champ, loser: side === 'a' ? 'b' : 'a'};
   if (typeof chron === 'function') chron({t: 'duel', a: d.a, b: d.b, la: d.la, lb: d.lb, game: d.game || null, winner: side, champ, coin: !!(d.result && d.result.coin), title: d.title});
-  S.duel = null;
+  S.duel = null; S.duN = (S.duN || 0) + 1;
   if (typeof onDuelResult === 'function') { onDuelResult(side, champ, info); return; }
   S.phase = d.back.phase; S.modal = d.back.modal;
   fx = {snd: fanfare, buzz: [40, 60, 90], toast: [duSideName(side) + ' gewinnt', champ !== null ? N(champ) + ' hat das Duell entschieden.' : 'Die Münze hat entschieden.']};
@@ -5676,17 +5953,20 @@ onAct('duel-pick', v => { const d = S.duel; if (!d) return; if (d.offer.includes
 onAct('duel-go', () => {
   const d = S.duel; if (!d || !DU_G[d.game]) return;
   d.turn = DU_G[d.game].sim ? null : 'a'; d.sc = null;
-  countdown(() => { if (S.duel && S.phase === 'duel' && S.duel.stage === 'how') S.duel.stage = 'play'; render(); });
+  countdown(() => { if (S.duel && S.phase === 'duel' && S.duel.stage === 'how' && !document.hidden) S.duel.stage = 'play'; render(); });
   return false;
 });
 onAct('duel-pass', () => {
   const d = S.duel; if (!d) return;
   d.turn = 'b';
-  countdown(() => { if (S.duel && S.phase === 'duel' && S.duel.stage === 'pass') S.duel.stage = 'play'; render(); });
+  countdown(() => { if (S.duel && S.phase === 'duel' && S.duel.stage === 'pass' && !document.hidden) S.duel.stage = 'play'; render(); });
   return false;
 });
+/* Seiten tauschen: bei gleichzeitigen Spielen die Hälften, bei Spielen nacheinander die Reihenfolge. Nur vor dem Start. */
+onAct('duel-flip', () => { const d = S.duel; if (!d || d.stage !== 'how' || d.sc) return false; duSwap(d); beep(660, .06); buzz(20); }, {nosnap: true});
 onAct('duel-coin', () => { const d = S.duel; if (!d) return; d.result = {coin: true, winner: null, a: null, b: null, nobar: true}; d.turn = null; d.stage = 'result'; beep(660, .1); buzz(30); });
-onAct('duel-done', () => { if (S.duel) duFinish(); });
+/* Ohne eigenen Zurück-Schritt: Zurück nach einem Duell führt direkt vor das Duell (oder vor den Einspruch), nicht im Kreis über die Ergebniskarte. */
+onAct('duel-done', () => { if (S.duel) duFinish(); }, {nosnap: true});
 
 /* ---------- Farben: Zone = Agentenfarbe des Champions, bei zu ähnlichen Farben Magenta gegen Cyan ---------- */
 function duHex(c) { const m = /^#([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -5743,9 +6023,10 @@ function duHow() {
     '<div class="du-prev seq"><div class="pv a" style="--c:' + C.a + '"><small>1.</small>' + who(ca, 'a') + '</div><div class="pv b" style="--c:' + C.b + '"><small>2.</small>' + who(cb, 'b') + '</div></div>' +
     '<p>Erst <b>' + A + '</b>, dann <b>' + B + '</b>: gleiche Aufgabe, gleiche Zeit, dazwischen wird das Gerät weitergegeben.</p><p class="muted">Am PC: ' + (d.game === 'nums' ? 'Zifferntasten oder Maus' : d.game === 'memory' ? 'Tasten 1 bis 4 oder Maus' : 'Leertaste oder Maus') + '.</p>';
   return '<p class="du-kicker">' + (g.sim ? 'Gleichzeitig' : 'Nacheinander') + ' · ' + (g.lbl ? duTxt(g.lbl, g) : duDur(g) + ' s' + (g.sim ? '' : ' pro Person')) + '</p><h2>' + g.name + '</h2><ol class="how">' + g.how.map(x => '<li>' + duTxt(x, g) + '</li>').join('') + '</ol>' + ctrl +
-    '<div class="row">' + btn('duel-go', g.sim ? 'Countdown starten' : A + ' startet', 'pri') + '</div>' + duCoinBtn();
+    '<div class="row">' + btn('duel-go', g.sim ? 'Countdown starten' : A + ' startet', 'pri') + '</div>' +
+    '<div class="row">' + btn('duel-flip', g.sim ? '⇄ Seiten tauschen' : '⇄ Reihenfolge tauschen') + '</div>' + duCoinBtn();
 }
-const duScoreTxt = (sc, g) => sc && typeof sc.v === 'number' && isFinite(sc.v) ? duNum(sc.v, g.dec) + ' ' + g.unit + (sc.t ? ' (' + esc(sc.t) + ')' : '') : esc(sc && sc.t || '—');
+const duScoreTxt = (sc, g) => sc && typeof sc.v === 'number' && isFinite(sc.v) ? (g.show === 'time' && sc.t ? esc(sc.t) + ' (' + duNum(sc.v, g.dec) + ' ' + g.unit + ')' : duNum(sc.v, g.dec) + ' ' + g.unit + (sc.t ? ' (' + esc(sc.t) + ')' : '')) : esc(sc && sc.t || '—');
 function duPass() {
   const d = S.duel, g = DU_G[d.game], kb = d.champ.b, ka = d.champ.a;
   return '<div class="pav">' + (kb === null ? '' : av(kb, 96)) + '</div><h2>Gib das Gerät an ' + (kb === null ? duSideName('b') : N(kb)) + '</h2>' +
@@ -5763,6 +6044,11 @@ function duResult() {
   const face = s => d.champ[s] !== null ? av(d.champ[s], 70) : '<b>' + s.toUpperCase() + '</b>';
   const box = s => {
     const v = r[s], t = r['t' + s], isN = typeof v === 'number' && isFinite(v);
+    /* Stoppuhr: groß die gehaltene Zeit, klein der Abstand zum Ziel. Vorher stand der Abstand groß da und las sich wie die Zeit. */
+    const held = g && g.show === 'time' && isN && t ? parseFloat(String(t).replace(',', '.')) : NaN;
+    if (isFinite(held)) return '<div class="du-sc s' + s + (s === w && r.winner ? ' win' : '') + '"><div class="du-avs">' + (d.champ[s] !== null ? av(d.champ[s], 40) : d[s].map(k => av(k, 28)).join('')) + '</div><span class="du-nm">' + (d.champ[s] !== null ? N(d.champ[s]) : duSideName(s)) + '</span>' +
+      '<b class="n" data-du-n="' + held + '" data-dec="2">' + duNum(held, 2) + '</b><span class="u">' + duNum(v, 2) + ' s daneben</span>' +
+      (!r.nobar ? '<div class="du-bar"><i style="--w:' + duBarW(s) + '%"></i></div>' : '') + '</div>';
     return '<div class="du-sc s' + s + (s === w && r.winner ? ' win' : '') + '"><div class="du-avs">' + (d.champ[s] !== null ? av(d.champ[s], 40) : d[s].map(k => av(k, 28)).join('')) + '</div><span class="du-nm">' + (d.champ[s] !== null ? N(d.champ[s]) : duSideName(s)) + '</span>' +
       (isN ? '<b class="n" data-du-n="' + v + '" data-dec="' + (g ? g.dec : 0) + '">' + duNum(v, g ? g.dec : 0) + '</b><span class="u">' + (r.unit || (g ? g.unit : '')) + (t ? ' · ' + esc(t) : '') + '</span>' : '<b class="n t">' + esc(t || '—') + '</b>') +
       (!r.nobar && isN ? '<div class="du-bar"><i style="--w:' + duBarW(s) + '%"></i></div>' : '') + '</div>';
@@ -5772,7 +6058,7 @@ function duResult() {
   const win = '<div class="du-win">' + (ck !== null ? '<div class="pav">' + av(ck, 96) + '</div>' : '') + '<p class="big">' + duSideName(w) + ' gewinnt!</p>' +
     '<p>' + (ck !== null && d[w].length > 1 ? N(ck) + ' holt den Sieg für ' + listN(d[w]) + '. ' : ck !== null ? N(ck) + ' gewinnt das Duell. ' : '') + 'Es gilt: „' + duClaim(w) + '“.</p></div>';
   const after = r.coin ? '<p class="muted du-after">Ohne Spiel keine Duell-Punkte.</p>' : '<p class="muted du-after">' + (ck !== null ? N(ck) + ': +1 als Duell-Sieger. ' : '') + (d[l].length ? listN(d[l]) + ': ' + (d[l].length > 1 ? 'je ' : '') + '−1.' : '') + '</p>';
-  return '<div class="du-res anim' + (byCoin ? ' bycoin' : '') + '" id="du-res">' + (g && !r.coin ? '<p class="du-kicker">' + g.name + '</p>' : '') + score + coin + win + after + '<div class="row">' + btn('duel-done', 'Weiter', 'pri') + '</div></div>';
+  return '<div class="du-res anim' + (byCoin ? ' bycoin' : '') + '" id="du-res">' + (g && !r.coin ? '<p class="du-kicker">' + g.name + (g.show === 'time' ? ' · Ziel ' + duStopT() + ',00 Sekunden' : '') + '</p>' : '') + score + coin + win + after + '<div class="row">' + btn('duel-done', 'Weiter', 'pri') + '</div></div>';
 }
 /* Show-Timer (Roulette, Ergebnis) sauber stoppen, bei jedem Zeichnen. */
 function duStop() { duShow.timers.forEach(t => clearTimeout(t)); duShow.timers = []; }
@@ -5789,7 +6075,7 @@ function duShowRoulette() {
       duStop();
       items.forEach((x, i) => { x.classList.toggle('on', i === idx); x.classList.toggle('out', i !== idx); });
       box.classList.add('done');
-      if (nameEl) nameEl.textContent = (isFinite(champ) ? N(champ) : 'Jemand') + ' tritt an!';
+      if (nameEl) nameEl.textContent = (isFinite(champ) ? rawN(champ) : 'Jemand') + ' tritt an!';
       beep(990, .14); buzz([40, 30, 60]);
     } finally { if (nextBtn) nextBtn.disabled = false; }
   };
@@ -5873,7 +6159,7 @@ function duInput(el, h) {
   window.addEventListener('keydown', D.key); window.addEventListener('keyup', D.keyUp);
   /* Safari: Pinch-Zoom mit zwei Daumen unterbinden. Fenster verliert den Fokus: gehaltene Finger und Tasten gelten als losgelassen. */
   D.gest = e => e.preventDefault();
-  D.blur = () => { if (!D || D.done) return; const open = [...D.ptr.entries()]; D.ptr.clear(); open.forEach(([id, p]) => { if (h.up) h.up(p.z, {clientX: p.x, clientY: p.y, timeStamp: performance.now(), pointerId: id}, p); }); if (h.keyup) h.keyup('space', {code: 'Space', key: ' '}); };
+  D.blur = () => { if (!D || D.done) return; const open = [...D.ptr.entries()]; D.ptr.clear(); open.forEach(([id, p]) => { if (h.up) h.up(p.z, {clientX: p.x, clientY: p.y, timeStamp: performance.now(), pointerId: id, cancel: true}, p); }); if (h.keyup) h.keyup('space', {code: 'Space', key: ' ', cancel: true}); };
   document.addEventListener('gesturestart', D.gest); window.addEventListener('blur', D.blur);
 }
 /* Hartes Ende für jedes Spiel. show: Balken und Sekunden sichtbar, Ticks in den letzten drei Sekunden.
@@ -5914,6 +6200,8 @@ function duGameDone(r) {
   if (g.sim) { d.result = duJudge(r, g); d.stage = 'result'; }
   else if (d.turn === 'a') { d.sc = {a: r}; d.stage = 'pass'; }
   else { const A = d.sc && d.sc.a || {}; d.result = duJudge({a: A.v, b: r.v, ta: A.t, tb: r.t}, g); d.stage = 'result'; }
+  (S.duDone = S.duDone || {})[duKeyOf(S)] = {game: d.game, turn: d.turn, sc: d.sc ? JSON.parse(JSON.stringify(d.sc)) : null, result: d.result ? JSON.parse(JSON.stringify(d.result)) : null, flip: !!d.flip,
+    obj: d.ret && d.ret.kind === 'obj' && S.obj && S.obj.pend ? JSON.stringify({src: S.obj.pend.src, prop: S.obj.pend.prop}) : null};
   render();
 }
 function duJudge(r, g) {
@@ -5994,7 +6282,7 @@ const DU_GAMES = {
   }},
   swipe: {mount(el, c) {
     const g = DU_G.swipe, rng = duRng(S.duel.seed + 7), DIRS = ['up', 'right', 'down', 'left'], seq = Array.from({length: 80}, () => DIRS[Math.floor(rng() * 4)]);
-    const idx = {a: 0, b: 0}, cnt = {a: 0, b: 0}, flipB = !matchMedia(DU_LAND).matches;
+    const idx = {a: 0, b: 0}, cnt = {a: 0, b: 0};
     el.innerHTML = duZones((z, k) => duWho(k) + '<span class="du-arrow ' + seq[0] + '" id="du-ar-' + z + '">' + DU_ARROW + '</span><b class="du-sm" id="du-n-' + z + '">0</b>');
     const show = z => { const a = document.getElementById('du-ar-' + z); if (a) a.className = 'du-arrow ' + seq[idx[z] % seq.length]; };
     const sw = (z, dir) => {
@@ -6008,7 +6296,7 @@ const DU_GAMES = {
         const ax = Math.abs(dx), ay = Math.abs(dy), dt = (e.timeStamp || performance.now()) - p.t;
         /* Zu kurz, zu schräg, zu langsam oder am Bildschirmrand begonnen (iOS-Zurück-Geste): nicht werten, keine Strafe. */
         if (Math.max(ax, ay) < 28 || dt > 700 || Math.max(ax, ay) < 1.5 * Math.min(ax, ay) || p.x < 20 || p.x > innerWidth - 20) return;
-        if (z === 'b' && flipB) { dx = -dx; dy = -dy; }
+        if (z === 'b' && !matchMedia(DU_LAND).matches) { dx = -dx; dy = -dy; }   /* im Moment des Wischens prüfen: Das Gerät kann gedreht worden sein */
         sw(z, ax > ay ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
       },
       key: k => { const m = duDir(k); if (m) sw(m[0], m[1]); }
@@ -6016,21 +6304,35 @@ const DU_GAMES = {
     duClock(duMs(g), true, () => c.done({a: cnt.a, b: cnt.b}));
   }},
   stop: {mount(el, c) {
-    const g = DU_G.stop;
-    el.innerHTML = duSolo('<div class="du-hold" id="du-hold"><span>Halten</span></div><p class="du-hint2" id="du-m">Drück und halte. Lass bei genau 5,00 s los.</p>');
+    const T = duStopT(), Ts = T + ',00';
+    el.innerHTML = duSolo('<div class="du-hold" id="du-hold"><span>Halten</span></div><p class="du-hint2" id="du-m">Drück und halte. Lass bei genau ' + Ts + ' s los.</p>');
     el.classList.add('noclock');
-    const hold = document.getElementById('du-hold'), m = document.getElementById('du-m'); let t0 = 0;
-    const rel = () => {
+    const hold = document.getElementById('du-hold'), m = document.getElementById('du-m'); let t0 = 0, src = null;
+    /* Harte Obergrenze für das ganze Feld: Wer nur immer wieder kurz antippt, hält das Spiel nicht endlos auf. */
+    const hard = performance.now() + 45000, cap = ms => Math.min(performance.now() + ms, hard);
+    /* Nur der Finger (oder die Taste), der gedrückt hat, darf loslassen: Ein zweiter Finger oder Handballen beendete die Messung früher zu früh.
+       Nimmt das System die Berührung weg (Anruf, Sperren, App-Wechsel), zählt das nicht als Versuch. */
+    const again = msg => { t0 = 0; src = null; if (hold) { hold.classList.remove('on'); hold.firstElementChild.textContent = 'Halten'; } if (m) m.textContent = msg || 'Unterbrochen. Noch einmal: drücken und halten.'; D.endAt = cap(20000); };
+    const rel = (z, e) => {
       if (!t0 || !D || D.done) return;
-      const t = (performance.now() - t0) / 1000; D.done = true;
+      if (e) { if ((e.pointerId !== undefined ? e.pointerId : 'key') !== src) return; if (e.type === 'pointercancel' || e.cancel) return again(); }
+      const t = (performance.now() - t0) / 1000;
+      /* Ein kurzes Antippen (Trackpad-Tipp, Mausklick, Finger abgerutscht) ist kein Versuch: Sonst zählten 0,04 s als Ergebnis und lagen fast die ganze Zielzeit daneben. */
+      if (t < DU_STOP_MIN) { beep(220, .1); return again(e && (e.pointerType === 'mouse' || e.pointerId === undefined) ? 'Zu kurz. Maustaste, Trackpad oder Leertaste gedrückt halten und erst bei ' + Ts + ' s loslassen.' : 'Zu kurz. Finger drauflassen und erst bei ' + Ts + ' s loslassen.'); }
+      D.done = true;
       if (hold) { hold.classList.remove('on'); hold.firstElementChild.textContent = duNum(t, 2) + ' s'; }
-      if (m) m.textContent = Math.abs(t - 5) < .1 ? 'Wow, fast genau.' : t < 5 ? 'Zu früh.' : 'Zu spät.';
+      if (m) m.textContent = Math.abs(t - T) < .1 ? 'Wow, fast genau.' : t < T ? 'Zu früh.' : 'Zu spät.';
       beep(880, .12); buzz([50]);
-      duT(() => c.done({v: Math.abs(t - 5), t: duNum(t, 2) + ' s'}), 1200);
+      /* Gewertet wird die angezeigte Zahl (Hundertstel): Gleiche Anzeige heißt Unentschieden, nicht ein Sieger nach der dritten Stelle. */
+      const tr = Math.round(t * 100) / 100;
+      duT(() => c.done({v: Math.round(Math.abs(tr - T) * 100) / 100, t: duNum(tr, 2) + ' s'}), 1200);
     };
-    const down = () => { if (t0 || !D || D.done) return; t0 = performance.now(); if (hold) { hold.classList.add('on'); hold.firstElementChild.textContent = '…'; } if (m) m.textContent = 'Halten … und bei 5,00 s loslassen.'; beep(660, .08); };
-    duInput(el, {down, up: rel, key: k => { if (k === 'space') down(); }, keyup: k => { if (k === 'space') rel(); }});
-    duClock(duMs(g), false, () => { if (!D || D.done) return; if (t0) rel(); else { D.done = true; if (m) m.textContent = 'Nicht gedrückt.'; duT(() => c.done({v: null, t: 'nicht gedrückt'}), 800); } });
+    /* Nur der Knopf selbst startet die Messung: Ein Daumen am Rand oder ein Streifkontakt beim Weiterreichen zählte sonst als Versuch. */
+    const down = (z, e) => { if (t0 || !D || D.done) return; if (e && e.target && e.target.closest && !e.target.closest('#du-hold')) return; t0 = performance.now(); src = e && e.pointerId !== undefined ? e.pointerId : 'key'; if (hold) { hold.classList.add('on'); hold.firstElementChild.textContent = '…'; } if (m) m.textContent = 'Halten … und bei ' + Ts + ' s loslassen.'; beep(660, .08);
+      /* Die Uhr im Hintergrund zählt erst ab dem Drücken: Wer spät drückte, wurde früher mitten im Halten abgebrochen und falsch gewertet. */
+      D.endAt = cap((T + 8) * 1000); };
+    duInput(el, {down, up: rel, key: k => { if (k === 'space') down(); }, keyup: (k, e) => { if (k === 'space') rel(null, {cancel: !!(e && e.cancel)}); }});
+    duClock(20000, false, () => { if (!D || D.done) return; if (t0 && (performance.now() - t0) / 1000 >= DU_STOP_MIN) rel(); else { D.done = true; if (m) m.textContent = 'Nicht gedrückt.'; duT(() => c.done({v: null, t: 'nicht gedrückt'}), 800); } });
   }},
   nums: {mount(el, c) {
     const g = DU_G.nums, rng = duRng(S.duel.seed + (S.duel.turn === 'b' ? 22 : 11)), order = duShuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
@@ -6087,7 +6389,7 @@ const DU_GAMES = {
       D.unmount = () => { try { Runner.unmount(); } catch (e) { /* egal */ } };
     } catch (e) { console.error('Sprint', e); end(0); return; }
     /* Hartes Ende: Lauf plus Zeit zum Starten. Nie gestartet: 0 m. */
-    duClock(duMs(g) + 15000, false, () => end(0));
+    duClock(duMs(g) + 15000, false, () => { const I = Runner.inst; end(I && I.state !== 'idle' ? Math.floor((I.dist || 0) / 10) : 0); });
   }}
 };
 /* Zurück-Knopf im Spielfeld: 300 ms halten löst aus, ein kurzer Tipp (Tipp-Schlacht!) nicht. */
@@ -6136,6 +6438,13 @@ hook('boot', () => {
   const drawn = duDraw(d.a, d.b, d.seed || 1);
   ['a', 'b'].forEach(s => { if (d.champ[s] === null || d.champ[s] === undefined || !d[s].includes(d.champ[s])) d.champ[s] = drawn[s]; });
   if (d.stage === 'champ' && !duNeedChamp().length) d.stage = 'intro';
+  /* Neu geladen mitten im Minispiel: nicht sofort loslaufen, sondern zurück auf die Karte mit dem Countdown. */
+  if (d.stage === 'play') d.stage = d.turn === 'b' ? 'pass' : 'how';
+});
+/* Handy gesperrt, Anruf oder App-Wechsel mitten im Minispiel: Die Uhr liefe ohne euch ab. Zurück auf die Karte mit dem Countdown. */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !S || S.phase !== 'duel' || !S.duel || S.duel.stage !== 'play' || (D && D.done)) return;
+  S.duel.stage = S.duel.turn === 'b' ? 'pass' : 'how'; render();
 });
 /* ---------- Mehr Duelle (Feedback 26.12.2026): Gleichstand-Duell, Aufholjagd, Stichduell ----------
    Bisher gab es Duelle nur bei knappen Einsprüchen. Jetzt kommen sie öfter, aber höchstens eins pro Akt (Zeitplan: EST.xd) und nur mit „Streit-Duelle“ an:
@@ -7470,32 +7779,61 @@ hook('undo', () => { crLeave(); });
 /* ---------- Aktionen ---------- */
 function readSetup() {
   const l = document.querySelector('input[name=len]:checked'), s = document.getElementById('snd');
-  S.names = S.names.map((x, i) => { const el = document.getElementById('n' + i); return el ? el.value.trim() : x; });
+  S.names = S.names.map((x, i) => { const el = document.getElementById('n' + i); return el ? cleanName(el.value) : x; });
   if (l) S.len = +l.value;
   if (s) S.sound = s.checked;
   const vo = document.getElementById('vol'); if (vo) S.vol = Math.max(0, Math.min(100, +vo.value || 0));
   const sc = document.getElementById('school');
   if (sc) S.school = sc.checked;
   const md = [...document.querySelectorAll('input[name=mode]:checked')].map(x => x.value).filter(m => !(S.school && m === 'freaky'));
-  if (document.querySelector('input[name=mode]')) S.modes = md.length ? md : ['fun'];
+  /* Kein Thema gewählt: Gespielt würde still „Lustig“. Dann zeigt es die Kachel auch an. */
+  if (document.querySelector('input[name=mode]')) { S.modes = md.length ? md : ['fun']; if (!md.length) { const f = document.getElementById('md-fun'); if (f) f.checked = true; } }
   const am = document.getElementById('am'), ar = document.getElementById('ar');
   if (am) S.addons = {mis: am.checked, role: ar.checked};
   /* Einstellungen: Streit-Duelle, Glücksrad, Wildes Rad, Sanfter Modus (im Schulmodus immer an), Entspannte Timer. */
   const o = fixOpt(S.opt), el = id => document.getElementById('op-' + id);
-  ['duel', 'wheel', 'wild', 'soft', 'slowT'].forEach(k => { const x = el(k); if (x) o[k] = x.checked; });
-  if (S.school) o.soft = true;
+  /* Gesperrte Felder nicht lesen: Im Schulmodus ist „Sanfter Modus“ angehakt und gesperrt, die eigene Wahl bleibt darunter erhalten
+     (die Wirkung kommt aus newGame() und stSoft()). */
+  ['duel', 'wheel', 'wild', 'soft', 'slowT'].forEach(k => { const x = el(k); if (x && !x.disabled) o[k] = x.checked; });
   S.opt = o;
 }
+/* act() ist die Hülle mit Rettung (92-schutz.js): Wirft eine Aktion einen Fehler, kommt der Stand von vor dem Tipp zurück. */
 function act(a, v) {
-  if (!NOSNAP.has(a) && !REG.nosnap.has(a)) snap();
+  const hCopy = H.slice();
+  let before = null;
+  try { before = JSON.stringify(S); } catch (e) { /* ohne Sicherung */ }
+  try { return actRaw(a, v); } catch (e) { rescue('act', e, a, before, hCopy); }
+}
+function actRaw(a, v) {
+  if (typeof a !== 'string' || !S) return;
+  /* Zähl-Knöpfe (Erraten, Überspringen, Wort gesagt): Ein Doppeltipp oder Kippen plus Knopf zählt nur einmal. */
+  if (FAST_ACT.has(a)) { const now = Date.now(); if (now - fastAt < 400 && now >= fastAt) return; fastAt = now; }
+  /* Solange das Einspruch-Fenster offen ist, entsteht kein Zurück-Schritt: Solche Schritte wären nie ein Ziel und verdrängten nur die brauchbaren. */
+  if (!NOSNAP.has(a) && !REG.nosnap.has(a) && !(S && S.modal && S.modal.kind === 'obj')) snap();
   if (REG.act[a]) { if (REG.act[a](v) !== false) render(); return; }
   const r = S.r, M = S.names && S.names.length > 2;
   switch (a) {
-    case 'start': readSetup(); H = []; newGame(); beep(880, .08); buzz(40); break;
-    case 'cnt': { readSetup(); const n = Math.max(2, Math.min(MAXP, +v)); S.names = Array.from({length: n}, (_, i) => S.names[i] || ''); S.ag = fixAg(n, S.ag); seatResize(); break; }
+    case 'start': if (S.phase !== 'start') break; readSetup(); S.names = dedupeNames(S.names); if (shopGate('start')) break; H = []; newGame(); beep(880, .08); buzz(40); break;
+    /* Start in zwei Schritten: Startseite (1) und Partie einrichten (2). */
+    case 'st-go': if (S.phase !== 'start') break; S.step = 2; S.pick = null; render(); window.scrollTo(0, 0); return;
+    case 'st-back': if (S.phase !== 'start') break; readSetup(); S.step = 1; S.pick = null; render(); window.scrollTo(0, 0); return;
+    case 'cnt': {
+      if (S.phase !== 'start') break;
+      /* Die Lobby darüber ändert mit der Personenzahl ihre Höhe: Die Zahlenreihe bleibt unter dem Finger (Ausgleich im Haken 'rendered'). */
+      { const c0 = document.querySelector('.cnt'); cntY = c0 ? c0.getBoundingClientRect().top : null; }
+      readSetup();
+      const n = Math.max(2, Math.min(MAXP, Math.round(+v) || 2)), sp = S.spare && Array.isArray(S.spare.names) && Array.isArray(S.spare.ag) ? S.spare : {names: [], ag: []};
+      /* Fehltipp auf eine kleinere Zahl: Namen und Agenten der Wegfallenden bleiben gemerkt und kommen beim Vergrößern zurück. */
+      S.names.forEach((x, i) => { sp.names[i] = x; sp.ag[i] = S.ag[i]; });
+      S.spare = {names: Array.from({length: Math.min(MAXP, sp.names.length)}, (_, i) => sp.names[i] || ''), ag: Array.from({length: Math.min(MAXP, sp.ag.length)}, (_, i) => sp.ag[i] || null)};
+      S.names = Array.from({length: n}, (_, i) => S.names[i] || S.spare.names[i] || '');
+      S.ag = fixAg(n, Array.from({length: n}, (_, i) => S.ag[i] || S.spare.ag[i]));
+      S.pick = null; seatResize(); break;
+    }
     case 'pick-ag': readSetup(); S.pick = +v; break;
     case 'pick-x': S.pick = null; break;
-    case 'ag': if (S.pick !== null && AG[v]) { const pk = S.pick; S.ag[pk] = v; S.ag = fixAg(S.names.length, S.ag); beep(880, .08); buzz(30); S.pick = null; emit('agentPicked', pk, v); } S.pick = null; break;
+    /* Vergebener Agent: Die beiden tauschen. So geht ein Wechsel auch zu fünfzehnt, wenn alle Agenten vergeben sind. */
+    case 'ag': if (S.pick !== null && AG[v] && S.pick >= 0 && S.pick < S.names.length) { const pk = S.pick, j = S.ag.indexOf(v); if (j >= 0 && j !== pk) S.ag[j] = S.ag[pk]; S.ag[pk] = v; S.ag = fixAg(S.names.length, S.ag); beep(880, .08); buzz(30); S.pick = null; emit('agentPicked', pk, v); } S.pick = null; break;
     case 'undo': undo(); break;
     case 'rules': S.rules = true; S.menu = false; break;
     case 'rules-x': S.rules = false; break;
@@ -7504,9 +7842,9 @@ function act(a, v) {
     case 'snd': S.sound = !S.sound; beep(880, .08); buzz(40); break;
     case 'quit': S.menu = 'confirm'; break;
     case 'quit-no': S.menu = true; break;
-    case 'quit-yes': H = []; S = startState(S); break;
+    case 'quit-yes': shopRefund(); H = []; S = startState(S); break;
     case 'again-no': S.menu = false; break;
-    case 'again-yes': S.menu = false; H = []; newGame(); break;
+    case 'again-yes': S.menu = false; if (shopGate('again')) break; H = []; newGame(); break;
     case 'hand-show': S.h.stage = 'show'; break;
     case 'hand-ok': if (S.h.i < S.h.order.length - 1) S.h = {i: S.h.i + 1, order: S.h.order, stage: 'pass'}; else S.phase = 'actintro'; break;
     case 'rr': { const [kd, k] = v.split(','); reroll(kd, +k); break; }
@@ -7518,6 +7856,7 @@ function act(a, v) {
     case 'who':
       if (v === '1') { r.hits++; beep(880, .1); buzz(30); } else beep(300, .12, 'sawtooth');
       if (r.k < 2) { r.k++; r.stage = 'ready'; }
+      else if (M && Array.isArray(r.ora)) finishTeam(r.hits, r.hits + ' von 3 getroffen', r.hits === 3 ? '<p>Ihr wisst genau, wie die Gruppe tickt.</p>' : '<p>Wo lag der Tipp daneben? Und wer hat recht?</p>', r.hits === 3 ? 'Seelenverwandt' : null);
       else finishTeam(r.hits, r.hits + ' von 3 einig', r.hits === 3 ? '<p>Ihr kennt euch. Beängstigend gut.</p>' : '<p>Wo ihr uneinig wart: Wer hat recht?</p>', r.hits === 3 ? 'Seelenverwandt' : null);
       break;
     case 'sc-show': r.stage = 'secret'; break;
@@ -7561,7 +7900,7 @@ function act(a, v) {
     case 'lg-reroll': r.task = draw('laugh', r.task); break;
     case 'lg-start': r.stage = 'run'; setTimer(r, 30); beep(990, .2); buzz(60); break;
     case 'lg-hit': {
-      const at = Math.max(1, Math.round((r.dur - Math.max(0, r.endAt - Date.now())) / 1000));
+      const at = Math.max(1, Math.round((r.dur - leftOf(r)) / 1000));
       finishSolo([[r.g, 2]], 'Gelacht!', '<p>' + N(pOf(r)) + ' hat nach ' + at + (at === 1 ? ' Sekunde' : ' Sekunden') + ' losgeprustet.</p>', at <= 10 ? [[r.g, 'Komiker']] : []);
       break;
     }
@@ -7692,7 +8031,7 @@ function act(a, v) {
     case 'f-show': S.f.stage = S.f.lk && S.f.lk[S.f.order[S.f.i]] ? 'secret' : 'stake'; break;
     case 'f-stake': { const k = S.f.order[S.f.i], lad = (S.f.lad && S.f.lad[k]) || ladderFor(capFor(k)); if (lad.includes(+v)) S.f.stake[k] = +v; break; }
     case 'f-lock': S.f.lk = S.f.lk || []; S.f.lk[S.f.order[S.f.i]] = true; S.f.stage = 'secret'; beep(660, .1); buzz(40); break;
-    case 'f-own': case 'f-guess': { const [j, y] = v.split(',').map(Number); (a === 'f-own' ? S.f.own : S.f.guess)[S.f.order[S.f.i]][j] = y; break; }
+    case 'f-own': case 'f-guess': { if (S.f.seen) { fx = {toast: ['Antworten stehen fest', 'Es wurde schon aufgelöst.']}; break; } const [j, y] = v.split(',').map(Number); (a === 'f-own' ? S.f.own : S.f.guess)[S.f.order[S.f.i]][j] = y; break; }
     case 'f-done': if (S.f.i < S.f.order.length - 1) { S.f.i++; S.f.stage = 'pass'; } else { S.f.stage = 'reveal'; S.f.q = 0; S.f.open = false; } break;
     case 'f-open': { const rv = document.querySelector('.rv'); if (rv) rv.classList.add('shake'); drum(() => { applyFinal(); render(); }); return; }
     case 'f-next':
@@ -7703,17 +8042,17 @@ function act(a, v) {
         chron({t: 'end', pts: S.pts.slice(), winner: wl.winner, losers: wl.losers, tie: wl.tie, flip: !!(S.f && w !== null && S.f.before !== w), before: S.f ? S.f.before : null, team: S.team, pct: pctTeam()});
       }
       break;
-    case 'again': H = []; newGame(); break;
-    case 'reset': H = []; S = startState(S); break;
+    /* Endkarte: Beide Knöpfe löschen Endstand und Poster. Darum erst die Rückfrage, ein Fehltipp genügt nicht mehr. */
+    case 'again': if (S.phase === 'end') { S.menu = 'again'; break; } if (shopGate('again')) break; H = []; newGame(); break;
+    case 'reset': case 'reset-yes': if (a === 'reset' && S.phase === 'end') { S.menu = 'reset'; break; } H = []; S = startState(S); S.step = 2; break;
   }
   render();
 }
 
 /* ---------- Abspann (FINISHER.md 5): per onAct am Dateiende, damit die Fallbacks der Module (89-recap.js) überschrieben werden ---------- */
-/* Abspann starten: eigener Zurück-Schritt (Snapshot von Hand), Auto-Start damit verbraucht. v === 'auto' kommt vom Timer der Endkarte. */
+/* Abspann starten: kein eigener Zurück-Schritt (er hätte auf der Endkarte nur wieder die Endkarte gezeigt). Auto-Start damit verbraucht. v === 'auto' kommt vom Timer der Endkarte. */
 onAct('end-credits', v => {
   if (S.phase !== 'end') return false;
-  snap();
   S.creditsAuto = true;
   S.credits = {stage: 'reel', variant: ((S.obj && S.obj.seed) || 0) % 3, ts: Date.now(), auto: v === 'auto' || v === true};
   S.phase = 'credits';
@@ -7731,11 +8070,205 @@ onAct('credits-back', () => { if (S.phase !== 'credits') return false; S.phase =
 onAct('credits-again', () => { S.menu = 'again'; }, {nosnap: true});
 onAct('credits-quit', () => { S.menu = 'confirm'; }, {nosnap: true});
 
+
+var cntY = null;
+hook('rendered', () => { if (cntY === null) return; const y = cntY, c = document.querySelector('.cnt'); cntY = null; if (c) window.scrollBy(0, c.getBoundingClientRect().top - y); });
+/* Fassung ohne Extra-Themen-Sperre: alle Themen frei. */
+let shopUi = null;
+const shopGate = () => false, shopRefund = () => {}, shopTag = () => '', shopLine = () => '';
+/* ---------- Schutz (App-Umbau, 26.12.2026) ----------
+   1 Rettung: Ein Fehler in einer Aktion, beim Zeichnen oder beim Laden führt nie zu einer weißen Seite.
+   2 Spielstand: Was aus dem Speicher kommt, wird geprüft und repariert, bevor das Spiel damit arbeitet.
+   3 Zweiter Tab: Zwei offene Tabs überschreiben sich nicht gegenseitig.
+   4 Zurück-Taste von Handy oder Browser: schließt Fenster, geht im Start einen Schritt zurück, öffnet im Spiel das Menü.
+   5 Fenster: Was hinter einem offenen Fenster liegt, ist gesperrt (kein Durchtippen, keine Tastatur dahinter).
+   6 Namen: unsichtbare Zeichen und Platzhalter-Klammern raus, doppelte Namen bekommen eine Nummer. */
+
+/* ---- 1 Rettung ---- */
+const ERRLOG = [];
+let resN = 0, resAt = 0;
+function logErr(where, e, a) {
+  const msg = (e && e.message) || String(e);
+  try { console.error('Doppelagenten: Fehler in ' + where + (a ? ' (' + a + ')' : ''), e); } catch (x) { /* egal */ }
+  try { if (Array.isArray(window.__errs)) window.__errs.push('Rettung ' + where + (a ? ' ' + a : '') + ': ' + msg); } catch (x) { /* egal */ }
+  ERRLOG.push({t: Date.now(), where, a: a || '', msg: String(msg).slice(0, 200), phase: S && S.phase});
+  if (ERRLOG.length > 10) ERRLOG.shift();
+  return msg;
+}
+function rescueScreen(msg) {
+  if (tick) { clearInterval(tick); tick = null; }
+  const can = H.length > 0 && S && S.phase !== 'start';
+  app.innerHTML = '<div class="resc"><section class="card"><p class="lab">Kurze Störung</p><h2>Da ist etwas schiefgelaufen</h2><p>Keine Sorge, euer Spielstand ist gespeichert. Sucht euch aus, wie es weitergeht.</p><div class="col">' +
+    '<button class="pri" data-res="again">Nochmal versuchen</button>' + (can ? '<button data-res="undo">Einen Schritt zurück</button>' : '') + '<button data-res="home">Partie beenden und zur Startseite</button></div>' +
+    '<p class="muted resc-e">Fehler: ' + esc(String(msg).slice(0, 160)) + '</p></section></div>';
+}
+/* before: Stand vor der Aktion als Text, hLen: Länge des Zurück-Verlaufs vor der Aktion. */
+function rescue(where, e, a, before, hCopy) {
+  const msg = logErr(where, e, a), now = Date.now();
+  busy = false;
+  resN = now - resAt < 5000 ? resN + 1 : 1; resAt = now;
+  /* Fehler in einer Aktion: Stand von vor dem Tipp zurückholen, kurz Bescheid sagen, weiterspielen. Erst beim dritten Mal in Folge die Rettungskarte. */
+  if (where === 'act' && before) {
+    try {
+      S = JSON.parse(before);
+      if (Array.isArray(hCopy)) { H = hCopy; hVer++; }
+      if (resN < 3) { renderRaw(); toast('Das hat nicht geklappt', 'Euer Spielstand ist sicher. Probiert es nochmal.'); return; }
+    } catch (x) { logErr('rettung', x); }
+  }
+  /* Schon die Startseite lässt sich nicht zeichnen: mit leeren Einstellungen neu anfangen. */
+  if (where === 'render' && S && S.phase === 'start' && resN > 1) {
+    try { S = startState(); H = []; shopUi = null; renderRaw(); return; } catch (x) { logErr('rettung', x); }
+  }
+  try { rescueScreen(msg); } catch (x) { app.textContent = 'Da ist etwas schiefgelaufen. Bitte die Seite neu laden.'; }
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-res]');
+  if (!b) return;
+  const k = b.dataset.res;
+  if (k === 'undo') { try { undo(); } catch (x) { logErr('rettung', x); } }
+  if (k === 'home') { try { shopRefund(); } catch (x) { /* egal */ } try { H = []; S = startState(S || {}); } catch (x) { S = startState(); H = []; } shopUi = null; }
+  if (S) { S.menu = false; S.rules = false; S.modal = k === 'again' ? S.modal : null; }
+  render();
+});
+/* Fehler außerhalb von Aktionen (Uhren, Animationen, Promises): mitschreiben und die Tipp-Sperre lösen, damit nichts hängen bleibt. */
+window.addEventListener('error', e => { logErr('fenster', e.error || e.message); });
+window.addEventListener('unhandledrejection', e => { logErr('promise', e.reason); });
+/* Wächter für die Tipp-Sperre: Sie gehört zu kurzen Einblendungen (Countdown, Trommelwirbel, Serien-Show, Glücksrad).
+   Hält sie länger als 20 Sekunden am Stück und es ist keine Einblendung mehr zu sehen, war etwas hängen geblieben. */
+let busySince = 0;
+setInterval(() => {
+  if (!busy) { busySince = 0; return; }
+  if (!busySince) { busySince = Date.now(); return; }
+  if (Date.now() - busySince < 20000) return;
+  if (document.visibilityState !== 'visible') { busySince = Date.now(); return; }
+  if (document.querySelector('.cd, #st-ov, .selov') || (typeof wSpin !== 'undefined' && wSpin)) { busySince = Date.now(); return; }
+  logErr('sperre', 'Tipp-Sperre hing, wurde gelöst');
+  busy = false; busySince = 0;
+}, 2000);
+
+/* ---- 2 Spielstand prüfen ---- */
+const cleanName = s => [...String(s === null || s === undefined ? '' : s)
+  .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u2800\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF9-\uFFFB]/g, '')
+  .replace(/[{}]/g, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim().replace(/^[^\p{L}\p{N}\p{P}\p{S}]*$/u, '');
+const PHASES = ['start', 'hand', 'actintro', 'round', 'debrief', 'final', 'end'];
+function fixState() {
+  if (!S || typeof S !== 'object' || Array.isArray(S)) S = startState();
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), num = x => typeof x === 'number' && isFinite(x);
+  if (!Array.isArray(S.names)) S.names = ['', ''];
+  S.names = S.names.slice(0, MAXP).map(cleanName);
+  while (S.names.length < 2) S.names.push('');
+  S.ag = (Array.isArray(S.ag) ? S.ag : []).map(agNew);
+  S.spare = obj(S.spare) && Array.isArray(S.spare.names) && Array.isArray(S.spare.ag) ? {names: S.spare.names.slice(0, MAXP).map(cleanName), ag: S.spare.ag.slice(0, MAXP).map(a => typeof a === 'string' && AG[agNew(a)] ? agNew(a) : null)} : null;
+  S.modes = (Array.isArray(S.modes) ? S.modes : []).filter((m, i, a) => typeof m === 'string' && Object.prototype.hasOwnProperty.call(MODES, m) && a.indexOf(m) === i);
+  if (!S.modes.length) S.modes = ['fun'];
+  S.addons = obj(S.addons) ? {mis: !!S.addons.mis, role: !!S.addons.role} : {mis: true, role: true};
+  if (!obj(S.used)) S.used = {};
+  if (!obj(S.seen)) S.seen = {};
+  S.sound = S.sound !== false;
+  S.vol = num(S.vol) ? Math.max(0, Math.min(100, S.vol)) : VOL_DEF;
+  S.school = !!S.school;
+  if (S.seat !== null && S.seat !== undefined && !obj(S.seat)) S.seat = null;
+  /* Unbekannte Phase oder kaputte Zahlen: Die Partie ist nicht zu retten, Namen und Einstellungen schon. */
+  const n = S.names.length, arr = a => Array.isArray(a) && a.length === n && a.every(num);
+  const known = typeof S.phase === 'string' && (PHASES.includes(S.phase) || !!REG.view[S.phase]);
+  if (!known || (S.phase !== 'start' && !(arr(S.pts) && num(S.team) && Array.isArray(S.queue) && num(S.acts) && num(S.act) && num(S.ri) && (S.plan === undefined || Array.isArray(S.plan)) && Array.isArray(S.mis) && Array.isArray(S.rol)))) {
+    const st = S.step; S = startState(S); S.step = st === 2 ? 2 : 1; H = [];
+    try { localStorage.removeItem(HKEY); } catch (e) { /* egal */ }
+  }
+  if (S.phase === 'round' && !obj(S.r)) { S = startState(S); H = []; }
+}
+/* Zurück-Verlauf aus dem Speicher: nur eine Liste aus Texten, sonst leer. */
+const fixHist = h => Array.isArray(h) && h.every(x => typeof x === 'string') ? h.slice(-50).map(x => { if (x.indexOf('"' + AG_OLD + '"') < 0) return x; try { const o = JSON.parse(x); if (o && Array.isArray(o.ag)) { o.ag = o.ag.map(agNew); return JSON.stringify(o); } } catch (e) { /* bleibt */ } return x; }) : [];
+/* Gleiche Namen bekommen beim Start eine Nummer („Max“, „Max 2“), damit Ansagen eindeutig bleiben. */
+function dedupeNames(names) {
+  const seen = {};
+  return names.map(x => {
+    if (!x) return x;
+    const k = x.toLocaleLowerCase('de');
+    seen[k] = (seen[k] || 0) + 1;
+    if (seen[k] === 1) return x;
+    let out, i = seen[k];
+    do { const suf = ' ' + i; out = [...x].slice(0, 16 - suf.length).join('').trim() + suf; i++; } while (names.some(y => y && y.toLocaleLowerCase('de') === out.toLocaleLowerCase('de')) && i < 40);
+    return out;
+  });
+}
+
+/* ---- 3 Zweiter Tab ---- */
+let tabLock = false;
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || e.newValue === null || tabLock || !S) return;
+  /* Der andere hat verdeckt oder beim Verlassen geschrieben (Neuladen, Tab-Wechsel): Dort wird nicht gespielt. */
+  try { const q = (localStorage.getItem(QKEY) || '').split(':'); if (q[0] && q[0] !== TAB_ID && Math.abs(Date.now() - (+q[1] || 0)) < 3000) return; } catch (x) { /* egal */ }
+  /* Ein anderer Tab hat gespeichert: Dort wird gespielt. Dieser Tab hält an, statt den Stand zu überschreiben. */
+  tabLock = true;
+  if (tick) { clearInterval(tick); tick = null; }
+  try { render(); } catch (x) { /* egal */ }
+});
+onOverlay(() => tabLock ? '<div class="ov tabov" role="dialog" aria-modal="true" aria-label="In einem anderen Tab geöffnet">' + card('<p class="lab">Zweiter Tab</p><h2>Hier geht es gerade nicht weiter</h2><p>Doppelagenten ist in einem anderen Tab oder Fenster offen, dort wurde zuletzt gespielt. Damit sich die beiden nicht in die Quere kommen, pausiert dieser Tab.</p><div class="row">' + btn('tab-take', 'Hier weiterspielen', 'pri') + '</div>') + '</div>' : '');
+/* Aus dem Zwischenspeicher des Browsers zurückgeholt (Zurück von einer anderen Seite): Stand frisch laden. */
+window.addEventListener('pageshow', e => { leaving = false; if (e.persisted) { tabLock = false; try { boot(); } catch (x) { /* egal */ } } });
+onAct('tab-take', () => { tabLock = false; boot(); return false; }, {nosnap: true});
+
+/* ---- 4 Zurück-Taste ---- */
+/* Ein Zusatz-Eintrag im Browser-Verlauf fängt die Taste ab. Er wird immer bei einer Berührung gesetzt, weil Browser Einträge ohne Berührung überspringen.
+   Auf der Startseite ohne offenes Fenster führt Zurück wie gewohnt aus der App heraus. */
+let navTrap = false, navSoft = false;
+/* soft: ohne Berührung gesetzt (direkt nach einem abgefangenen Zurück). Safari und Firefox fangen damit auch zweimal Zurück hintereinander ab.
+   Chrome überspringt solche Einträge, darum setzt die nächste Berührung noch einen echten dazu. */
+const trapOn = e => {
+  const soft = e === true;
+  if (navTrap && (soft || !navSoft)) return;
+  try { history.pushState({da: 1}, ''); navTrap = true; navSoft = soft; } catch (x) { /* nicht erlaubt (eingebettet): ohne Falle */ }
+};
+document.addEventListener('pointerdown', trapOn, {capture: true, passive: true});
+document.addEventListener('keydown', trapOn, {capture: true, passive: true});
+function backKey() {
+  if (document.documentElement.classList.contains('intro-on')) { window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); return true; }
+  if (busy) return true;
+  if (tabLock) return true;
+  if (shopUi) { act(shopUi.v === 'pay' ? 'shop-back' : 'shop-x'); return true; }
+  /* Oberstes Fenster: sein Schließen-Knopf, falls es einen hat. Fenster ohne Schließen-Knopf bleiben stehen. */
+  const ovs = app.querySelectorAll(':scope > .ov');
+  if (ovs.length) {
+    const b = ovs[ovs.length - 1].querySelector('[data-a$="-x"]:not([disabled]), [data-a="quit-no"], [data-a="again-no"], [data-a="seat-cancel"]');
+    if (b) act(b.dataset.a, b.dataset.v);   /* direkt, nicht über den Klick: Die Tipp-Sperre nach dem Öffnen gilt für Finger, nicht für die Zurück-Taste */
+    return true;
+  }
+  if (!S) return false;
+  if (S.phase === 'start') { if (S.step === 2) { act('st-back'); return true; } return false; }
+  /* Im Spiel: Menü auf. In Vollbild-Teilen (Glücksrad, Duell, Abspann) bleibt alles, wie es ist. */
+  if (REG.full.has(S.phase)) return true;
+  act('menu');
+  return true;
+}
+window.addEventListener('popstate', () => {
+  navTrap = false;
+  let stay = true;
+  try { stay = backKey(); } catch (e) { logErr('zurueck', e); }
+  if (!stay) { try { history.back(); } catch (e) { /* egal */ } return; }
+  trapOn(true);
+});
+
+/* ---- 5 Fenster sperren den Hintergrund ---- */
+hook('rendered', () => {
+  const kids = [...app.children], ovs = kids.filter(k => k.classList.contains('ov'));
+  if (!ovs.length) return;
+  const top = ovs[ovs.length - 1];
+  /* Serien-Show, Agenten-Auftritt und Countdown bleiben bedienbar: Sie halten busy, bis man sie wegtippt. */
+  kids.forEach(k => { if (k !== top && !k.matches('#st-ov, .selov, .cd')) { try { k.inert = true; } catch (e) { /* alter Browser */ } } });
+});
+
+/* Testzugang */
+hook('boot', () => { if (window.DA && !window.DA.schutz) window.DA.schutz = {ERRLOG, cleanName, dedupeNames, backKey, boot, bootRaw, tabFree() { tabLock = false; }, set tapOff(v) { tapOff = !!v; lockUntil = 0; }, get locked() { return performance.now() < lockUntil; }, get tabLock() { return tabLock; }}; });
 /* ---------- Ereignisse ---------- */
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || busy) return;
   if (b.hasAttribute('data-used')) return;
+  /* Offenes Fenster: Nur seine eigenen Knöpfe zählen. Fängt auch Tastatur und alte Browser ohne inert ab. */
+  if (!b.closest('.ov') && app.querySelector('.ov')) return;
+  /* Kurz nach einem Kartenwechsel zählt kein Tipp: Der zweite Tipp eines Doppeltipps träfe sonst den Knopf der neuen Karte. */
+  if (!tapOff && performance.now() < lockUntil) return;
   act(b.dataset.a, b.dataset.v);
 });
 const reveal = h => { h.classList.add('on'); document.querySelectorAll('[data-need]').forEach(b => { if (!b.hasAttribute('data-used')) b.disabled = false; }); };
@@ -7751,10 +8284,12 @@ app.addEventListener('pointerdown', e => {
 window.addEventListener('blur', hideAll);
 app.addEventListener('contextmenu', e => { if (e.target.closest('.hold')) e.preventDefault(); });
 app.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('.hold'); if (h && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(h); } });
-app.addEventListener('keyup', e => { if (e.target.closest && e.target.closest('.hold')) hideAll(); });
+/* Taste losgelassen oder Fokus weg: Geheimes immer verdecken, auch wenn der Fokus inzwischen woanders liegt. */
+document.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') hideAll(); });
+app.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('.hold')) hideAll(); });
 app.addEventListener('input', e => {
   const t = e.target;
-  if (/^n\d+$/.test(t.id) && S.phase === 'start') { const k = +t.id.slice(1), lb = document.getElementById('lb' + k); S.names[k] = t.value.trim(); if (lb) { lb.textContent = S.names[k] || 'Person ' + (k + 1); const L = S.names[k].length; lb.classList.toggle('long', L > 7); lb.classList.toggle('xlong', L > 10); } save(); }
+  if (/^n\d+$/.test(t.id) && S.phase === 'start') { const k = +t.id.slice(1), lb = document.getElementById('lb' + k); S.names[k] = cleanName(t.value); if (lb) { lb.textContent = S.names[k] || 'Person ' + (k + 1); const L = S.names[k].length; lb.classList.toggle('long', L > 7); lb.classList.toggle('xlong', L > 10); } save(); }
   if (t.id === 'guess') { S.r.guess = +t.value; save(); }
   /* Lautstärke: sofort übernehmen (Master-Gain gleitet mit), Anzeige nachziehen, kein Neuzeichnen. */
   if (t.id === 'vol') { S.vol = Math.max(0, Math.min(100, +t.value || 0)); const v = document.getElementById('volv'); if (v) v.textContent = volOf() + ' %'; applyVol(); save(); }
@@ -7779,9 +8314,9 @@ app.addEventListener('toggle', e => { if (e.target && e.target.id === 'setx') se
 
 /* ---------- Geräte-Technik (research/zielgruppe.md 5 bis 7) ---------- */
 /* Beim ersten Tipp: Ton entsperren (stiller Puffer), iOS-Stummschalter umgehen, Bildschirm wach halten. Alles still, nichts davon ist Pflicht fürs Spiel. */
-let wakeLock = null;
+let wakeLock = null, wakeAsk = false;
 function keepAwake() {
-  try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {}); } catch (e) { /* kein Wake Lock */ }
+  try { if (navigator.wakeLock && document.visibilityState === 'visible' && (!wakeLock || wakeLock.released) && !wakeAsk) { wakeAsk = true; navigator.wakeLock.request('screen').then(l => { wakeLock = l; wakeAsk = false; }).catch(() => { wakeAsk = false; }); } } catch (e) { wakeAsk = false; }
 }
 function unlockAudio() {
   try {
@@ -7791,7 +8326,9 @@ function unlockAudio() {
   try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) { /* nicht unterstützt */ }
 }
 document.addEventListener('pointerdown', () => { unlockAudio(); keepAwake(); }, {once: true, passive: true});
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock !== null) keepAwake(); });
+/* Wurde die Anfrage einmal abgelehnt (Energiesparmodus), beim nächsten Tipp und bei der Rückkehr wieder versuchen. Der Ton wacht nach Anruf oder Sperre mit auf. */
+document.addEventListener('pointerdown', () => { keepAwake(); if (ac && ac.state !== 'running') { try { audio(); } catch (e) { /* kein Ton */ } } }, {passive: true});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (ac) { try { audio(); } catch (e) { /* kein Ton */ } } } });
 
 /* ---------- Kurz-Intro (seit 25.12.2026): Spielprinzip in fünf Szenen ---------- */
 /* Läuft beim allerersten Öffnen auf einem Gerät einmal von selbst (Merker im Browser), danach über den Knopf „Intro“ auf der Startseite.
@@ -7858,18 +8395,35 @@ const INTRO_KEY = 'doppelagenten-intro';
   }, true);
   onAct('intro', () => { open(); return false; }, {nosnap: true});
   hook('boot', () => {
-    if (S.phase !== 'start' || /[?&]test\b/.test(location.search)) return;
+    if (S.phase !== 'start' || TESTQ) return;
     let seen = true; try { seen = !!localStorage.getItem(INTRO_KEY); } catch (e) { /* ohne Speicher nie von selbst */ }
     if (!seen) setTimeout(open, 250);
   });
 })();
 /* ---------- Start ---------- */
+/* boot() ist die Hülle mit Rettung: Ein kaputter Spielstand wird beiseitegelegt, die App startet trotzdem. */
 function boot(d) {
+  try { bootRaw(d); } catch (e) {
+    logErr('boot', e);
+    try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '-defekt', raw.slice(0, 300000)); } catch (x) { /* egal */ }
+    let keep = {};
+    try { if (S && Array.isArray(S.names)) keep = {names: S.names.map(cleanName), ag: Array.isArray(S.ag) ? S.ag : null, sound: S.sound, vol: S.vol}; } catch (x) { keep = {}; }
+    try { S = startState(keep); } catch (x) { S = startState(); }
+    H = [];
+    try { localStorage.removeItem(HKEY); } catch (x) { /* egal */ }
+    render();
+    try { toast('Spielstand war beschädigt', 'Wir fangen neu an. Namen und Agenten sind noch da.'); } catch (x) { /* egal */ }
+  }
+}
+function bootRaw(d) {
   const ls = load(), hd = d && d.v === 4 ? d : null;
   S = (hd && ls && ls.v === 4 ? ((ls.ts || 0) > (hd.ts || 0) ? ls : hd) : (hd || ls)) || startState();
+  fixState();
   if (!S.names || S.names.length < 2) S.names = ['', ''];
   const n = S.names.length;
   if (S.phase === 'start') S.len = fixLen(S.len, S.acts);
+  /* Start in zwei Schritten: Wer mitten im Einrichten neu lädt, bleibt dort. Nach sechs Stunden Pause beginnt die App wieder auf der Startseite. */
+  if (S.phase === 'start' && (S.step !== 2 || Date.now() - (S.ts || 0) > 6 * 3600e3)) S.step = 1;
   S.ag = fixAg(n, S.ag);
   if (!S.used) S.used = {};
   if (!S.seen) S.seen = {};
@@ -7882,7 +8436,6 @@ function boot(d) {
   S.seatEdit = null;
   /* Einstellungen: fehlende Felder bei alten Ständen ergänzen; Schulmodus zieht den sanften Modus nach. */
   S.opt = fixOpt(S.opt);
-  if (S.school) S.opt.soft = true;
   if (S.phase !== 'start' && S.acts) {
     /* V6-Felder für ältere Spielstände */
     if (!S.actStart) S.actStart = S.pts.slice();
@@ -7915,13 +8468,15 @@ function boot(d) {
     if (S.f && S.f.stage === 'secret' && !S.f.stake[S.f.order[S.f.i]]) S.f.stage = 'stake';
   }
   (S.rol || []).forEach(x => { if (x && !x.st) x.st = 'aktiv'; });
-  try { H = S.phase === 'start' ? [] : (JSON.parse(localStorage.getItem(HKEY)) || []); } catch (e) { H = []; }
+  /* Neu geladen mitten in einer Runde mit Uhr (Tab vom Handy verworfen, Seite aktualisiert): Niemand ist bereit. Die Runde steht wieder auf ihrer Startkarte. */
+  if (S.phase === 'round' && S.r && S.r.stage === 'run') runBack(S.r);
+  try { H = S.phase === 'start' ? [] : fixHist(JSON.parse(localStorage.getItem(HKEY))); } catch (e) { H = []; }
   S.menu = false;
   emit('boot');
   render();
 }
-/* Testzugang nur lokal oder mit ?test in der Adresse: window.DA für automatische Testpartien. */
-if (/[?&]test\b/.test(location.search) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.DA = {get S() { return S; }, set S(x) { S = x; }, get H() { return H; }, get busy() { return busy; }, act, render, AG, REG, emit};
+/* Testzugang nur auf dem eigenen Rechner (127.0.0.1, localhost): window.DA für automatische Testpartien. */
+if (LOCAL) window.DA = {get S() { return S; }, set S(x) { S = x; }, get H() { return H; }, get busy() { return busy; }, act, render, AG, REG, emit};
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => S);
 if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data : null);
