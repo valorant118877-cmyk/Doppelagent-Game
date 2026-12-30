@@ -1,7 +1,7 @@
 /* Offline-Schicht für Doppelagenten: legt die Spieldatei und die Icons beim ersten Besuch in den Cache.
    Danach startet das Spiel auch ohne Netz. Gibt es Netz, wird im Hintergrund die neue Version geholt
    und beim nächsten Start benutzt. Die Versionsnummer setzt pack_web.rb beim Bauen. */
-const VERSION = '3e9d9b26ee';
+const VERSION = 'f0cedf88bf';
 /* Der Cache gehört zu genau diesem Ordner: Liegt unter derselben Adresse eine zweite Web-App, bleiben ihre Caches unberührt. */
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = 'doppelagenten-' + SCOPE + '-';

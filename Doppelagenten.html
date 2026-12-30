@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZWGEEz+tEiLFB8+jB+CjE1/0pX58CvGu3+QeMPnZdkY=' 'sha256-0Pb8DC71bc8UectKUCmd0SMDA9jD9mcwJNAUADBtjRw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RHWNqwcaCPD+FjyBBdgyC908oE0UqhNMKbHsK3dCMpU=' 'sha256-0Pb8DC71bc8UectKUCmd0SMDA9jD9mcwJNAUADBtjRw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -972,12 +972,19 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .du-game em i::before,.du-game em i::after{content:'';position:absolute;top:0;width:10px;height:10px;border-radius:50%;background:var(--plum)}
 .du-game em.sim i::before{left:0}.du-game em.sim i::after{left:6px;background:var(--red)}
 .du-game em.seq i::before{left:0;width:6px;height:6px;top:2px}.du-game em.seq i::after{left:7px;width:7px;height:7px;top:1.5px}
-.du-prev{display:grid;grid-template-rows:1fr 1fr;height:150px;border:3px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0 8px;box-shadow:4px 4px 0 var(--line)}
-.du-prev .pv{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--c);color:var(--plum);font-weight:800;padding:6px}
-.du-prev .pv.b{transform:rotate(180deg)}
-.du-prev.seq{grid-template-rows:1fr;grid-template-columns:1fr 1fr;height:84px}
-.du-prev.seq .pv.b{transform:none}
-.du-prev.seq .pv small{font-family:var(--f-display);font-size:22px;opacity:.6}
+.du-prev{display:grid;border:3px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0 8px;box-shadow:4px 4px 0 var(--line);background:var(--card)}
+.du-prev .pv{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-width:0;background:var(--c);color:var(--plum);font-weight:800;padding:10px 6px}
+.du-prev .du-pn{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.du-prev .pv small{font-family:var(--f-display);font-weight:400;font-size:22px;opacity:.6}
+.du-prev .pv small.du-kb{font-size:14px;opacity:.8;flex-basis:100%;text-align:center}
+.du-flip{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:52px;margin:0;padding:6px 10px;border:0;border-radius:0;box-shadow:none;background:var(--yel);color:var(--plum);font-size:24px;font-weight:900;line-height:1}
+.du-flip small{font-size:14px;font-weight:800}
+.du-prev.sim{grid-template-rows:74px auto 74px}
+.du-prev.sim .pv.b{grid-row:1;transform:rotate(180deg)}
+.du-prev.sim .du-flip{grid-row:2;border-block:3px solid var(--line)}
+.du-prev.sim .pv.a{grid-row:3}
+.du-prev.seq{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:92px}
+.du-prev.seq .du-flip{flex-direction:column;border-inline:3px solid var(--line)}
 .du-scr .how li{font-size:15px}
 /* Ergebnis */
 .du-res{text-align:center}
@@ -1084,9 +1091,9 @@ button.sp.sel .av,button.sp:focus-visible .av{outline:4px solid var(--hot);outli
 .du-rope .cord{top:50%;left:0;right:0;bottom:auto;height:10px;width:auto;margin:-5px 0 0}
 .du-rope .ln{top:8%;bottom:8%;left:calc(50% - var(--o) * 40%);right:auto;height:auto;width:0;border-top:0;border-left:4px dashed var(--line)}
 .du-knot{transform:translate(calc(-50% - var(--p,0) * 40cqw),-50%)}
-.du-prev{grid-template-rows:1fr;grid-template-columns:1fr 1fr;height:110px}
-.du-prev .pv.a{order:-1}
-.du-prev .pv.b{transform:none;border-left:3px solid var(--line)}
+.du-prev.sim{grid-template-rows:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:110px}
+.du-prev.sim .pv.a,.du-prev.sim .pv.b,.du-prev.sim .du-flip{grid-row:auto;transform:none}
+.du-prev.sim .du-flip{flex-direction:column;border-block:0;border-inline:3px solid var(--line)}
 .du-num{font-size:clamp(90px,16vw,170px)}
 .du-card{max-width:620px}
 }
@@ -2994,11 +3001,11 @@ function vPot() {
     return '<div class="prow" style="--i:' + i + '"><span class="n">' + avP(k, 34) + '<b>' + N(k) + '</b></span><span class="was">' + fmt(P.before[k]) + ' → <b>' + fmt(S.pts[k]) + '</b></span>' +
       '<span class="share' + (g ? '' : ' nil') + '"' + (g && animNow ? ' data-count="' + g + '"' : '') + '>' + (g ? '+' + g : '+0') + '</span></div>';
   }).join('');
-  const why = P.W === 0 ? '<p>Die Kasse ist leer. Ihr habt keine Wir-Punkte gesammelt, also gibt es nichts zu verteilen.</p>' :
-    '<p><b>Alle haben mitgesammelt, die Hinteren bekommen etwas mehr.</b> Ihr habt zusammen <b>' + P.W + ' Wir-Punkte</b> verdient. Die Hälfte geht gleichmäßig an alle. Die andere Hälfte hilft denen, die hinten liegen: höchstens ein Viertel vom Rückstand, und niemand wird überholt.</p>';
+  const why = P.W === 0 ? '<p>Leer. Nichts zu verteilen.</p>' :
+    '<p><b>Punkte für alle. Wer hinten liegt, bekommt mehr.</b></p>';
   /* Viele Leute, kleine Kasse: Reicht es nicht für einen ganzen Punkt je Person, stimmt der Satz mit der Hälfte nicht. */
-  const why2 = P.W && !P.base ? '<p><b>' + (paid ? 'Die Kasse hilft heute nur denen, die hinten liegen.' : 'Heute reicht die Kasse nicht zum Verteilen.') + '</b> Ihr habt zusammen <b>' + P.W + (P.W === 1 ? ' Wir-Punkt' : ' Wir-Punkte') + '</b> verdient, für ' + n + ' Personen ' + (P.W === 1 ? 'ist' : 'sind') + ' das zu wenig für einen Punkt an alle.</p>' : why;
-  const rest = P.rest ? '<p class="muted">Ausgezahlt: ' + paid + '. Rest ' + P.rest + ' bleibt im Teamtitel.</p>' : '<p class="muted">Ausgezahlt: ' + paid + '. Die Kasse ist jetzt leer, der Teamtitel bleibt.</p>';
+  const why2 = P.W && !P.base ? '<p><b>' + (paid ? 'Die Kasse hilft heute nur denen, die hinten liegen.' : 'Heute reicht die Kasse nicht zum Verteilen.') + '</b></p>' : why;
+  const rest = P.rest ? '<p class="muted">Ausgezahlt: ' + paid + '. Rest ' + P.rest + '</p>' : '<p class="muted">Ausgezahlt: ' + paid + '</p>';
   return card('<div class="rh"><span class="tag">Teamkasse</span><span class="muted">vor dem Finale</span></div>' +
     '<div class="potshow' + (animNow ? ' go' : ' open') + '">' + VAULT + '<p class="potW"><span id="potW" data-w="' + P.W + '">' + (animNow && !reduced() ? 0 : P.W) + '</span><small>Wir-Punkte</small></p></div>' +
     why2 + '<div class="prows">' + rows + '</div>' + rest +
@@ -3130,15 +3137,14 @@ const NEU = {
 function vImpo() {
   const r = S.r, cur = r.order[r.k], n = '<p class="muted">Antwort ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'how') return card(head() + howBox() + '' + (r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '. Alle anderen raten am Ende mit.</p>' : '') + '<p>Das Gerät geht einmal herum. Jede ' + (r.order.length < active().length ? 'ausgeloste ' : '') + 'Person liest ihre Frage und tippt eine kurze Antwort. <b>Eine Person bekommt eine leicht andere Frage</b> und weiß davon nichts, bis alle Antworten aufgedeckt werden.</p>' +
-    '<p class="muted">Imposter erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter.</p><div class="row">' + btn('im-go', 'Los geht’s', 'pri') + '</div>');
-  if (r.stage === 'pass') return passCard(cur, 'Fragen-Imposter: ' + N(cur) + ' beantwortet heimlich eine Frage', 'im-show');
-  if (r.stage === 'secret') return card(head() + lookAwayFor(cur) + n + '<p class="big">' + esc(r.q[cur === r.im ? 1 : 0]) + '</p><label class="lab-in" for="im-a">' + N(cur) + ', deine Antwort in wenigen Worten</label>' +
-    '<input type="text" id="im-a" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.ans[cur] || '') + '"><p class="muted">Behalte die Frage für dich, auch wenn sie dir komisch vorkommt.</p>' +
+  if (r.stage === 'how') return card(head() + howBox() + '' + (r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '</p>' : '') +
+    '<p class="muted">Erwischt: +1 für alle anderen. Entkommen: +2 für den Imposter.</p><div class="row">' + btn('im-go', 'Los geht’s', 'pri') + '</div>');
+  if (r.stage === 'pass') return passCard(cur, 'Fragen-Imposter: Deine geheime Frage', 'im-show');
+  if (r.stage === 'secret') return card(head() + lookAwayFor(cur) + n + '<p class="big">' + esc(r.q[cur === r.im ? 1 : 0]) + '</p><label class="lab-in" for="im-a">Deine kurze Antwort</label>' +
+    '<input type="text" id="im-a" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.ans[cur] || '') + '"><p class="muted">Frage nicht verraten.</p>' +
     '<div class="row"><button class="pri" data-a="im-ok"' + (r.ans[cur] ? '' : ' disabled') + '>Antwort abgeben</button></div>');
   const list = '<p class="muted">Die Frage war</p><p class="big">' + esc(r.q[0]) + '</p><div class="im-list">' + r.order.map(i => '<div class="im-a">' + av(i, 40) + '<div><b>' + N(i) + '</b><p>' + esc(r.ans[i]) + '</p></div></div>').join('') + '</div>';
-  if (r.stage === 'show') return card(head() + list + '<p><b>Eine Person hatte eine andere Frage.</b> Fragt nach: Wer eine komische Antwort hat, muss sie jetzt verteidigen. Auch der Imposter merkt es erst hier und redet sich raus.</p>' +
-    '<p class="muted">Genug diskutiert? Auf „Jetzt!“ zeigen alle gleichzeitig auf die Person, die sie verdächtigen.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
+  if (r.stage === 'show') return card(head() + list + '<p><b>Eine Person hatte eine andere Frage.</b> Wer klingt komisch? Diskutiert, dann zeigt ihr gleichzeitig.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
   return card(head() + list + '<p class="big">Auf wen zeigen die meisten?</p><div class="col">' + r.order.map(i => '<button class="pbtn" data-a="im-v" data-v="' + i + '">' + av(i, 34) + ' ' + N(i) + '</button>').join('') + '</div><div class="row">' + btn('im-v', 'Gleichstand', '', -1) + '</div>');
 }
 onAct('im-go', () => { S.r.stage = 'pass'; });
@@ -3190,9 +3196,7 @@ function vStirn() {
   if (r.stage === 'done') return vCel();
   if (r.stage === 'run') return card(head() + '<p>' + N(g) + ' rät gerade.</p>');
   return card(head() + howBox() + turnBox(g) + '<p class="big">' + secOf(60) + ' Sekunden</p>' +
-    '<p><b>' + N(g) + '</b> rät und sieht den Begriff nicht. ' + OTc(g) + (M ? ' erklären' : ' erklärt') + ' ihn, ohne das Wort zu sagen. Vormachen ist erlaubt. Es kommen Begriffe und Promis, die jeder kennt; bei Promis steht „Promi“ über dem Namen.</p>' +
-    '<ul class="sr-how"><li><b>Am Handy:</b> Halt es dir an die Stirn, Bildschirm nach vorn. Erraten? Bildschirm kurz zum Boden kippen. Zu schwer? Kurz zur Decke kippen.</li><li><b>Am PC oder Tablet:</b> ' + N(g) + ' setzt sich mit dem Rücken zum Bildschirm. ' + OTc(g) + (M ? ' tippen' : ' tippt') + ' auf die Knöpfe.</li></ul>' +
-    '<p class="muted">Die Knöpfe gehen immer, auch wenn das Kippen nicht klappt.</p><div class="row">' + btn('sr-start', 'Bereit, Uhr starten', 'pri') + '</div>');
+    '<p class="muted">Am PC: ' + N(g) + ' sitzt mit dem Rücken zum Bildschirm, die anderen tippen.</p><div class="row">' + btn('sr-start', 'Bereit, Uhr starten', 'pri') + '</div>');
 }
 onOverlay(() => {
   if (!stRun()) return '';
@@ -3213,12 +3217,12 @@ onAct('sr-skip', () => { const r = S.r; if (!stRun()) return false; r.skip++; r.
 function vSell() {
   const r = S.r, g = r.g, M = multi(), item = '<div class="dossier"><span class="stamp">Zu verkaufen</span><p class="mission">' + esc(r.item) + '</p></div>';
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'how') return card(head() + howBox() + turnBox(g) + item + '<p><b>' + N(g) + '</b> hat ' + secOf(30) + ' Sekunden, um ' + (M ? 'euch' : N(1 - g)) + ' genau das anzudrehen. Nach der Hälfte kommt eine Frage aus dem Publikum, die muss ' + N(g) + ' beantworten.</p>' +
-    '<p class="muted">' + (M ? 'Alle kaufen: +3. Mehr als die Hälfte: +2. Mindestens eine Person: +1.' : 'Kauft ' + N(1 - g) + ': +2 für ' + N(g) + ' und +1 Schnäppchen-Punkt für ' + N(1 - g) + '.') + '</p><div class="row">' + btn('sl-start', 'Uhr starten', 'pri') + btn('sl-reroll', 'Anderer Gegenstand') + '</div>');
+  if (r.stage === 'how') return card(head() + howBox() + turnBox(g) + item + '' +
+    '<p class="muted">' + (M ? secOf(30) + ' Sekunden. Je mehr kaufen, desto mehr Punkte.' : secOf(30) + ' Sekunden. Gekauft: +2 für ' + N(g) + ', +1 für ' + N(1 - g) + '.') + '</p><div class="row">' + btn('sl-start', 'Uhr starten', 'pri') + btn('sl-reroll', 'Anderer Gegenstand') + '</div>');
   if (r.stage === 'run') { const half = leftOf(r) <= r.dur / 2; return card(head() + timerHtml(r, N(g) + ' verkauft') + item + '<div class="sl-ask" id="sl-ask"' + (half ? '' : ' hidden') + '><span>Frage aus dem Publikum</span><p>' + esc(r.ask) + '</p></div><div class="row">' + btn('sl-stop', 'Fertig', 'pri') + '</div>'); }
   if (!M) return card(head() + item + '<p class="big">' + N(1 - g) + ', gekauft?</p><div class="row">' + btn('sl-two', 'Gekauft!', 'pri', 1) + btn('sl-two', 'Nein danke', '', 0) + '</div>');
   const vs = voters(g), nb = vs.filter(i => r.buy[i]).length;
-  return card(head() + item + '<p class="big">Wer kauft? Hände hoch!</p><p class="muted">Tippt alle an, die kaufen. Ehrlich sein: Es zählt, ob es euch überzeugt oder zum Lachen gebracht hat.</p>' +
+  return card(head() + item + '<p class="big">Wer kauft? Hände hoch!</p><p class="muted">Tippt alle an, die kaufen.</p>' +
     '<div class="hands">' + vs.map(i => '<button class="hand' + (r.buy[i] ? ' on' : '') + '" data-a="sl-h" data-v="' + i + '" aria-pressed="' + !!r.buy[i] + '">' + av(i, 46) + '<span class="hn">' + N(i) + '</span><span class="hs">' + (r.buy[i] ? '✋ Kauft' : 'Kauft nicht') + '</span></button>').join('') + '</div>' +
     '<div class="row">' + btn('sl-res', nb ? 'Verkauf abschließen (' + nb + ' von ' + vs.length + ')' : 'Keiner kauft', 'pri') + '</div>');
 }
@@ -3251,13 +3255,12 @@ function vKenn() {
   const cur = r.order[r.k], t = kennT(r), n = '<p class="muted">Frage ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
   if (r.stage === 'how') {
     const L = r.last, strip = !L ? '' : '<p class="kn-last' + (L.ok ? ' ok' : '') + '">' + (L.ok ? 'Stimmt! +1 für ' + N(L.a) + '.' : (L.late ? 'Zeit um. ' : 'Daneben. ') + N(L.t) + ', verrat die richtige Antwort.') + '</p>';
-    return card(head() + (r.k === 0 ? howBox() + (M && r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '. Alle anderen hören zu.</p>' : '') : strip) + n + turnBox(cur) +
-      '<p>Gleich kommt eine Frage über <b>' + N(t) + '</b>. Sobald du tippst, laufen ' + secOf(15) + ' Sekunden. Lies die Frage laut vor und sag eine Antwort. Die erste zählt. ' + N(t) + ' sagt dann, ob es stimmt.</p>' +
-      (r.k === 0 ? '<p class="muted">Stimmt: +1 für dich. Danach geht das Gerät an die Person, um die es ging.</p>' : '') + '<div class="row">' + btn('kn-go', 'Frage zeigen', 'pri') + '</div>');
+    return card(head() + (r.k === 0 ? howBox() + (M && r.order.length < active().length ? '<p><b>Ausgelost:</b> ' + listN(r.order) + '</p>' : '') : strip) + n + turnBox(cur) +
+      '<p>Frage über <b>' + N(t) + '</b>, ' + secOf(15) + ' Sekunden.</p><div class="row">' + btn('kn-go', 'Frage zeigen', 'pri') + '</div>');
   }
   const q = '<p class="big">' + mtext(r.q, t) + '</p>', bs = '<div class="row">' + btn('kn', 'Stimmt', 'pri', 1) + btn('kn', 'Falsch', '', 0) + '</div>';
-  if (r.stage === 'run') return card(head() + n + timerHtml(r, N(cur) + ' über ' + N(t)) + q + '<p class="muted">Die erste Antwort zählt. ' + N(t) + ' entscheidet.</p>' + bs);
-  return card(head() + n + q + '<p><b>Zeit um! ' + N(t) + ', kam die richtige Antwort noch vor dem Buzzer?</b></p>' + bs);
+  if (r.stage === 'run') return card(head() + n + timerHtml(r, N(cur) + ' über ' + N(t)) + q + '<p class="muted">' + N(t) + ' entscheidet.</p>' + bs);
+  return card(head() + n + q + '<p><b>Zeit um! ' + N(t) + ', war es richtig?</b></p>' + bs);
 }
 onAct('kn-go', () => { const r = S.r; if (!r || r.t !== 'kenn' || r.stage !== 'how') return false; r.q = draw('kenn', r.q === null ? undefined : r.q); r.late = false; r.stage = 'run'; setTimer(r, 15); buzz(40); });
 onAct('kn', v => {
@@ -3327,10 +3330,10 @@ function ruleGains(kind, k, st) {
 const RULE_ST = {mis: ['geschafft', 'gescheitert', 'nichtgemacht'], role: ['geschafft', 'nichtgemacht', 'durchschaut']};
 const ruleLab = (kind, k, st) => {
   const o = multi() ? 'alle anderen' : N(1 - k);
-  if (kind === 'mis') return st === 'geschafft' ? 'Geschafft (+' + (dblOn(k) ? 6 : 3) + ')' : st === 'gescheitert' ? 'Versucht, nicht geschafft' : 'Gar nicht gemacht (+1 für ' + o + ')';
+  if (kind === 'mis') return st === 'geschafft' ? 'Geschafft (+' + (dblOn(k) ? 6 : 3) + ')' : st === 'gescheitert' ? 'Nicht geschafft' : 'Nicht versucht (+1 für ' + o + ')';
   return st === 'geschafft' ? 'Gespielt (+2)' : st === 'nichtgemacht' ? 'Gar nicht gespielt (+1 für ' + o + ')' : 'Durchschaut (+1 für ' + o + ')';
 };
-const ruleTitle = (kind, st) => kind === 'mis' ? ({geschafft: 'Mission erfüllt!', gescheitert: 'Versucht, nicht geschafft', nichtgemacht: 'Gar nicht gemacht'})[st] : ({geschafft: 'Rolle gespielt!', nichtgemacht: 'Gar nicht gespielt', durchschaut: 'Durchschaut!'})[st];
+const ruleTitle = (kind, st) => kind === 'mis' ? ({geschafft: 'Mission erfüllt!', gescheitert: 'Nicht geschafft', nichtgemacht: 'Nicht versucht'})[st] : ({geschafft: 'Rolle gespielt!', nichtgemacht: 'Gar nicht gespielt', durchschaut: 'Durchschaut!'})[st];
 const susGains = (a, t, marks) => gSum(marks.map(ok => ok ? {w: a, n: 2} : {w: t, n: 1}));
 function finGains(j, flips, voided) {
   const f = S.f, x = f.res[j], hard = isHard(f.qs[j]);
@@ -3470,11 +3473,11 @@ function vObj() {
   let h = '';
   if (m.stage === 'who') {
     const pen = objPen();
-    const sub = i => { const tok = S.obj.tok[i], n = S.obj.n[i]; return !M ? 'Einspruch erheben' : n >= OBJ_MAX ? 'Schon ' + OBJ_MAX + ' Einsprüche, Schluss' : tok <= 0 ? 'Keine Marke mehr' : tok + (tok === 1 ? ' Marke' : ' Marken') + ' übrig · ' + n + ' von ' + OBJ_MAX + ' Einsprüchen'; };
-    const rule = pen ? 'Angenommen: Die Punkte werden korrigiert, wer dadurch verliert, zahlt −' + pen + '. Abgelehnt: −' + pen + ' für die Einspruch-Person' + (M ? ' und die Marke ist weg.' : '.') : 'Schulmodus: Einspruch ohne Minuspunkte, nur die Korrektur selbst.';
-    h = '<h2>Einspruch</h2><p>Gegen die Wertung: <b>' + s.title + '</b>. Wer erhebt Einspruch?</p><div class="col">' +
+    const sub = i => { const tok = S.obj.tok[i], n = S.obj.n[i]; return !M ? 'Einspruch erheben' : n >= OBJ_MAX ? 'Schon ' + OBJ_MAX + ' Einsprüche, Schluss' : tok <= 0 ? 'Keine Marke mehr' : tok + (tok === 1 ? ' Marke' : ' Marken') + ' übrig'; };
+    const rule = pen ? 'Wer unrecht hat, zahlt −' + pen + '.' : 'Schulmodus: keine Minuspunkte.';
+    h = '<h2>Einspruch</h2><p>Wer ist nicht einverstanden?</p><div class="col">' +
       ids().map(i => '<button class="pbtn" data-a="obj-who" data-v="' + i + '"' + (canObj(i) ? '' : ' disabled') + '>' + av(i, 34) + '<span>' + N(i) + '<small>' + sub(i) + '</small></span></button>').join('') +
-      '</div><p class="muted">' + rule + (M ? '' : (objTwoDuel() ? ' Zu zweit entscheidet sofort das Duell: Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.' : ' Zu zweit gibt es keine Marken: Ihr einigt euch.')) + '</p><div class="row">' + backBtn('obj-x') + '</div>';
+      '</div><p class="muted">' + rule + (M ? '' : (objTwoDuel() ? ' Das Duell entscheidet.' : ' Ihr einigt euch.')) + '</p><div class="row">' + backBtn('obj-x') + '</div>';
   } else if (m.stage === 'fix') {
     const b = objBefore(s), a = objAfter(s), changed = objDiff(b, a).length > 0;
     let body = '';
@@ -3494,29 +3497,29 @@ function vObj() {
       body = '<div class="col">' + ids().map(p => { const fl = s.flips.includes(p), cur = x.r[p].ok; return '<button class="opt' + (fl ? ' on' : '') + '" data-a="obj-flip" data-v="' + p + '"' + (s.nvoid ? ' disabled' : '') + ' aria-pressed="' + fl + '">Tipp von ' + N(p) + ' doch als <b>' + (cur ? 'falsch' : 'richtig') + '</b> werten' + (fl ? '<small>geändert: zählt jetzt als ' + (cur ? 'falsch' : 'richtig') + '</small>' : '<small>bisher ' + (cur ? 'richtig' : 'falsch') + '</small>') + '</button>'; }).join('') +
         '<button class="opt' + (s.nvoid ? ' on' : '') + '" data-a="obj-void" aria-pressed="' + s.nvoid + '">' + (s.nvoid ? 'Frage ist gestrichen, keine Punkte' : 'Frage streichen, keine Punkte') + '</button></div>';
     }
-    h = '<h2>Einspruch von ' + N(m.k) + '</h2><p><b>' + s.title + '</b>: Stell ein, wie es richtig wäre.</p>' + body +
-      '<p class="muted">So würde es werden: ' + diffText(b, a) + '.</p><div class="row">' + backBtn('obj-back') + '<button class="pri" data-a="obj-vote-go"' + (changed ? '' : ' disabled') + '>' + (M ? 'Hände hoch!' : !objTwoDuel() ? 'Einigt euch' : objSelfFix(m.k, b, a) ? 'Punkte korrigieren' : '⚔️ Ab ins Duell!') + '</button></div>';
+    h = '<h2>Einspruch von ' + N(m.k) + '</h2><p><b>' + s.title + '</b>: Stell es richtig ein.</p>' + body +
+      '<p class="muted">Neu: ' + diffText(b, a) + '</p><div class="row">' + backBtn('obj-back') + '<button class="pri" data-a="obj-vote-go"' + (changed ? '' : ' disabled') + '>' + (M ? 'Hände hoch!' : !objTwoDuel() ? 'Einigt euch' : objSelfFix(m.k, b, a) ? 'Punkte korrigieren' : '⚔️ Ab ins Duell!') + '</button></div>';
   } else if (m.stage === 'vote') {
     /* Hände hoch: eine Person tippt die Avatare an, die für die Korrektur sind. Alle anderen zählen als „Bleibt so“. */
     const ny = m.votes.filter(v => v === 1).length, nn = NP() - ny, mode = objMode(ny, nn), losers = objLosers(m.prop);
     const selfFix = losers.length > 0 && losers.every(x => x.w === m.k);
     const what = !nn ? 'Alle dafür: Korrektur.' : mode === 'duel' ? ny + ' gegen ' + nn + ': zu knapp, das Duell entscheidet.' : mode === 'coin' ? ny + ' gegen ' + nn + ': Gleichstand, die Münze entscheidet.' : ny + ' gegen ' + nn + ': Mehrheit ' + (ny > nn ? 'für die Korrektur.' : 'dagegen, es bleibt so.');
-    h = '<h2>Hände hoch!</h2><p><b>' + N(m.k) + '</b> schlägt vor: ' + diffText(m.prop.before, m.prop.after) + '.</p><p class="big hq">Wer ist für die Korrektur? Hände hoch!</p>' +
-      '<p class="muted">Eine Person tippt alle an, die die Hand oben haben. Wer nicht angetippt ist, zählt als „Bleibt so“.</p>' +
+    h = '<h2>Hände hoch!</h2><p><b>' + N(m.k) + '</b> schlägt vor: ' + diffText(m.prop.before, m.prop.after) + '.</p><p class="big hq">Wer ist dafür?</p>' +
+      '<p class="muted">Tippt alle an, die dafür sind.</p>' +
       '<div class="hands">' + ids().map(i => { const fix = i === m.k, on = m.votes[i] === 1; return '<button class="hand' + (on ? ' on' : '') + (fix ? ' fix' : '') + '" data-a="obj-h" data-v="' + i + '"' + (fix ? ' disabled' : '') + ' aria-pressed="' + on + '">' + av(i, 46) + '<span class="hn">' + N(i) + '</span><span class="hs">' + (on ? '✋ Korrektur' : 'Bleibt so') + (fix ? ' · Einspruch' : '') + '</span></button>'; }).join('') + '</div>' +
       '<p class="muted tally">' + what + '</p>' +
-      (selfFix ? '<p class="muted">' + N(m.k) + ' korrigiert den eigenen Gewinn nach unten: keine Strafe für Falschaussage.</p>' :
-        losers.length === 1 ? '<div class="row"><button class="schere" data-a="obj-schere">✂️ Schere, mein Fehler<small>' + N(losers[0].w) + ' gibt den Fehler zu: Korrektur sofort, ohne Strafe.</small></button></div>' : '') +
+      (selfFix ? '<p class="muted">' + N(m.k) + ' korrigiert sich selbst: keine Strafe.</p>' :
+        losers.length === 1 ? '<div class="row"><button class="schere" data-a="obj-schere">✂️ Schere, mein Fehler<small>' + N(losers[0].w) + ' gibt es zu: keine Strafe.</small></button></div>' : '') +
       '<div class="row">' + btn('obj-eval', 'Auswerten', 'pri buzzer') + '</div><div class="row">' + btn('obj-undo', '‹ Einspruch zurückziehen') + '</div>';
   } else if (m.stage === 'agree') {
     /* Nur zu zweit mit „Streit-Duelle“ aus: keine Abstimmung, die andere Person tippt. */
     const o = 1 - m.k, pen = objPen(), losers = objLosers(m.prop), schere = losers.length === 1 && losers[0].w === o, selfFix = losers.length > 0 && losers.every(x => x.w === m.k);
     h = '<h2>Einigt euch</h2><p><b>' + N(m.k) + '</b> schlägt vor: ' + diffText(m.prop.before, m.prop.after) + '.</p><p class="big">' + N(o) + ', stimmt das?</p>' +
-      '<p class="muted">' + N(o) + ' tippt. ' + (schere ? 'Stimmst du zu, gibst du den Fehler selbst zu: Korrektur ohne Strafe (Schere).' : selfFix ? N(m.k) + ' korrigiert den eigenen Gewinn nach unten: Korrektur ohne Strafe.' + (pen ? ' Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : '') : pen ? 'Nein heißt: Einspruch abgelehnt, ' + N(m.k) + ' zahlt −' + pen + '.' : 'Schulmodus: keine Strafe, egal wie es ausgeht.') + '</p>' +
+      '<p class="muted">' + (schere ? 'Zugeben kostet nichts.' : pen ? 'Bei Nein zahlt ' + N(m.k) + ' −' + pen + '.' : 'Keine Strafe.') + '</p>' +
       '<div class="row">' + btn('obj-agree', schere ? '✂️ Stimmt, mein Fehler' : 'Stimmt, Korrektur', 'pri', 1) + btn('obj-agree', 'Nein, bleibt so', '', 0) + '</div><div class="row">' + btn('obj-undo', '‹ Einspruch zurückziehen') + '</div>';
   } else if (m.stage === 'coin') {
     const yesWin = m.win === 'a';
-    h = '<h2>Münzwurf</h2><p>' + listN(m.sides.a) + ' gegen ' + listN(m.sides.b) + ': zu knapp für eine Mehrheit. Die Münze entscheidet.</p>' +
+    h = '<h2>Münzwurf</h2><p>' + listN(m.sides.a) + ' gegen ' + listN(m.sides.b) + ': Die Münze entscheidet.</p>' +
       '<div class="coinbox"><div class="coin ' + (yesWin ? 'ca' : 'cb') + (animNow ? ' flip' : '') + '"><span class="face fa">Korrektur</span><span class="face fb">Bleibt so</span></div></div>' +
       '<p class="big late">' + (yesWin ? 'Korrektur!' : 'Es bleibt so.') + '</p><div class="row late">' + btn('obj-coin', 'Weiter', 'pri') + '</div>';
   } else if (m.stage === 'duel') {
@@ -3653,21 +3656,21 @@ const lookAway = who => '<div class="look-away" role="alert">🙈 ' + (who === n
 const lookAwayFor = k => lookAway(multi() ? null : 1 - k);
 /* Kasten „So geht’s“ (Spieltest, Punkt 4): höchstens drei Ein-Satz-Schritte je Rundentyp. Beim ersten Mal pro Partie offen (S.seenHow[t] = Rundenindex), danach eingeklappt. */
 const HOW = {
-  sync: ['Beide denken sich ein Wort zur Kategorie aus.', 'Auf „Jetzt!“ sagt ihr es gleichzeitig laut.', 'Gleiches Wort = Punkte.'],
-  who: ['Lest die Frage laut vor.', 'Auf „Jetzt!“ zeigen alle gleichzeitig auf eine Person.', 'Alle zeigen auf dieselbe = Punkt.'],
-  scale: ['Eine Person sieht heimlich das Ziel auf der Skala.', 'Sie sagt einen Begriff, der genau dort hingehört.', 'Die anderen schieben den Regler dahin.'],
-  taboo: ['Eine Person erklärt Begriffe ohne die verbotenen Wörter.', 'Die anderen rufen rein.', 'Jeder erratene Begriff = Punkt.'],
-  panto: ['Eine Person spielt Begriffe vor, ganz ohne Worte.', 'Jeder Begriff hat ein Handicap.', 'Jeder erkannte Begriff = Punkt.'],
-  back: ['Eine Person sitzt mit dem Rücken zur anderen.', 'Die andere malt das Motiv mit dem Finger auf den Rücken.', 'Richtig geraten = Punkt, zwei Versuche pro Motiv.'],
-  lie: ['Eine Person erfährt heimlich: Wahrheit oder Lüge.', 'Sie erzählt eine Geschichte zum Thema.', 'Die anderen tippen: wahr oder gelogen?'],
-  laugh: ['Eine Person bringt die andere zum Lachen.', 'Die andere bleibt ernst, bis die Uhr abläuft.', 'Wer gewinnt, bekommt +2.'],
-  chain: ['Reihum sagt jede Person ein Wort.', 'Es beginnt mit dem letzten Buchstaben des vorigen Worts.', 'Uhr abgelaufen oder Fehler = verloren.'],
-  five: ['Du siehst eine Aufgabe.', 'Nenne in fünf Sekunden drei passende Dinge.', 'Geschafft = +1.'],
-  impo: ['Jede Person beantwortet heimlich eine Frage. Eine hat eine leicht andere.', 'Alle Antworten werden aufgedeckt, komische muss man verteidigen.', 'Alle zeigen gleichzeitig auf den Verdächtigen.'],
-  stirn: ['Eine Person hält sich das Gerät an die Stirn und rät.', 'Die anderen erklären das Wort, ohne es zu sagen.', 'Jeder erratene Begriff = Punkt.'],
-  sell: ['Du bekommst einen sinnlosen Gegenstand.', 'Preis ihn an, bis die Uhr abläuft.', 'Danach heben alle die Hand, die ihn kaufen.'],
-  kenn: ['Du bekommst eine Frage über die Person, die nach dir dran ist.', 'Sag in 15 Sekunden eine Antwort. Die erste zählt.', 'Stimmt sie, gibt es +1. Dann ist diese Person dran.'],
-  whoM: ['Eine Person macht die Augen zu. Lest die Frage laut vor.', 'Auf „Jetzt!“ zeigen alle anderen auf eine Person und lassen den Finger stehen.', 'Die Person mit den Augen zu nennt einen Namen. Zeigen die meisten dorthin = Punkt.']
+  sync: ['Denkt euch ein Wort zur Kategorie.', 'Bei „Jetzt!“ gleichzeitig sagen.', 'Gleiches Wort = Punkte.'],
+  who: ['Frage vorlesen.', 'Bei „Jetzt!“ auf eine Person zeigen.', 'Alle einig = Punkt.'],
+  scale: ['Eine Person sieht das Ziel.', 'Sie nennt etwas, das genau dort liegt.', 'Die anderen schieben den Regler hin.'],
+  taboo: ['Erklären, ohne die verbotenen Wörter.', 'Erraten = Punkt.'],
+  panto: ['Vorspielen, ohne Worte und Geräusche.', 'Jeder Begriff hat ein Handicap.', 'Erkannt = Punkt.'],
+  back: ['Mit dem Finger auf den Rücken malen.', 'Zwei Versuche zum Raten.', 'Erkannt = Punkt.'],
+  lie: ['Eine Person erzählt eine Geschichte.', 'Ihr stellt bis zu drei Fragen.', 'Wahr oder gelogen?'],
+  laugh: ['Bring dein Gegenüber zum Lachen.', 'Zähne oder Lachgeräusch = verloren.', 'Kein Kitzeln.'],
+  chain: ['Reihum ein Nomen sagen, keine Namen.', 'Immer mit dem letzten Buchstaben: Sonne, Esel, Lampe.', 'Zu langsam oder falsch = verloren.'],
+  five: ['Nenn drei Dinge, bevor die Zeit um ist.', 'Geschafft = +1.'],
+  impo: ['Alle beantworten heimlich eine Frage.', 'Eine Person hat eine andere: der Imposter.', 'Findet ihn.'],
+  stirn: ['Handy an die Stirn, Bildschirm nach vorn.', 'Die anderen erklären, ohne das Wort zu sagen.', 'Nach unten kippen = erraten, nach oben = weiter.'],
+  sell: ['Preis den Gegenstand an.', 'Wer überzeugt ist, kauft.'],
+  kenn: ['Du bekommst eine Frage über die nächste Person.', 'Die erste Antwort zählt.', 'Richtig = +1.'],
+  whoM: ['Eine Person macht die Augen zu.', 'Bei „Jetzt!“ zeigen die anderen auf jemanden.', 'Sie rät, auf wen die meisten zeigen.']
 };
 function howBox(t) {
   t = t || (S.r && S.r.t);
@@ -3998,7 +4001,9 @@ function runImgFree() {
 }
 
 /* Spielwerte in Pixel je Frame bei 60 Hz, über dt skaliert (Dino-Gefühl). VMAX 11 und ACC 1/2200: gnädiger als die erste Fassung. */
-const RUN = {G: .62, JUMP: -9.2, V0: 6, VMAX: 11, ACC: 1 / 2200, GAP: [300, 650], HIT: .7, H: 150, FX: 56, FW: 34, FH: 52, EDGE: 6};
+const RUN = {G: .62, JUMP: -9.2, V0: 6, VMAX: 11, ACC: 1 / 2200, GAP: [300, 650], HIT: .7, H: 150, FX: 56, FW: 34, FH: 52, EDGE: 6,
+  /* Sprint-Duell: schneller, dichter (etwa alle 0,8 s ein Hindernis). Der Mindestabstand bleibt größer als ein Sprung (rund 30 Bilder). */
+  SV0: 7, SVMAX: 10.5, SACC: 1 / 2400, SGAP: [42, 58], FIRST: 420};
 /* Hindernisse aus der Agentenwelt: Breite, Höhe (Hitbox) und Zeichnung. */
 const RUN_OBS = {
   koffer: {w: 32, h: 24, draw(x, b, g, t) {
@@ -4049,7 +4054,7 @@ const Runner = {
     if (!(el instanceof HTMLCanvasElement)) { c = document.createElement('canvas'); c.className = 'runc fill'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Agenten-Lauf: Tippen zum Starten und Springen'); el.append(c); own = true; }
     c.tabIndex = 0;
     const x = c.getContext('2d');
-    const I = {el: c, host: own ? el : null, x, raf: 0, state: 'idle', agentId: AG[o.agentId] ? o.agentId : AGS[0], seconds: +o.seconds || 0, onEnd: o.onEnd, onState: o.onState,
+    const I = {el: c, host: own ? el : null, x, raf: 0, state: 'idle', agentId: AG[o.agentId] ? o.agentId : AGS[0], seconds: +o.seconds || 0, seed: +o.seed || 0, onEnd: o.onEnd, onState: o.onState,
       W: 0, H: RUN.H, dpr: 1, last: 0, t: 0, dist: 0, speed: RUN.V0, y: 0, vy: 0, air: false, obs: [], nextAt: 0, bg: [], overAt: 0, timeLeft: 0, best: 0, visible: true, dead: false, paused: false, ended: false, timers: []};
     I.img = runImage(I.agentId, () => { if (!I.dead && I.state !== 'run') runDraw(I); });
     const size = () => {
@@ -4058,10 +4063,12 @@ const Runner = {
       const w = Math.max(200, Math.round(c.clientWidth || host.clientWidth || 320));
       const h = own ? Math.max(150, Math.round(el.clientHeight || c.clientHeight || 200)) : RUN.H;
       const dpr = Math.min(2, devicePixelRatio || 1);
-      if (w === I.W && h === I.H && dpr === I.dpr && c.width) return;
-      I.dpr = dpr; I.W = w; I.H = h;
+      /* Sprint auf großen Bildschirmen: Figur und Hindernisse bis doppelt so groß, sonst laufen sie winzig unter viel leerem Himmel. */
+      const z = I.seconds ? Math.max(1, Math.min(2, h / 300, w / 560)) : 1;
+      if (w === I.cw && h === I.ch && dpr * z === I.dpr && c.width) return;
+      I.dpr = dpr * z; I.cw = w; I.ch = h; I.W = w / z; I.H = h / z;
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.setTransform(dpr * z, 0, 0, dpr * z, 0, 0);
       const r = runRng(w * 7 + h);
       I.bg = []; for (let i = 0; i < Math.ceil(w / 90) + 2; i++) I.bg.push({x: i * 90 + r() * 40, w: 26 + r() * 40, h: 30 + r() * 50});
       if (I.state !== 'run') runDraw(I);
@@ -4137,8 +4144,8 @@ function runTap(I) {
   if (I.state === 'run' && !I.air) { I.vy = RUN.JUMP; I.air = true; beep(540, .07, 'square', .03); }
 }
 function runStart(I) {
-  I.dist = 0; I.speed = RUN.V0; I.y = 0; I.vy = 0; I.air = false; I.obs = []; I.t = 0; I.last = 0; I.paused = false; I.ended = false;
-  I.nextAt = I.W + 120; I.timeLeft = I.seconds * 1000; I.best = I.seconds ? 0 : runRecs()[I.agentId] || 0;
+  I.dist = 0; I.speed = I.seconds ? RUN.SV0 : RUN.V0; I.y = 0; I.vy = 0; I.air = false; I.obs = []; I.t = 0; I.last = 0; I.paused = false; I.ended = false;
+  I.nextAt = RUN.FIRST; I.rng = I.seed ? runRng(I.seed) : Math.random; I.kinds = []; I.timeLeft = I.seconds * 1000; I.best = I.seconds ? 0 : runRecs()[I.agentId] || 0;
   runSet(I, 'run');
   beep(660, .06, 'square', .03);
   if (I.raf) cancelAnimationFrame(I.raf);
@@ -4165,19 +4172,22 @@ function runFrame(I, ts) {
   I.last = ts;
   I.t += dt * 16.667;
   /* Bewegung */
-  I.speed = Math.min(RUN.VMAX, RUN.V0 + I.dist * RUN.ACC);
+  I.speed = I.seconds ? Math.min(RUN.SVMAX, RUN.SV0 + I.dist * RUN.SACC) : Math.min(RUN.VMAX, RUN.V0 + I.dist * RUN.ACC);
   I.dist += I.speed * dt;
   if (I.air) { I.vy += RUN.G * dt; I.y += I.vy * dt; if (I.y >= 0) { I.y = 0; I.vy = 0; I.air = false; } }
   I.obs.forEach(o => o.x -= I.speed * dt);
   I.obs = I.obs.filter(o => o.x > -80);
-  /* Nachschub: Abstand wächst leicht mit dem Tempo, nie dreimal dasselbe hintereinander. */
-  if (I.dist >= I.nextAt) {
-    let k = RUN_KINDS[Math.floor(Math.random() * RUN_KINDS.length)];
-    const n = I.obs.length;
-    if (n >= 2 && I.obs[n - 1].k === k && I.obs[n - 2].k === k) k = RUN_KINDS[(RUN_KINDS.indexOf(k) + 1) % RUN_KINDS.length];
-    I.obs.push({k, x: I.W + 10, t: RUN_OBS[k]});
-    const gap = RUN.GAP[0] + Math.random() * (RUN.GAP[1] - RUN.GAP[0]);
-    I.nextAt = I.dist + gap * Math.sqrt(I.speed / RUN.V0);
+  /* Nachschub: nextAt ist die Stelle auf der Strecke, an der das nächste Hindernis steht. Es wird aufgestellt, sobald sie ins Bild kommt.
+     Vorher kam das erste erst nach einer ganzen Bildbreite: Am PC war der Sprint dann fast vorbei. Nie dreimal dasselbe hintereinander.
+     Im Duell kommt der Zufall aus dem Seed, beide laufen also dieselbe Strecke. */
+  while (I.dist + I.W + 10 >= I.nextAt) {
+    let k = RUN_KINDS[Math.floor(I.rng() * RUN_KINDS.length)];
+    const n = I.kinds.length;
+    if (n >= 2 && I.kinds[n - 1] === k && I.kinds[n - 2] === k) k = RUN_KINDS[(RUN_KINDS.indexOf(k) + 1) % RUN_KINDS.length];
+    I.kinds.push(k);
+    I.obs.push({k, x: RUN.FX + I.nextAt - I.dist, t: RUN_OBS[k]});
+    const v = I.seconds ? Math.min(RUN.SVMAX, RUN.SV0 + I.nextAt * RUN.SACC) : Math.min(RUN.VMAX, RUN.V0 + I.nextAt * RUN.ACC);
+    I.nextAt += I.seconds ? (RUN.SGAP[0] + I.rng() * (RUN.SGAP[1] - RUN.SGAP[0])) * v : (RUN.GAP[0] + I.rng() * (RUN.GAP[1] - RUN.GAP[0])) * Math.sqrt(v / RUN.V0);
   }
   /* Treffer: Figur-Kasten 60 % breit, oben 15 % weg, bis 3 px über den Füßen; Hindernis-Kasten 70 % breit, oben 15 % weg
      (kleine Hindernisse zusätzlich 4 px). Kanten-Vergebung: Wer im Fallen nur die obersten EDGE px streift, hat es geschafft. */
@@ -4246,7 +4256,7 @@ function runDraw(I) {
   if (!run || I.paused) { x.fillStyle = 'rgba(20,6,26,.5)'; x.fillRect(0, 0, W, g); }
   if (idle) {
     runLabel(x, W / 2, ty + 34, I.seconds ? 'Tippen: Sprint ' + I.seconds + ' s' : 'Tippen oder Leertaste', 20);
-    x.font = '600 12px Rubik,system-ui,sans-serif'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('Spring über Koffer, Laser und Kameras', W / 2, ty + 66);
+    x.font = '600 12px Rubik,system-ui,sans-serif'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('Tippen = springen', W / 2, ty + 66);
   } else if (run && I.paused) {
     runLabel(x, W / 2, ty + 34, 'Pause', 20);
     x.font = '600 12px Rubik,system-ui,sans-serif'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('Tippen zum Weitermachen', W / 2, ty + 66);
@@ -4791,14 +4801,8 @@ function endTitlesCard() {
 /* Dauer-Satz unter der Längenwahl, live bei Personenzahl, Länge und Schaltern. Sagt auch, was für die Zeit gekürzt wird. */
 const lenText = k => { const n = S.names.length, o = fixOpt(S.opt), c = planFor(n, k, o, S.addons); return c.acts + (c.acts === 1 ? ' Akt · ' : ' Akte · ') + c.acts * 3 + ' Runden · Finale · etwa ' + estMin(n, k, o, S.addons) + ' Minuten'; };
 function durHtml() {
-  const n = S.names.length, o = fixOpt(S.opt), len = fixLen(S.len, S.acts), c = planFor(n, len, o, S.addons), cut = [];
-  const incl = o.wheel === false ? 'inklusive Finale, ohne Glücksrad' : 'inklusive Glücksrad und Finale';
-  if (c.sec && c.sec < n) cut.push('Pro Akt bekommen ' + c.sec + ' von euch einen geheimen Auftrag.');
-  if (S.addons.mis && S.addons.role && !c.both) cut.push('Ein Auftrag ist entweder eine Mission oder eine Rolle.');
-  if (c.wheel && c.wheel < n) cut.push(c.wheel + ' von euch drehen am Glücksrad.');
-  if (c.qs < 4) cut.push('Das Finale hat ' + QW[c.qs].toLowerCase() + ' Fragen.');
-  return '<p class="dur"><b>Etwa ' + estMin(n, len, o, S.addons) + ' Minuten</b> zu ' + (NUMW[n] || n) + ', ' + incl + '.' + (o.slowT ? ' Die Uhren laufen eineinhalbmal so lang.' : '') + '</p>' +
-    (cut.length ? '<p class="dur hint">Damit es nicht länger dauert: ' + cut.join(' ') + '</p>' : '');
+  const n = S.names.length, o = fixOpt(S.opt), len = fixLen(S.len, S.acts);
+  return '<p class="dur"><b>Etwa ' + estMin(n, len, o, S.addons) + ' Minuten</b></p>';
 }
 /* Lautstärkeregler (Startseite und Menü). Bei „Töne aus“ ausgegraut; der Wert bleibt erhalten. Live-Änderung in 95-events.js, Probeton beim Loslassen. */
 function volHtml() {
@@ -4810,17 +4814,17 @@ function optHtml() {
   const o = fixOpt(S.opt), school = !!S.school, diffs = optDiffs();
   const row = (id, on, label, hint, lock) => '<label class="chk opt' + (lock ? ' lock' : '') + '"><input type="checkbox" id="op-' + id + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
   return '<details class="setx" id="setx"' + (setOpen ? ' open' : '') + '><summary><b>Einstellungen</b><span class="muted">' + (diffs.length ? diffs.join(' · ') : 'Standard') + '</span></summary>' +
-    row('duel', o.duel !== false, 'Duelle', 'Bei knapper Abstimmung entscheidet ein Minispiel, zu zweit sofort. Dazu Gleichstand-Duell, Aufholjagd und Stichduell. Aus: Mehrheit entscheidet, bei Gleichstand die Münze, keine Extra-Duelle.') +
-    row('wheel', o.wheel !== false, 'Glücksrad', 'Die Zentrale ruft ans Rad, jede Person höchstens einmal. Wie viele drehen, hängt von Länge und Personenzahl ab.') +
-    row('wild', !!o.wild, 'Wildes Rad', '±20 möglich, kann die Partie drehen.') +
-    row('soft', school || !!o.soft, 'Sanfter Modus', 'Keine Demütigungs-Show, nur ein neutraler Chip.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
-    row('slowT', !!o.slowT, 'Entspannte Timer +50 %', 'Alle Uhren laufen eineinhalbmal so lang.') + '</details>';
+    row('duel', o.duel !== false, 'Duelle', 'Minispiele bei Streit und Gleichstand.') +
+    row('wheel', o.wheel !== false, 'Glücksrad', 'Höchstens einmal pro Person.') +
+    row('wild', !!o.wild, 'Wildes Rad', 'Bis zu ±20 Punkte.') +
+    row('soft', school || !!o.soft, 'Sanfter Modus', 'Niemand wird vorgeführt.' + (school ? ' Im Schulmodus immer an.' : ''), school) +
+    row('slowT', !!o.slowT, 'Entspannte Timer +50 %', 'Mehr Zeit auf allen Uhren.') + '</details>';
 }
 /* Start in zwei Schritten (App-Umbau, 26.12.2026): S.step 1 = Startseite mit Titel und Lobby, S.step 2 = Partie einrichten (nicht S.st: Das sind im Spiel die Serien).
    Früher standen beide Hälften nebeneinander (PC) oder untereinander (Handy, über 2600 px hoch). */
 function vStart() { return S.step === 2 ? vSetup() : vHome(); }
 function vHome() {
-  return '<section class="intro home"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Ein Spiel für 2 bis 15 an einem Handy. Ihr spielt Runden zusammen, habt nebenbei geheime Aufträge und streitet mit Einspruch und Duell um jeden Punkt. Die Teamkasse hilft den Hinteren, das große Finale entscheidet alles.</p>' + lobby() +
+  return '<section class="intro home"><h1>Doppelagenten</h1><p class="agefs"><span class="age">Ab 12 Jahren</span>' + '<button class="mini" data-a="intro" aria-label="Intro ansehen">▶ Intro</button>' + fsInline('Vollbild') + '</p><p class="lead">Kurze Runden, geheime Aufträge, ein großes Finale. Für 2 bis 15 an einem Handy.</p>' + lobby() +
     (INAPP ? '<p class="inapp">Tipp: Für Speichern und Vollbild im Browser öffnen (⋯ → Im Browser öffnen).</p>' : '') +
     '<p class="muted ver">Doppelagenten, Version 6</p>' +
     '<div class="cta"><div class="row">' + btn('st-go', 'Partie einrichten', 'pri') + btn('rules', 'So geht’s') + '</div></div></section>';
@@ -4838,7 +4842,7 @@ function vSetup() {
   '<div class="setlob">' + lobby(true) + '</div>' +
   card('<p class="lab">Wie viele Agenten spielen?</p>' + cnt + '<p class="lab">Wählt eure Agenten und tragt eure Namen ein</p><div class="plist">' + pls + '</div>' + seatBox() +
     /* Schulmodus steht vor der Themenwahl: Freaky-Kachel ist dann komplett weg, der Haken zeichnet neu. */
-    '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei): ohne das Thema Freaky, ohne Demütigungs-Show, Einspruch ohne Minus</label>' +
+    '<label class="chk"><input type="checkbox" id="school"' + (school ? ' checked' : '') + '> Schulmodus (jugendfrei)</label>' +
     '<fieldset class="seg two"><legend>Themen (mehrere möglich)</legend>' + mlist.map(m => '<input type="checkbox" name="mode" id="md-' + m + '" value="' + m + '"' + (modes.includes(m) ? ' checked' : '') + '><label for="md-' + m + '"><b>' + MODES[m].name + shopTag(m) + '</b><span>' + MODES[m].desc + '</span></label>').join('') + '</fieldset>' +
     '<div id="shopline">' + shopLine() + '</div>' +
     '<fieldset class="seg"><legend>Spiellänge</legend>' + lens.map(k => '<input type="radio" name="len" id="len' + k + '" value="' + k + '"' + (len === k ? ' checked' : '') + '><label for="len' + k + '"><b>' + LEN[k].name + '</b><span>' + lenText(k) + '</span></label>').join('') + '</fieldset>' +
@@ -4878,26 +4882,24 @@ function vTop() {
     '<span class="prog">' + prog + '</span>' + fsInline() + btn('menu', 'Menü', 'mini') + '</div>' +
     '<div class="bar2' + (NP() > 3 ? ' sm' : '') + (NP() > 8 ? ' xs' : '') + '"><span class="chip we' + bp(S.team, prev && prev.team) + '">' + (rot() ? 'Wir-Aura' : 'Wir-Punkte') + ' <b>' + S.team + '</b></span>' +
     ids().map(i => '<span class="chip pc' + (S.pts[i] < 0 ? ' neg' : '') + bp(S.pts[i], prev && prev.p[i]) + '">' + avP(i, NP() > 3 ? 22 : 26) + '<span class="nm">' + N(i) + '</span> <b>' + fmt(S.pts[i]) + '</b></span>').join('') +
-    '</div>' + (peek ? '<div class="bar3">' + btn('peek', 'Geheimakte') + (can ? btn('sus', 'Verdacht!', 'sus') : '') + '</div>' : '') + '</header>';
+    '</div>' + (peek ? '<div class="bar3">' + btn('peek', 'Geheimakte') + (can ? btn('sus', 'Verdacht! +2', 'sus') : '') + '</div>' : '') + '</header>';
 }
 function vHand() {
   const k = S.h.order[S.h.i], o = tgOf(k), mis = !!S.mis[k], rol = !!S.rol[k], M = multi();
   const what = mis && rol ? 'Mission und Rolle' : mis ? 'Mission' : 'Rolle';
-  if (S.h.stage === 'pass') return passCard(k, 'Akt ' + S.act + ': geheime ' + what + ' für ' + N(k), 'hand-show');
+  if (S.h.stage === 'pass') return passCard(k, 'Geheime ' + what, 'hand-show');
   const sec = secretHtml(k);
   /* Merksatz vor dem Inhalt (Spieltest, Punkt 3), Erklärsätze höchstens zwei je Extra. */
-  const memo = '<p class="memo"><b>Mach es wirklich. Aber so, dass es keiner merkt.</b><br>Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>';
-  const info = (mis ? '<p><b>Mission:</b> Bis zum Ende von Akt ' + S.act + ' schaffen, ohne dass ' + (M ? 'jemand' : N(o)) + ' es merkt: <b>+3</b>. Erwischt: nichts. Gar nicht versucht: +1 für ' + (M ? 'alle anderen' : N(o)) + '.</p>' : '') +
-    (rol ? '<p><b>Rolle:</b> Den ganzen Akt spielen, aber so, dass ' + (M ? 'keiner' : N(o) + ' nicht') + ' draufkommt, welche es ist. Nicht erraten und wirklich gespielt: <b>+2</b>.</p>' : '');
-  return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + memo + '<p class="muted">Gedrückt halten zum Lesen, loslassen versteckt alles wieder.</p>' + holdBox(sec, what) + rrBtns(k) + info + '<p class="muted">Vergessen? Oben unter „Geheimakte“ kannst du jederzeit nachsehen.</p>' +
+  const memo = '<p class="memo"><b>Mach es, ohne dass es jemand merkt.</b></p>';
+  const info = '<p class="muted">' + (mis ? 'Mission geschafft: <b>+3</b>' : '') + (mis && rol ? ' · ' : '') + (rol ? 'Rolle nicht erraten: <b>+2</b>' : '') + '</p>';
+  return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + memo + holdBox(sec, what) + rrBtns(k) + info +
     '<div class="row"><button class="pri" data-a="hand-ok" data-need disabled>Gemerkt</button></div>');
 }
 function vActIntro() {
   const list = S.queue.slice((S.act - 1) * 3, S.act * 3);
-  const sub = S.addons.mis && S.addons.role ? 'Eure Missionen und Rollen laufen.' : S.addons.mis ? 'Eure Missionen laufen.' : S.addons.role ? 'Eure Rollen laufen.' : 'Ohne geheime Extras.';
-  return card('<h2>Akt ' + S.act + '</h2>' + (ids().some(hasSecret) && !ids().every(hasSecret) ? '<p><b>Mit Auftrag unterwegs:</b> ' + listN(ids().filter(hasSecret)) + '.</p>' : '') + '<p>' + sub + ' Diese drei Runden spielt ihr:</p><ul class="steps">' +
-    list.map(t => '<li><b>' + TYPES[t].name + '</b><span>' + TYPES[t].blurb + '</span><em' + (TYPES[t].team ? '' : ' class="ag"') + '>' + (TYPES[t].team ? 'Wir-Punkte' : 'Agentenpunkte') + '</em></li>').join('') +
-    '</ul><p class="muted">Themen: ' + modeNames() + '.' + (S.addons.mis || S.addons.role ? ' Kommt dir etwas komisch vor? Tipp in den Runden oben auf „Verdacht!“. Jede Person hat zwei Verdachte pro Akt.' : '') + '</p><div class="row">' + btn('go', 'Los geht’s', 'pri') + '</div>');
+  return card('<h2>Akt ' + S.act + '</h2>' + (ids().some(hasSecret) && !ids().every(hasSecret) ? '<p><b>Mit Auftrag:</b> ' + listN(ids().filter(hasSecret)) + '</p>' : '') + '<ul class="steps">' +
+    list.map(t => '<li><b>' + TYPES[t].icon + ' ' + TYPES[t].name + '</b><em' + (TYPES[t].team ? '' : ' class="ag"') + '>' + (TYPES[t].team ? 'Zusammen' : 'Jeder für sich') + '</em></li>').join('') +
+    '</ul>' + (ids().some(hasSecret) ? '<p class="muted">Jemand verhält sich komisch? Oben auf „Verdacht!“ tippen: <b>+2</b> statt +1 am Ende.</p>' : '') + '<div class="row">' + btn('go', 'Los geht’s', 'pri') + '</div>');
 }
 function vSync() {
   /* Ab drei Personen zeigt jeder Versuch groß das Paar, das jetzt dran ist (wechselt in 'sync-no'). */
@@ -4905,10 +4907,8 @@ function vSync() {
   if (r.stage === 'done') return vCel();
   const cat = '<p class="muted">Versuch ' + r.k + ' von 3 · Kategorie</p><p class="big">' + esc(r.cat) + '</p>';
   if (r.stage === 'judge') return card(head() + who + cat + '<p class="big">Dasselbe Wort?</p><div class="row">' + btn('sync-yes', 'Ja, gleich!', 'pri') + btn('sync-no', 'Nein') + '</div>');
-  const prev = r.prev && r.pp ? N(r.prev[0]) + ' und ' + N(r.prev[1]) : null;
-  return card(head() + howBox() + who + cat + (r.k === 1 ? '<p>' + (r.pp ? 'Ihr beide denkt' : 'Jede Person denkt') + ' sich ein Wort dazu aus. Auf „Jetzt!“ sagt ihr es gleichzeitig laut.</p>' :
-    '<p><b>Brücke ' + (r.k - 1) + ' von 2:</b> Sagt jetzt gleichzeitig ein Wort, das die beiden letzten Wörter' + (prev ? ' von ' + prev : '') + ' verbindet.</p>') +
-    '<div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div><p class="muted">Treffer im ersten Versuch: 3 Punkte, danach 2, dann 1.' + (r.pp ? ' Die anderen sind Schiedsrichter.' : '') + '</p>');
+  return card(head() + howBox() + who + cat + (r.k === 1 ? '' : '<p><b>Brücke:</b> Sagt ein Wort, das die letzten beiden Wörter verbindet.</p>') +
+    '<div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div><p class="muted">' + (r.k === 1 ? 'Treffer: 3 Punkte' : r.k === 2 ? 'Treffer: 2 Punkte' : 'Treffer: 1 Punkt') + '</p>');
 }
 function vWho() {
   const r = S.r, M = multi();
@@ -4916,29 +4916,27 @@ function vWho() {
   const q = '<p class="muted">Frage ' + (r.k + 1) + ' von 3 · Wer von euch würde eher …</p><p class="big">' + esc(r.qs[r.k]) + '</p>';
   /* Ab drei Personen (28.12.2026): Eine Person rät mit geschlossenen Augen, auf wen die meisten zeigen. Eine bloße Mehrheit gab es in großen Runden fast immer. */
   const o = M && Array.isArray(r.ora) ? r.ora[r.k] : null;
-  if (o !== null && r.stage === 'judge') return card(head() + q + '<p><b>Hat ' + N(o) + ' eine Person genannt, auf die die meisten zeigen?</b></p><div class="row">' + btn('who', 'Ja, Treffer', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div><p class="muted">Gleichstand vorn? Dann zählt jede dieser Personen. Daneben? Erklärt euch kurz. Das ist der beste Teil.</p>');
-  if (o !== null) return card(head() + howBox('whoM') + q + turnBox(o) + '<p><b>' + N(o) + '</b> rät diesmal: Gerät weitergeben und Augen zu. Lest die Frage laut vor. Auf „Jetzt!“ zeigen alle anderen gleichzeitig auf die Person, die es eher tun würde, und lassen den Finger stehen. Auch auf ' + N(o) + ' oder auf sich selbst zeigen ist erlaubt. Stehen alle Finger, ruft ihr: Fertig! Dann sagt ' + N(o) + ' einen Namen und macht erst danach die Augen auf.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
-  if (r.stage === 'judge') return card(head() + q + '<p><b>' + (M ? 'Zeigt die Mehrheit auf dieselbe Person?' : 'Auf dieselbe Person gezeigt?') + '</b></p><div class="row">' + btn('who', 'Ja, einig', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div><p class="muted">Uneinig? Erklärt euch kurz. Das ist der beste Teil.</p>');
-  return card(head() + howBox() + q + '<p>Auf „Jetzt!“ zeigt ' + (M ? 'ihr alle' : 'ihr beide') + ' gleichzeitig auf die Person, die es eher tun würde.</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
+  if (o !== null && r.stage === 'judge') return card(head() + q + '<p><b>Hat ' + N(o) + ' richtig geraten?</b></p><div class="row">' + btn('who', 'Ja, Treffer', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div><p class="muted">Bei Gleichstand zählen beide.</p>');
+  if (o !== null) return card(head() + howBox('whoM') + q + turnBox(o) + '<p><b>' + N(o) + '</b>: Augen zu!</p><div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
+  if (r.stage === 'judge') return card(head() + q + '<p><b>' + (M ? 'Zeigt die Mehrheit auf dieselbe Person?' : 'Auf dieselbe Person gezeigt?') + '</b></p><div class="row">' + btn('who', 'Ja, einig', 'pri', 1) + btn('who', 'Nein', '', 0) + '</div>');
+  return card(head() + howBox() + q + '<div class="row">' + btn('cd', 'Countdown starten', 'pri') + '</div>');
 }
 function vScale() {
   const r = S.r, [L, R] = r.pair, g = r.g, M = multi();
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'pass') return passCard(g, 'Skala: ' + N(g) + ' sieht das Ziel, ' + OT(g) + ' ' + (M ? 'raten' : 'rät'), 'sc-show');
-  if (r.stage === 'secret') return card(head() + lookAwayFor(g) + '<p>' + N(g) + ', das Ziel liegt hier:</p>' + scaleBar(L, R, r.target, null) +
-    '<p>Überleg dir einen Begriff (ein Ding, eine Person, ein Essen, einen Film), der genau an diese Stelle zwischen <b>' + esc(L) + '</b> und <b>' + esc(R) + '</b> gehört. Nur den Begriff sagen, nichts erklären.</p>' +
-    '<div class="row">' + btn('sc-hide', 'Verstecken und Begriff sagen', 'pri') + '</div>');
-  return card(head() + howBox() + '<p><b>' + N(g) + '</b> sagt jetzt den Begriff. <b>' + OTc(g) + '</b>, ' + (M ? 'schiebt den Regler gemeinsam' : 'schieb den Regler') + ' dahin, wo er hingehört.</p>' +
+  if (r.stage === 'pass') return passCard(g, 'Skala: Du siehst das Ziel', 'sc-show');
+  if (r.stage === 'secret') return card(head() + lookAwayFor(g) + scaleBar(L, R, r.target, null) +
+    '<p>Nenn etwas, das genau hier liegt. Nichts erklären.</p>' +
+    '<div class="row">' + btn('sc-hide', 'Verstecken und sagen', 'pri') + '</div>');
+  return card(head() + howBox() + '<p><b>' + N(g) + '</b> sagt es laut. Wo liegt es?</p>' +
     '<div class="poles"><span>' + esc(L) + '</span><span>' + esc(R) + '</span></div><div class="scale"><input type="range" id="guess" min="0" max="100" value="' + (+r.guess || 0) + '" aria-label="Tipp zwischen ' + esc(L) + ' und ' + esc(R) + '"></div>' +
-    '<p class="muted">Ihr dürft diskutieren. Aber ' + N(g) + ' darf nichts mehr erklären.</p><div class="row">' + btn('sc-lock', 'Tipp abgeben', 'pri') + '</div>');
+    '<div class="row">' + btn('sc-lock', 'Tipp abgeben', 'pri') + '</div>');
 }
 function vWords() {
   const r = S.r, g = r.g, tb = r.t === 'taboo', M = multi();
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'pass') return passCard(g, (tb ? 'Verboten: ' + N(g) + ' erklärt, ' : 'Pantomime: ' + N(g) + ' spielt vor, ') + OT(g) + (M ? ' raten' : ' rät'), 'tb-ready');
-  if (r.stage === 'ready') return card(head() + howBox() + turnBox(g) + '<p class="big">' + secOf(60) + ' Sekunden</p>' + (tb ?
-    '<p>' + N(g) + ', halte das Gerät so, dass ' + OT(g) + ' nichts ' + (M ? 'sehen' : 'sieht') + '. Keine Gesten, keine Reime.</p><p class="muted">Verbotenes Wort gesagt? Dann „Überspringen“.</p>' :
-    '<p>' + N(g) + ', nur du siehst den Begriff. Keine Wörter, keine Geräusche, und <b>jeder Begriff hat ein Handicap</b> wie „nur mit dem Gesicht“.</p><p class="muted">' + OTc(g) + (M ? ' rufen' : ' ruft') + ' einfach rein. Zu schwer? Dann „Überspringen“.</p>') +
+  if (r.stage === 'pass') return passCard(g, tb ? 'Verboten: Du erklärst' : 'Pantomime: Du spielst vor', 'tb-ready');
+  if (r.stage === 'ready') return card(head() + howBox() + turnBox(g) + '<p class="big">' + secOf(60) + ' Sekunden</p>' + '<p>Nur <b>' + N(g) + '</b> schaut aufs Gerät.' + (tb ? ' Keine Gesten, keine Reime.' : '') + '</p>' +
     '<div class="row">' + btn('tb-start', 'Uhr starten', 'pri') + '</div>');
   const term = tb ? r.item[0] : r.item;
   return card(head() + timerHtml(r, (tb ? 'Erraten: ' : 'Erkannt: ') + r.got) + '<p class="big">' + esc(term) + '</p>' +
@@ -4949,30 +4947,26 @@ function vBack() {
   const r = S.r, g = r.g, o = pOf(r);
   if (r.stage === 'done') return vCel();
   if (r.stage === 'how') return card(head() + howBox() + pairBox(g, o) +
-    '<p><b>' + N(g) + '</b> malt, <b>' + N(o) + '</b> sitzt mit dem Rücken davor und rät. Drei Motive, langsam und groß malen.</p>' +
-    (multi() ? '<p class="muted">Die anderen schauen zu und verraten nichts.</p>' : '') +
+    '<p><b>' + N(g) + '</b> malt, <b>' + N(o) + '</b> rät.</p>' +
     '<div class="row">' + btn('bk-go', 'Los geht’s', 'pri') + '</div>');
   return card(head() + '<p class="muted">Motiv ' + (r.k + 1) + ' von 3 · nur ' + N(g) + ' schaut</p>' +
     holdBox('<span class="stamp">Malen</span><p class="big">' + esc(r.items[r.k]) + '</p>', 'Motiv') +
-    '<p>' + N(o) + ' darf zweimal raten.</p><div class="row"><button class="pri" data-a="bk" data-v="1" data-need disabled>Erkannt</button><button data-a="bk" data-v="0" data-need disabled>Nicht erkannt</button></div>');
+    '<div class="row"><button class="pri" data-a="bk" data-v="1" data-need disabled>Erkannt</button><button data-a="bk" data-v="0" data-need disabled>Nicht erkannt</button></div>');
 }
 function vLie() {
   const r = S.r, t = r.g, M = multi(), topic = '<p class="muted">Thema</p><p class="big">Erzähl von ' + esc(r.topic) + '</p>';
   if (r.stage === 'done') return vCel();
   if (r.stage === 'how') return card(head() + howBox() + turnBox(t) +
-    '<p><b>' + N(t) + '</b> erzählt etwa eine Minute, danach ' + (M ? 'dürfen die anderen' : 'darf ' + N(1 - t)) + ' bis zu drei Fragen stellen.</p>' +
-    '<p class="muted">' + (M ? 'Wer richtig tippt: +2. Für jede Person, die reinfällt: +1 für ' + N(t) + '.' : 'Richtig getippt: +2 für ' + N(1 - t) + '. Reingefallen: +2 für ' + N(t) + '.') + '</p>' +
-    '<div class="ex"><b>Beispiel:</b> Thema „dein schlimmster Ferienjob“, Auftrag „Lüge“. Du erzählst, wie du einen Sommer lang mit Klemmbrett und Warnweste die Enten im Stadtpark zählen musstest.</div>' +
+    '<p class="muted">' + (M ? 'Richtig getippt: +2. Reingefallen: +1 für ' + N(t) + '.' : 'Richtig getippt: +2. Reingefallen: +2 für ' + N(t) + '.') + '</p>' +
     '<div class="row">' + btn('lie-how', 'Verstanden', 'pri') + '</div>');
-  if (r.stage === 'pass') return passCard(t, 'Lügner: ' + N(t) + ' erfährt heimlich, ob die Geschichte wahr oder erfunden sein soll', 'lie-show');
+  if (r.stage === 'pass') return passCard(t, 'Lügner: Wahrheit oder Lüge?', 'lie-show');
   if (r.stage === 'secret') return card(head() + lookAwayFor(t) + topic + holdBox('<span class="stamp">' + (r.truth ? 'Wahrheit' : 'Lüge') + '</span><p class="mission">' +
-    (r.truth ? 'Erzähl eine wahre Geschichte zu diesem Thema, die ' + OT(t) + ' noch nicht ' + (M ? 'kennen' : 'kennt') + '.' : 'Denk dir eine Geschichte zu diesem Thema aus und erzähl sie, als wäre sie wirklich passiert.') + '</p><p class="muted">' +
-    (r.truth ? 'Tipp: Erzähl ruhig ein bisschen unsicher. Dann wirkt es wie gelogen.' : 'Tipp: Bau ein echtes Detail ein. Das macht die Lüge glaubwürdig.') + '</p>', 'Auftrag') +
-    '<p class="muted">Kein passendes Erlebnis? Tipp auf „Anderes Thema“.</p><div class="row">' + btn('lie-reroll', 'Anderes Thema') + '<button class="pri" data-a="lie-go" data-need disabled>Bereit</button></div>');
-  if (r.stage === 'tell') return card(head() + topic + '<p class="big">' + N(t) + ' erzählt jetzt</p><p>Höchstens eine Minute. ' + OTc(t) + (M ? ' hören' : ' hört') + ' genau zu: Wo wird es zu glatt, wo zu wackelig?</p><div class="row">' + btn('lie-told', 'Fertig erzählt', 'pri') + '</div>');
-  if (!M) return card(head() + topic + '<p><b>' + N(1 - t) + '</b> darf jetzt bis zu drei Fragen stellen. ' + N(t) + ' muss sofort antworten und bei der Geschichte bleiben.</p><p class="big">' + N(1 - t) + ', wahr oder gelogen?</p><div class="row">' + btn('lie-vote', 'Wahr', 'pri', 1) + btn('lie-vote', 'Gelogen', 'pri', 0) + '</div>');
+    (r.truth ? 'Erzähl etwas Wahres, das ' + OT(t) + ' noch nicht ' + (M ? 'kennen' : 'kennt') + '.' : 'Erfinde etwas und erzähl es, als wäre es passiert.') + '</p>', 'Auftrag') +
+    '<div class="row">' + btn('lie-reroll', 'Anderes Thema') + '<button class="pri" data-a="lie-go" data-need disabled>Bereit</button></div>');
+  if (r.stage === 'tell') return card(head() + topic + '<p class="big">' + N(t) + ' erzählt jetzt</p><p>Höchstens eine Minute.</p><div class="row">' + btn('lie-told', 'Fertig erzählt', 'pri') + '</div>');
+  if (!M) return card(head() + topic + '<p>Bis zu drei Fragen, dann:</p><p class="big">' + N(1 - t) + ', wahr oder gelogen?</p><div class="row">' + btn('lie-vote', 'Wahr', 'pri', 1) + btn('lie-vote', 'Gelogen', 'pri', 0) + '</div>');
   const vs = voters(t), all = vs.every(i => r.votes[i] !== null);
-  return card(head() + topic + '<p><b>Die anderen</b> dürfen jetzt bis zu drei Fragen stellen. Dann zeigen alle gleichzeitig: Daumen hoch für wahr, Daumen runter für gelogen. Tragt es hier ein.</p>' +
+  return card(head() + topic + '<p>Bis zu drei Fragen. Dann alle gleichzeitig: Daumen hoch oder runter.</p>' +
     vs.map(i => '<div class="vrow">' + av(i, 34) + '<b>' + N(i) + '</b><div class="opts">' +
       '<button class="opt' + (r.votes[i] === 1 ? ' on' : '') + '" data-a="lie-v" data-v="' + i + ',1" aria-pressed="' + (r.votes[i] === 1) + '">Wahr</button>' +
       '<button class="opt' + (r.votes[i] === 0 ? ' on' : '') + '" data-a="lie-v" data-v="' + i + ',0" aria-pressed="' + (r.votes[i] === 0) + '">Gelogen</button></div></div>').join('') +
@@ -4981,8 +4975,7 @@ function vLie() {
 function vLaugh() {
   const r = S.r, c = r.g, s = pOf(r), task = '<div class="dossier"><span class="stamp">Aufgabe für ' + N(c) + '</span><p class="mission">' + esc(r.task) + '</p></div>';
   if (r.stage === 'done') return vCel();
-  if (r.stage === 'how') return card(head() + howBox() + '<p class="pair">' + av(c, 40) + '<b class="vs">gegen</b>' + av(s, 40) + '</p><p class="big">' + N(c) + ' gegen ' + N(s) + '</p><p><b>' + N(c) + '</b> hat ' + secOf(30) + ' Sekunden, um ' + N(s) + ' zum Lachen zu bringen. <b>' + N(s) + '</b> muss ernst bleiben.</p>' + task +
-    '<p class="muted">Lachen heißt: Zähne zeigen oder ein Lachgeräusch. Kein Kitzeln. Lacht ' + N(s) + ': +2 für ' + N(c) + '. Hält ' + N(s) + ' durch: +2 für ' + N(s) + '.</p>' +
+  if (r.stage === 'how') return card(head() + howBox() + '<p class="pair">' + av(c, 40) + '<b class="vs">gegen</b>' + av(s, 40) + '</p><p class="big">' + N(c) + ' gegen ' + N(s) + '</p>' + task + '<p class="muted">' + secOf(30) + ' Sekunden. Sieg: +2.</p>' +
     '<div class="row">' + btn('lg-start', 'Uhr starten', 'pri') + btn('lg-reroll', 'Andere Aufgabe') + '</div>');
   return card(head() + timerHtml(r, N(c) + ' gibt alles') + task + '<div class="row">' + btn('lg-hit', N(s) + ' hat gelacht!', 'pri') + '</div>');
 }
@@ -4990,8 +4983,7 @@ function vChain() {
   const r = S.r, last = esc(r.word.slice(-1).toUpperCase()), M = multi();
   if (r.stage === 'done') return vCel();
   if (r.stage === 'how') return card(head() + howBox() + '<p class="muted">Startwort</p><p class="big">' + esc(r.word) + '</p>' +
-    '<p>Zum Beispiel: Sonn<b>e</b>, <b>E</b>se<b>l</b>, <b>L</b>ampe. Nach jedem Wort auf „Wort gesagt“ tippen, die Uhr pro Zug wird immer kürzer.</p>' +
-    '<p class="muted">Nur Nomen, keine Namen. Wer patzt, verliert: ' + (M ? 'alle anderen bekommen +1.' : 'die andere Person bekommt +2.') + ' <b>' + N(r.g) + '</b> fängt an, mit einem Wort auf „' + last + '“.' + (M ? ' Reihenfolge: ' + listN(seatFrom(r.g).filter(i => !isOut(i))) + '.' : '') + '</p>' +
+    '<p><b>' + N(r.g) + '</b> fängt an, mit „' + last + '“.</p>' + (M ? '<p class="muted">Reihenfolge: ' + listN(seatFrom(r.g).filter(i => !isOut(i))) + '</p>' : '') +
     '<div class="row">' + btn('ch-start', 'Los', 'pri') + btn('ch-reroll', 'Anderes Startwort') + '</div>');
   const left = leftOf(r);
   return card(head() + '<p class="muted">Wort ' + (r.n + 1) + ' · Startwort ' + esc(r.word) + '</p>' + turnBox(r.cur) +
@@ -5002,14 +4994,14 @@ function vFive() {
   const r = S.r, M = multi();
   if (r.stage === 'done') return vCel();
   const cur = r.order[r.k], n = '<p class="muted">Aufgabe ' + (r.k + 1) + ' von ' + r.order.length + '</p>';
-  if (r.stage === 'ready') return card(head() + howBox() + n + turnBox(cur) + '<p>Sobald du tippst, erscheint die Aufgabe und ' + (secOf(5) === 5 ? 'fünf' : secOf(5)) + ' Sekunden laufen. ' + OTc(cur) + (M ? ' passen' : ' passt') + ' auf.</p><div class="row">' + btn('fv-go', 'Aufgabe zeigen', 'pri') + '</div>');
+  if (r.stage === 'ready') return card(head() + howBox() + n + turnBox(cur) + '<div class="row">' + btn('fv-go', 'Aufgabe zeigen', 'pri') + '</div>');
   const prompt = '<p class="muted">Nenne drei …</p><p class="big">' + esc(r.p) + '</p>';
   if (r.stage === 'run') { const left = leftOf(r); return card(head() + n + prompt + '<p class="count" id="tleft">' + Math.ceil(left / 1000) + '</p><div class="timer"><i id="tbar" style="width:' + (left / r.dur * 100) + '%"></i></div><div class="row">' + btn('fv-stop', 'Fertig!', 'pri') + '</div>'); }
-  return card(head() + n + prompt + '<p><b>' + OTc(cur) + '</b>, hat ' + N(cur) + ' rechtzeitig drei passende Dinge genannt?</p><div class="row">' + btn('fv', 'Ja (+1)', 'pri', 1) + btn('fv', 'Nein', '', 0) + '</div>');
+  return card(head() + n + prompt + '<p><b>Drei Dinge geschafft?</b></p><div class="row">' + btn('fv', 'Ja (+1)', 'pri', 1) + btn('fv', 'Nein', '', 0) + '</div>');
 }
 function vDebrief() {
   const d = S.d, st = d.steps[d.i], M = multi();
-  const h2 = '<h2>Lagebesprechung, Akt ' + S.act + '</h2>';
+  const h2 = '<h2>Lagebesprechung</h2>';
   /* Ergebniskarte nach einem Urteil: erst ansehen, dann weiter oder Einspruch. */
   if (d.res) {
     const x = d.res, k = x.k, g = ruleGains(x.kind, k, x.st), o = tgOf(k);
@@ -5020,28 +5012,27 @@ function vDebrief() {
   }
   if (st && st.kind === 'mis') {
     const k = st.k, m = S.mis[k], o = tgOf(k), caught = m.st === 'aufgeflogen';
-    return card(h2 + '<p class="who1">' + av(k, 40) + '<span><b>' + N(k) + '</b>, lies deine Mission laut vor.</span></p><div class="dossier"><p class="mission">' + mtext(m.text, o) + '</p>' + (caught ? '<span class="stamp">Aufgeflogen</span>' : '') + '</div>' +
-      (caught ? '<p>Du wurdest erwischt. Dafür gibt es keine Punkte.</p><div class="row">' + btn('deb', 'Weiter', 'pri', 2) + '</div>' :
-        '<p>Geschafft, ohne aufzufliegen? ' + OTc(k) + (M ? ' dürfen' : ' darf') + ' danach Einspruch erheben.</p><div class="row">' + btn('deb', 'Geschafft (+' + (dblOn(k) ? 6 : 3) + ')', 'pri', 1) + btn('deb', 'Versucht, nicht geschafft', '', 0) + '</div>' +
-        '<div class="row">' + btn('deb', 'Gar nicht gemacht (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', 'nope', 3) + '</div>'));
+    return card(h2 + '<p class="who1">' + av(k, 40) + '<span><b>' + N(k) + '</b>, lies vor:</span></p><div class="dossier"><p class="mission">' + mtext(m.text, o) + '</p>' + (caught ? '<span class="stamp">Aufgeflogen</span>' : '') + '</div>' +
+      (caught ? '<p>Erwischt, keine Punkte.</p><div class="row">' + btn('deb', 'Weiter', 'pri', 2) + '</div>' :
+        '<p class="big">Geschafft?</p><div class="row">' + btn('deb', 'Geschafft (+' + (dblOn(k) ? 6 : 3) + ')', 'pri', 1) + btn('deb', 'Nicht geschafft', '', 0) + '</div>' +
+        '<div class="row">' + btn('deb', 'Nicht versucht (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', 'nope', 3) + '</div>'));
   }
   if (st && st.kind === 'role') {
     const k = st.k, o = tgOf(k), R = S.rol[k], real = R.text, who = av(k, 40);
-    if (R.st === 'aufgeflogen') return card(h2 + '<p class="who1">' + who + '<span><b>' + N(k) + '</b>, lies deine Rolle laut vor.</span></p><div class="dossier"><p class="mission">' + mtext(real, o) + '</p><span class="stamp">Aufgeflogen</span></div><p>Per Verdacht durchschaut. Dafür gibt es keine Punkte.</p><div class="row">' + btn('deb-next', 'Weiter', 'pri') + '</div>');
+    if (R.st === 'aufgeflogen') return card(h2 + '<p class="who1">' + who + '<span><b>' + N(k) + '</b>, lies vor:</span></p><div class="dossier"><p class="mission">' + mtext(real, o) + '</p><span class="stamp">Aufgeflogen</span></div><p>Erwischt, keine Punkte.</p><div class="row">' + btn('deb-next', 'Weiter', 'pri') + '</div>');
     /* Schon entschieden (z. B. durch einen späten Einspruch): nur anzeigen, keine Auswahl mehr. */
     if (R.st !== 'aktiv' && d.pick === null) return card(h2 + '<p class="who1">' + who + '<span><b>Rolle von ' + N(k) + '</b></span></p><div class="dossier"><p class="mission">' + mtext(real, o) + '</p></div><p class="big">' + (ruleTitle('role', R.st) || 'Schon entschieden') + '</p><p>Das Urteil steht schon fest.</p><div class="row">' + btn('deb-next', 'Weiter', 'pri') + '</div>');
     if (d.pick === null && !d.opts) prepOpts();
-    if (d.pick === null) return card(h2 + '<p class="who1">' + who + '<span><b>' + OTc(k) + '</b>, letzte Chance: Welche Rolle stand auf der geheimen Karte von <b>' + N(k) + '</b>?</span></p>' + (M ? '<p class="muted">Beratet euch kurz und tippt dann gemeinsam.</p>' : '') + '<div class="col">' +
-      d.opts.map((x, j) => btn('role-pick', mtext(x, o), '', j)).join('') + '</div><p class="muted">Richtig: +1 für ' + (M ? 'alle anderen' : N(1 - k)) + '. Daneben: +2 für ' + N(k) + ', wenn die Rolle wirklich gespielt wurde.</p>' +
-      '<div class="row">' + btn('role-none', N(k) + ' hat sie gar nicht gespielt (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', 'nope') + '</div>');
+    if (d.pick === null) return card(h2 + '<p class="who1">' + who + '<span><b>' + OTc(k) + '</b>: Welche Rolle hatte <b>' + N(k) + '</b>?</span></p>' + '<div class="col">' +
+      d.opts.map((x, j) => btn('role-pick', mtext(x, o), '', j)).join('') + '</div><p class="muted">Richtig: +1 für ' + (M ? 'alle anderen' : N(1 - k)) + '. Falsch: +2 für ' + N(k) + '.</p>' +
+      '<div class="row">' + btn('role-none', 'Wurde gar nicht gespielt (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', 'nope') + '</div>');
     const list = '<div class="col">' + d.opts.map((x, j) => '<div class="ans' + (x === real ? ' ok' : j === d.pick ? ' no' : '') + '">' + (x === real ? '✓ ' : j === d.pick ? '✗ ' : '') + mtext(x, o) + '</div>').join('') + '</div>';
-    return card(h2 + '<p class="big">Nicht durchschaut!</p>' + list + '<p>Hat <b>' + N(k) + '</b> die Rolle wirklich gespielt? ' + OTc(k) + (M ? ' entscheiden' : ' entscheidet') + '. Danach ist Einspruch möglich.</p><div class="row">' + btn('role-judge', 'Gespielt (+2 für ' + N(k) + ')', 'pri', 1) + btn('role-judge', 'Gar nicht gespielt (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', '', 0) + '</div>');
+    return card(h2 + '<p class="big">Nicht durchschaut!</p>' + list + '<p>Hat <b>' + N(k) + '</b> sie wirklich gespielt?</p><div class="row">' + btn('role-judge', 'Gespielt (+2 für ' + N(k) + ')', 'pri', 1) + btn('role-judge', 'Gar nicht gespielt (+1 für ' + (M ? 'alle anderen' : N(1 - k)) + ')', '', 0) + '</div>');
   }
   const fin = S.act >= S.acts, L = leaderOf(), srt = ids().sort((a, b) => S.pts[b] - S.pts[a]);
   const gap = S.pts[srt[0]] - S.pts[srt[1]];
   const stt = L === null ? 'Gleichstand an der Spitze.' : N(L) + ' führt mit ' + gap + (gap === 1 ? ' Punkt.' : ' Punkten.');
-  const nx = S.addons.mis || S.addons.role ? 'Im nächsten Akt gibt es neue geheime ' + (S.addons.mis && S.addons.role ? 'Missionen und Rollen.' : S.addons.mis ? 'Missionen.' : 'Rollen.') : 'Weiter geht’s mit drei neuen Runden.';
-  return card(ENV + '<h2>' + (fin ? (S.acts === 1 ? 'Der Akt ist geschafft' : 'Alle Akte geschafft') : 'Akt ' + S.act + ' ist vorbei') + '</h2><p><b>' + stt + '</b></p><p>' + (fin ? 'Jetzt wird erst die Teamkasse ausgezahlt, dann kommt das große Finale. Da kann sich noch alles drehen.' : nx) + '</p><div class="row">' + btn('deb-done', fin ? 'Zur Teamkasse' : 'Weiter zu Akt ' + (S.act + 1), 'pri') + '</div>', 'pass');
+  return card(ENV + '<h2>' + (fin ? (S.acts === 1 ? 'Der Akt ist geschafft' : 'Alle Akte geschafft') : 'Akt ' + S.act + ' ist vorbei') + '</h2><p><b>' + stt + '</b></p><div class="row">' + btn('deb-done', fin ? 'Zur Teamkasse' : 'Weiter zu Akt ' + (S.act + 1), 'pri') + '</div>', 'pass');
 }
 /* Zwischenstand als Balken. Minusstände: roter Balken ab null, Minimum 4 %. extra(i) hängt pro Zeile einen Chip an. */
 function board(extra) {
@@ -5053,25 +5044,23 @@ function vFinal() {
   if (f.stage === 'show') {
     const L = leaderOf(), srt = ids().sort((a, b) => S.pts[b] - S.pts[a]), gap = S.pts[srt[0]] - S.pts[srt[1]];
     const status = L === null ? 'Gleichstand an der Spitze! Das Finale entscheidet alles.' : N(L) + ' führt mit ' + gap + (gap === 1 ? ' Punkt' : ' Punkten') + '. ' + (rot() ? 'Lock in: Wer hinten liegt, darf mehr setzen.' : 'Wer hinten liegt, darf mehr setzen.');
-    /* Ein Satz für die Regel plus die Deckel pro Person (KORREKTUR.md, Finale). */
-    const caps = '<p><b>Wer hinten liegt, darf mehr setzen.</b> Deckel: ' + srt.map(i => N(i) + ' ' + lab(i)).join(', ') + '.</p>';
     return '<section class="intro"><h1>Großes Finale</h1><p class="lead">' + status + '</p></section>' +
-      card('<h2>Zwischenstand</h2>' + board(i => '<span class="cap">darf bis ' + lab(i) + ' setzen</span>') + caps + '<p class="muted">Die Teamkasse ist schon ausgezahlt. ' + (S.pot && S.pot.rest ? S.pot.rest + ' Wir-Punkte blieben im Teamtitel.' : '') + '</p>') +
+      card('<h2>Zwischenstand</h2>' + board(i => '<span class="cap">darf bis ' + lab(i) + ' setzen</span>')) +
       card('<h2>So läuft das Finale</h2><ol class="how">' +
-        '<li><span><b>Erst der Einsatz:</b> Jede Person setzt geheim. Je weiter hinten du liegst, desto höher ist dein Deckel: ab ' + FIN_CMIN + ' für die Führung, bis ' + FIN_CMAX + ' ganz hinten. Die Fragen siehst du erst, wenn dein Einsatz feststeht.</span></li>' +
-        '<li><span><b>' + QW[f.qs.length] + ' Fragen:</b> ' + eoText(f.qs.length) + ' und eine extrem schwere Bonusfrage mit vier Antworten. Du wählst für dich und tippst, was ' + (M ? 'deine Zielperson' : 'die andere Person') + ' für sich gewählt hat.</span></li>' +
-        '<li><span><b>Auflösung:</b> Richtig getippt gewinnt den Einsatz, falsch getippt kostet ihn. <b>Bonusfrage: Treffer bringt das Doppelte, ein Fehler kostet nur einfach.</b> Jeder Treffer bringt außerdem einen Wir-Punkt. Nach jeder Frage ist Einspruch möglich.</span></li></ol>' +
-        (M ? '<div class="ex"><b>Wer tippt für wen?</b> Das Spiel lost es aus: ' + ids().map(p => N(p) + ' tippt für ' + N(ftOf(p))).join(', ') + '.</div>' : '') +
+        '<li><span><b>Setzen:</b> geheim, vor den Fragen.</span></li>' +
+        '<li><span><b>Tippen:</b> Was nimmt ' + (M ? 'deine Zielperson' : 'die andere Person') + '?</span></li>' +
+        '<li><span><b>Auflösen:</b> Richtig gewinnt den Einsatz, falsch verliert ihn. Bonusfrage: Treffer zählt doppelt.</span></li></ol>' +
+        (M ? '<div class="ex"><b>Wer tippt für wen?</b><br>' + ids().map(p => N(p) + ' → ' + N(ftOf(p))).join('<br>') + '</div>' : '') +
         '<div class="row">' + btn('f-go', 'Finale starten', 'pri') + '</div>');
   }
-  if (f.stage === 'pass') { const k = f.order[f.i]; return passCard(k, 'Großes Finale: ' + N(k) + ' setzt geheim und gibt Tipps ab', 'f-show'); }
+  if (f.stage === 'pass') { const k = f.order[f.i]; return passCard(k, 'Großes Finale', 'f-show'); }
   if (f.stage === 'stake') {
     const k = f.order[f.i], cap = lab(k), lad = (f.lad && f.lad[k]) || ladderFor(cap), gap = Math.max(...S.pts) - S.pts[k], E = f.stake[k];
     const stakes = lad.map(n => '<button class="opt' + (E === n ? ' on' : '') + '" data-a="f-stake" data-v="' + n + '" aria-pressed="' + (E === n) + '">' + n + '</button>').join('');
-    const where = gap > 0 ? 'Du liegst ' + gap + (gap === 1 ? ' Punkt' : ' Punkte') + ' hinter der Spitze. Je weiter hinten, desto mehr darfst du setzen: <b>bis ' + cap + '</b>.' : 'Du führst. Deshalb darfst du höchstens <b>' + cap + '</b> setzen. Absichern oder angreifen?';
+    const where = gap > 0 ? 'Rückstand ' + gap + ': Du darfst <b>bis ' + cap + '</b> setzen.' : 'Du führst: <b>höchstens ' + cap + '</b>.';
     const [mw, ml] = finMax(E || lad[0]);
     return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + '<p class="big">Wie viel setzt du?</p><p>' + where + '</p>' +
-      '<div class="stakes">' + stakes + '</div><p class="muted">' + (E ? 'Bei ' + E + ' gewinnst du bis zu ' + mw + ' Punkte und verlierst höchstens ' + ml + '. Bonusfrage: doppelt bei Treffer, einfach bei Fehler.' : 'Wähl einen Einsatz. Er gilt für jede Frage.') + '</p>' +
+      '<div class="stakes">' + stakes + '</div><p class="muted">' + (E ? 'Möglich: +' + mw + ' bis −' + ml : 'Gilt für jede Frage.') + '</p>' +
       '<div class="row"><button class="pri" data-a="f-lock"' + (E ? '' : ' disabled') + '>Einsatz festlegen</button></div>');
   }
   if (f.stage === 'secret') {
@@ -5081,7 +5070,7 @@ function vFinal() {
       return '<div class="fq' + (isHard(Q) ? ' hardq' : '') + '"><p class="lab">' + (isHard(Q) ? 'Bonusfrage · extrem schwer · +' + (E * FIN_HARD_WIN) + ' oder −' + (E * FIN_HARD_LOSS) : 'Frage ' + (j + 1)) + '</p><p class="q">' + qText(Q) + '</p><p class="lab">Das nimmst du</p><div class="opts">' + opts(f.own[k], 'f-own') + '</div><p class="lab">Das nimmt ' + N(o) + ', dein Tipp</p><div class="opts">' + opts(f.guess[k], 'f-guess') + '</div></div>';
     }).join('');
     const ok = f.own[k].every(x => x !== null) && f.guess[k].every(x => x !== null);
-    return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + '<p class="ex">Dein Einsatz: <b>' + E + '</b> pro Frage. Bonusfrage: Treffer <b>+' + (E * FIN_HARD_WIN) + '</b>, Fehler <b>−' + (E * FIN_HARD_LOSS) + '</b>.</p>' + qs +
+    return card('<h2>Geheim, ' + N(k) + '</h2>' + lookAwayFor(k) + '<p class="ex">Dein Einsatz: <b>' + E + '</b> pro Frage</p>' + qs +
       '<div class="row"><button class="pri" data-a="f-done"' + (ok ? '' : ' disabled') + '>Fertig, verdecken</button></div>');
   }
   const j = f.q, Q = f.qs[j], opt = y => esc(qOpts(Q)[y]), hard = isHard(Q);
@@ -5093,7 +5082,7 @@ function vFinal() {
     const x = R.r[p], res = R.void ? '<p class="big">Gestrichen</p>' : '<p class="big ' + (x.ok ? 'okc' : 'nok') + '">' + (x.ok ? 'Richtig! ' + sgn(x.d) : 'Daneben ' + sgn(x.d)) + '</p>';
     return '<div class="rvc ' + (R.void ? 'void' : x.ok ? 'hit' : 'miss') + '"><span class="n">' + avP(p, 26) + ' ' + N(p) + ' tippte: ' + N(o) + ' nimmt ' + opt(f.guess[p][j]) + '</span><p>' + N(o) + ' wählte <b>' + opt(f.own[o][j]) + '</b></p>' + res + (x.obj && !R.void ? '<span class="perk">Nach Einspruch</span>' : '') + '</div>';
   }).join('');
-  const obj = !f.open ? '' : R.objDone ? objMark(R.objDone) : '<p class="muted">Vertippt, geschummelt oder passt die Frage nicht zu euch? Dann Einspruch.</p>';
+  const obj = !f.open ? '' : R.objDone ? objMark(R.objDone) : '';
   return card('<div class="rh"><span class="tag">' + (hard ? 'Bonusfrage · Treffer doppelt' : 'Großes Finale') + '</span><span class="muted">Frage ' + (j + 1) + ' von ' + f.qs.length + '</span></div><p class="big">' + qText(Q) + '</p><div class="rv">' + cards + '</div>' +
     (f.open ? leadHtml(R.lead) : '') + obj + '<div class="row">' + (f.open ? btn('f-next', j === last ? 'Zum Ergebnis' : 'Nächste Frage', 'pri') + (R.objDone ? '' : objBtn('final')) : btn('f-open', 'Auflösen', 'pri')) + '</div>', (hard ? 'hardc ' : '') + (f.open && animNow ? 'anim' : ''));
 }
@@ -5130,7 +5119,7 @@ function vEnd() {
        Feedback 24.12.: kein Auto-Start mehr, die Endkarte bleibt stehen, bis jemand den Knopf drückt (Balken .end-fuse wird nicht mehr gezeichnet). */
     '<div class="row end-row">' + btn('end-credits', S.credits ? 'Abspann nochmal ▶' : 'Abspann ansehen ▶', 'pri end-go') + '</div>' +
     (typeof endExtra === 'function' ? endExtra() : '') + (typeof endTitlesCard === 'function' ? endTitlesCard() : '') +
-    card('<h2>Euer Team: ' + tt + '</h2><p class="big">' + (+S.team || 0) + (R ? ' Wir-Aura' : ' Wir-Punkte') + '</p><div class="meter"><i style="width:' + pct + '%"></i></div><p class="muted">' + pct + ' Prozent der möglichen Punkte in den gemeinsamen Runden und im Finale.' + (S.pot ? ' Davon ' + (S.pot.W - S.pot.rest) + ' vor dem Finale aus der Teamkasse ausgezahlt.' : '') + '</p>') +
+    card('<h2>Euer Team: ' + tt + '</h2><p class="big">' + (+S.team || 0) + (R ? ' Wir-Aura' : ' Wir-Punkte') + '</p><div class="meter"><i style="width:' + pct + '%"></i></div><p class="muted">' + pct + ' Prozent geschafft' + '</p>') +
     (perks ? card('<h2>Auszeichnungen</h2><div class="perks">' + perks + '</div>') : '') +
     (S.mlog.length ? card('<h2>Die Missionen</h2><ul class="mlist">' + S.mlog.map(x => '<li>' + av(x.k, 26) + '<span><b>' + N(x.k) + ':</b> ' + mtext(x.text, x.o) + '</span><em class="st-' + x.st + '">' + lab[x.st] + '</em></li>').join('') + '</ul>') : '') +
     (S.rlog.length ? card('<h2>Die Rollen</h2><ul class="mlist">' + S.rlog.map(x => '<li>' + av(x.k, 26) + '<span><b>' + N(x.k) + ':</b> ' + mtext(x.text, x.o) + '</span><em class="st-' + (rst(x) === 'durchschaut' ? 'aufgeflogen' : rst(x)) + '">' + rlab[rst(x)] + '</em></li>').join('') + '</ul>') : '') +
@@ -5148,40 +5137,20 @@ onView('credits', vCreditsStub, {full: true});
 /* Kein Auto-Start des Abspanns mehr (Feedback 24.12.): Die Endkarte wartet auf den Knopf „Abspann ansehen ▶“. S.creditsAuto bleibt als
    Merker im Zustand (Kern setzt es beim Start des Abspanns), steuert aber nichts mehr. */
 function vRules() {
+  /* Kurzfassung (Feedback 30.12.2026: viel zu viel Text). Jede Runde erklärt sich auf ihrer eigenen Karte. */
+  const p = (h, t) => '<h3>' + h + '</h3><p>' + t + '</p>';
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Spielregeln">' + card('<h2>So geht’s</h2><div class="rules">' +
-    '<p>Ihr spielt zu zweit oder mit bis zu fünfzehn Leuten an einem Gerät. Meistens liegt es zwischen euch, das eigentliche Spiel passiert in euren Gesprächen. Empfohlen ab 12 Jahren, das Thema Freaky erst ab 18.</p>' +
-    '<div class="neu"><h3>Was ist neu in Version 6</h3><ul>' +
-    '<li><b>Minuspunkte:</b> selten, immer mit Grund, nie unter ' + fmt(FLOOR) + '.</li>' +
-    '<li><b>Teamkasse:</b> Wir-Punkte werden vor dem Finale ausgezahlt, die Hinteren bekommen mehr.</li>' +
-    '<li><b>Deckel im Finale:</b> Wer hinten liegt, darf mehr setzen (' + FIN_CMIN + ' bis ' + FIN_CMAX + ').</li>' +
-    '<li><b>Einspruch und Duell:</b> Wertung korrigieren, Hände hoch, bei knapper Sache ein Minispiel.</li>' +
-    '<li><b>Glücksrad:</b> einmal pro Person ruft die Zentrale an.</li>' +
-    '<li><b>Serien:</b> Warm, Heiß, Kocht, Delivert. Ruhm, keine Punkte.</li></ul></div>' +
-    '<h3>Länge</h3><p>Kurz hat einen Akt, Normal zwei bis drei, Lang drei bis vier. Je mehr ihr seid, desto eher wird gekürzt, weil dann schon das Verteilen, das Raten und das Finale länger dauern.</p>' +
-    '<h3>Agenten</h3><p>Am Start wählt jede Person ihren Agenten, zum Beispiel Agentin Sonnenschein, Agent Sumo, Agent Wheelie oder Grinsolini Zehennini. Tippt dazu auf das Bild.</p>' +
-    '<h3>Sitzplan</h3><p>Ab drei Personen könnt ihr am Start zeigen, wer wo sitzt. Das Gerät geht dann von Platz zu Platz. Wer wie oft drankommt, ändert sich dadurch nicht. Umgesetzt? Im Menü könnt ihr den Plan jederzeit ändern.</p>' +
-    '<h3>Themen</h3><p>Am Start wählt ihr ein oder mehrere Themen: Lustig, Ernst, Deep Talk, Freaky (ab 18), Romantisch, Nostalgie, Chaos und Brainrot. Sie bestimmen die Fragen und Begriffe in den Runden, im Finale und bei den geheimen Extras. Alle Themen sind absichtlich überspitzt. Brainrot ist kompletter Schrott, mit Aura statt Punkten. <b>Schulmodus</b> blendet Freaky aus, alles andere ist jugendfrei.</p>' +
-    '<h3>Zwei Spiele gleichzeitig</h3><ul><li><b>Zusammen:</b> In manchen Runden sammelt ihr Wir-Punkte als Team. Sie landen in der Teamkasse.</li><li><b>Gegeneinander:</b> In anderen Runden und mit den geheimen Extras sammelt jede Person Agentenpunkte.</li></ul>' +
-    '<h3>Geheime Missionen und Rollen</h3><p><b>Mach es wirklich. Aber so, dass es keiner merkt.</b> Am Ende vom Akt raten die anderen. Wenn sie es nicht erraten, kriegst du die Punkte.</p>' +
-    '<ul><li><b>Wer bekommt was?</b> In kleinen Runden hat jede Person pro Akt Mission und Rolle. Je mehr ihr seid und je kürzer das Spiel, desto weniger: Dann gibt es nur eins von beiden, oder die Zentrale lost aus, wer einen Auftrag bekommt.</li><li><b>Mission:</b> Du bekommst heimlich eine Mission, zum Beispiel: „Bring Sumo dazu, ‚Urlaub‘ zu sagen.“ Mit mehr als zwei Leuten lost das Spiel aus, wen deine Mission trifft.</li><li>Bis zum Ende des Akts unauffällig erfüllen: +3. Erwischt ist erwischt. Gar nicht versucht: +1 für die anderen.</li>' +
-    '<li><b>Rolle:</b> Du bekommst heimlich eine Rolle für sich selbst, zum Beispiel „Du bist heimlich beleidigt“. Spiel sie den ganzen Akt lang, aber so geschickt, dass keiner draufkommt, welche es ist.</li><li>In der Lagebesprechung raten die anderen aus drei Möglichkeiten. Richtig geraten: +1 für die anderen. Daneben: +2 für dich, wenn du die Rolle wirklich gespielt hast. Gar nicht gespielt: +1 für die anderen.</li><li><b>Neu ziehen:</b> Gefällt dir Mission oder Rolle gar nicht, darfst du sie einmal pro Akt neu ziehen.</li></ul>' +
-    '<h3>Geheimakte und Verdacht</h3><ul><li><b>Geheimakte:</b> Oben antippen, Namen wählen, gedrückt halten. So siehst du deine Mission und Rolle jederzeit nochmal.</li><li><b>Verdacht!</b> Tipp oben auf „Verdacht!“, wähle, wer wen verdächtigt, und tipp ein, was du für die Mission, die Rolle oder beides hältst. Die verdächtigte Person prüft. Jeder richtige Tipp: +2 für dich, die Sache fliegt auf. Jeder falsche: +1 für die verdächtigte Person. Zwei Verdachte pro Person und Akt.</li></ul>' +
-    '<h3>Runden für Wir-Punkte</h3><ul><li><b>Gedankensync:</b> Zu einer Kategorie gleichzeitig ein Wort sagen. Nicht gleich? Dann ein Wort, das eure beiden Wörter verbindet.</li><li><b>Wer von uns?</b> Gleichzeitig auf die Person zeigen, die eher … würde. Ab drei Personen rät eine Person mit geschlossenen Augen, auf wen die meisten zeigen.</li><li><b>Skala:</b> Eine Person sieht ein geheimes Ziel auf einer Skala und nennt einen passenden Begriff. Die anderen schätzen die Stelle.</li><li><b>Verboten:</b> 60 Sekunden Begriffe erklären, ohne die verbotenen Wörter.</li><li><b>Pantomime:</b> 60 Sekunden Begriffe vorspielen, ohne Worte. Jeder Begriff kommt mit einem Handicap wie „nur mit dem Gesicht“.</li><li><b>Rückenpost:</b> Ein Motiv mit dem Finger auf den Rücken malen, die andere Person rät.</li><li><b>Stirnraten:</b> 60 Sekunden mit dem Handy an der Stirn. Die anderen erklären das Wort auf dem Bildschirm, ohne es zu sagen. Es kommen Begriffe und Promis, die jeder kennt.</li></ul>' +
-    '<h3>Runden für Agentenpunkte</h3><ul><li><b>Lügner:</b> Das Spiel sagt dir heimlich, ob du eine wahre oder eine erfundene Geschichte erzählst. Die anderen tippen.</li><li><b>Nicht lachen:</b> 30 Sekunden ernst bleiben, während jemand alles gibt. +2 für den Sieg.</li><li><b>Wortkette:</b> Abwechselnd ein Wort, das mit dem letzten Buchstaben des vorigen beginnt. Die Uhr pro Zug wird immer kürzer. Wer patzt, verliert.</li><li><b>Drei in Fünf:</b> In fünf Sekunden drei Dinge nennen. +1 pro Erfolg.</li><li><b>Fragen-Imposter</b> (ab drei Personen): Alle beantworten heimlich dieselbe Frage, nur eine Person bekommt eine leicht andere. Erwischt: +1 für alle anderen, die geantwortet haben. Nicht erwischt: +2 für den Imposter. In großen Runden wird bei „Drei in Fünf“ und „Fragen-Imposter“ ausgelost, wer mitspielt.</li><li><b>Wie gut kennst du mich?</b> Reihum 15 Sekunden für eine Frage über die nächste Person. Die sagt, ob es stimmt. +1 pro richtiger Antwort. In großen Runden werden sechs Personen ausgelost.</li><li><b>Verkauf mir das:</b> 30 Sekunden Werbung für etwas Sinnloses. Je mehr kaufen, desto mehr Punkte, höchstens +3.</li></ul>' +
-    '<h3>Minuspunkte</h3><p>Strafen gibt es nur selten und immer mit Grund: abgelehnter Einspruch, Falschaussage, verlorenes Duell oder ein fieses Feld am Glücksrad. Unter <b>' + fmt(FLOOR) + '</b> fällt niemand, tiefer geht der Keller nicht. Wer im Minus steht, bekommt eine Regenwolke über den Kopf.</p>' +
-    '<h3>Einspruch und Duell</h3><ul><li>Nach jeder Wertung gibt es den Knopf <b>„Einspruch“</b>: nach den Runden, in der Lagebesprechung, beim Verdacht und im Finale. Ab drei Personen hat jede ' + OBJ_TOKENS + ' Marken pro Partie und höchstens ' + OBJ_MAX + ' Einsprüche; zu zweit gibt es keine Marken.</li>' +
-    '<li>Die Einspruch-Person stellt die Korrektur ein. Dann heißt es <b>„Wer ist für die Korrektur? Hände hoch!“</b>: Eine Person tippt die Avatare an, die dafür sind, und wertet aus. Mehrheit entscheidet. <b>Angenommen:</b> Die Punkte werden korrigiert, wer durch die Korrektur verliert, zahlt −' + OBJ_PENALTY + ' für die Falschaussage, und die Marke kommt zurück. <b>Abgelehnt:</b> −' + OBJ_PENALTY + ' für die Einspruch-Person, Marke weg. <b>Schere:</b> Gibt die Person, die verlieren würde, den Fehler selbst zu, gilt die Korrektur sofort und ohne Strafe.</li>' +
-    '<li><b>Duell:</b> Ist die kleinere Seite mindestens ein Drittel und mindestens zwei Personen stark (zu dritt schon bei 1 gegen 2), entscheidet ein Duell in einem kurzen Minispiel. Die größere Seite stellt den Champion, die kleinere wählt das Spiel. Der Champion der Siegerseite bekommt +' + DUEL_WIN + ', jede Person der Verliererseite ' + fmt(DUEL_LOSS) + '. Ohne Lust auf Duell entscheidet die Münze. <b>Zu zweit</b> führt jeder Einspruch sofort ins Duell. Nur wer sich selbst Punkte abzieht, korrigiert ohne Kampf.</li>' +
-    '<li><b>Extra-Duelle:</b> Stehen nach einer Runde zwei Personen punktgleich, trennt sie sofort ein <b>Gleichstand-Duell</b>. Gab es in einem Akt keins, fordert am Aktende die letzte Person die direkt vor ihr heraus (<b>Aufholjagd</b>). Endet die Partie unentschieden, gibt es auf Wunsch ein <b>Stichduell</b>. Höchstens ein Extra-Duell pro Akt, nie in einer Pause mit Glücksrad oder Einspruch. Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.</li>' +
-    '<li><b>Schulmodus:</b> Einspruch ohne Minuspunkte, nur die Korrektur selbst. In den Einstellungen lassen sich Duelle ganz ausschalten, dann entscheidet die Mehrheit und bei Gleichstand die Münze, und es gibt keine Extra-Duelle.</li></ul>' +
-    '<h3>Glücksrad</h3><p>Die Zentrale ruft euch ans Glücksrad, jede Person höchstens einmal pro Partie. Es hat 12 Felder: Beförderung, Bonus aus der Zentrale, Goldener Koffer, Abmahnung, Degradierung, Akt-Bankrott, Maulwurf, Platztausch, Aura-Boost, Handicap-Karte, eine Aufgabe für die ganze Gruppe und Aussetzen. Damit das Spiel nicht zu lang wird, lost die Zentrale in größeren Runden aus, wer drehen darf. Wer Aussetzen trifft, setzt eine Runde aus und ist Schiedsrichter (+1 Wir-Punkt). Die Beträge passen sich dem Spielstand an. „Wildes Rad“ in den Einstellungen macht sie deutlich größer.</p>' +
-    '<h3>Serien</h3><p>Wer mehrere Runden hintereinander punktet, steigt auf: Warm, Heiß, Kocht, Delivert. Null-Runden kosten keine Punkte, aber die Figur rutscht vom Podest. Serien bringen Ruhm, keine Punkte.</p>' +
-    '<h3>Teamkasse</h3><p>Vor dem Finale werden eure Wir-Punkte ausgezahlt: Die Hälfte geht gleichmäßig an alle, die andere Hälfte an die, die hinten liegen. Alle haben mitgesammelt, die Hinteren bekommen etwas mehr: höchstens ein Viertel vom Rückstand, und niemand wird dadurch überholt. Der Rest bleibt im Teamtitel.</p>' +
-    '<h3>Großes Finale</h3><p>Erst setzt jede Person geheim. Der Deckel hängt vom Rückstand ab: Die Führung darf bis ' + FIN_CMIN + ' setzen, ganz hinten bis ' + FIN_CMAX + '. Dann erscheinen die Fragen: je nach Länge ein bis drei Entweder-oder-Fragen und eine extrem schwere Bonusfrage. Du tippst, was eine andere Person für sich gewählt hat. Richtig gewinnt den Einsatz, falsch kostet ihn. Bonusfrage: Treffer bringt das Doppelte, Fehler kostet einfach. Jeder Treffer bringt einen Wir-Punkt. Nach jeder Frage könnt ihr Einspruch einlegen.</p>' +
-    '<h3>Einstellungen</h3><p>Auf der Startseite unter „Einstellungen“: Streit-Duelle an oder aus (aus: Mehrheit entscheidet, bei Gleichstand die Münze, zu zweit einigt ihr euch), Glücksrad an oder aus, Wildes Rad (Beträge ×2,5), Sanfter Modus (keine Demütigungs-Show, nur ein neutraler Chip), Entspannte Timer (+50 %). Dazu Töne und Vibration mit Lautstärkeregler (auch im Menü während des Spiels) sowie der Schulmodus.</p>' +
-    '<h3>Abwechseln und Zurück</h3><p>Die Runden kommen in zufälliger Reihenfolge. Wer zuerst schauen, erklären oder erzählen darf, wechselt sich ab. Mit „‹ Zurück“ oben links macht ihr den letzten Schritt rückgängig. Jedes Fenster hat auch einen eigenen Zurück-Knopf.</p>' +
-    '<h3>Gedrückt halten</h3><p>Geheimes erscheint nur, solange man den Finger drauf hält. Die anderen schauen so lange weg.</p>' +
-    '</div><div class="row">' + backBtn('rules-x') + btn('rules-x', 'Verstanden', 'pri') + '</div>') + '</div>';
+    p('Ziel', 'Sammle die meisten Agentenpunkte. Jede Runde erklärt sich auf ihrer Karte.') +
+    p('Punkte', '<b>Zusammen:</b> Wir-Punkte für die Teamkasse.<br><b>Jeder für sich:</b> Agentenpunkte für dich.') +
+    p('Geheime Aufträge', 'Mach es, ohne dass es jemand merkt. Mission: <b>+3</b>, Rolle: <b>+2</b>. Vergessen? Oben auf „Geheimakte“.') +
+    p('Verdacht!', 'Vor dem Aktende richtig geraten: <b>+2</b> für dich. Erst am Aktende die Rolle erraten: nur +1 für alle anderen. Falscher Verdacht: +1 für die andere Person. Zwei Versuche pro Akt.') +
+    p('Einspruch', 'Wertung falsch? Einspruch! Ihr stimmt ab, wird es knapp, entscheidet ein Duell. Wer unrecht hat, zahlt −' + OBJ_PENALTY + '.' + (multi() ? ' Jede Person hat ' + OBJ_TOKENS + ' Marken.' : '')) +
+    p('Duell', 'Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '. Kommt auch bei Gleichstand.') +
+    p('Glücksrad', 'Höchstens einmal pro Person. Kann alles drehen.') +
+    p('Teamkasse', 'Die Wir-Punkte werden vor dem Finale verteilt. Wer hinten liegt, bekommt mehr.') +
+    p('Finale', 'Geheim setzen, dann tippen, was eine andere Person wählt. Wer hinten liegt, darf mehr setzen.') +
+    p('Alter', 'Ab 12 Jahren, das Thema Freaky ab 18.') +
+    '</div><div class="row">' + btn('rules-x', 'Verstanden', 'pri') + '</div>') + '</div>';
 }
 function vMenu() {
   if (S.menu === 'reset') return '<div class="ov" role="dialog" aria-modal="true" aria-label="Neue Einstellungen">' + card('<h2>Neue Einstellungen?</h2><p>Die Partie ist dann beendet. Endstand und Poster sind danach weg.</p><div class="row">' + backBtn('again-no') + btn('reset-yes', 'Ja, weiter', 'pri') + '</div>') + '</div>';
@@ -5199,10 +5168,10 @@ function vModal() {
   let h = '';
   if (m.kind === 'peek') {
     if (m.stage === 'who') h = '<h2>Geheimakte</h2><p>Wer will nachsehen?</p><div class="col">' + ids().filter(hasSecret).map(i => '<button class="pbtn" data-a="peek-who" data-v="' + i + '">' + av(i, 34) + ' ' + N(i) + ' schaut nach</button>').join('') + '</div><div class="row">' + backBtn('peek-x') + '</div>';
-    else { const k = m.k; h = '<h2>Geheimakte von ' + N(k) + '</h2>' + lookAwayFor(k) + '<p><b>' + N(k) + '</b>, gedrückt halten zum Lesen.</p>' + holdBox(secretHtml(k), 'Geheimakte') + rrBtns(k) + '<div class="row">' + backBtn('peek-back') + btn('peek-x', 'Schließen', 'pri') + '</div>'; }
+    else { const k = m.k; h = '<h2>Geheimakte von ' + N(k) + '</h2>' + lookAwayFor(k) + holdBox(secretHtml(k), 'Geheimakte') + rrBtns(k) + '<div class="row">' + backBtn('peek-back') + btn('peek-x', 'Schließen', 'pri') + '</div>'; }
     return '<div class="ov" role="dialog" aria-modal="true" aria-label="Geheimakte">' + card(h) + '</div>';
   }
-  const susInfo = (i, t) => { const [om, or] = openOf(t); return cloaked(t) ? 'Tarnkappe: ' + N(t) + ' ist in diesem Akt geschützt' : !(om || or) ? 'Bei ' + N(t) + ' ist schon alles aufgeflogen' : S.sus[i] + (S.sus[i] === 1 ? ' Verdacht' : ' Verdachte') + ' übrig in diesem Akt'; };
+  const susInfo = (i, t) => { const [om, or] = openOf(t); return cloaked(t) ? 'Tarnkappe: geschützt' : !(om || or) ? 'Schon aufgeflogen' : S.sus[i] + (S.sus[i] === 1 ? ' Verdacht' : ' Verdachte') + ' übrig'; };
   if (m.stage === 'who' && !multi()) {
     h = '<h2>Verdacht!</h2><p>Wer verdächtigt wen?</p><div class="col">' +
       [0, 1].map(i => {
@@ -5211,21 +5180,21 @@ function vModal() {
       }).join('') + '</div><div class="row">' + backBtn('sus-back') + '</div>';
   } else if (m.stage === 'who') {
     h = '<h2>Verdacht!</h2><p>Wer hat einen Verdacht?</p><div class="col">' +
-      ids().map(i => { const ok = S.sus[i] > 0 && others(i).some(t => openOf(t).some(Boolean)); return '<button class="pbtn" data-a="sus-who" data-v="' + i + '"' + (ok ? '' : ' disabled') + '>' + av(i, 34) + '<span>' + N(i) + '<small>' + S.sus[i] + (S.sus[i] === 1 ? ' Verdacht' : ' Verdachte') + ' übrig in diesem Akt</small></span></button>'; }).join('') +
+      ids().map(i => { const ok = S.sus[i] > 0 && others(i).some(t => openOf(t).some(Boolean)); return '<button class="pbtn" data-a="sus-who" data-v="' + i + '"' + (ok ? '' : ' disabled') + '>' + av(i, 34) + '<span>' + N(i) + '<small>' + S.sus[i] + (S.sus[i] === 1 ? ' Verdacht' : ' Verdachte') + ' übrig</small></span></button>'; }).join('') +
       '</div><div class="row">' + backBtn('sus-back') + '</div>';
   } else if (m.stage === 'whom') {
     h = '<h2>Wen verdächtigt ' + N(m.a) + '?</h2><div class="col">' +
-      others(m.a).map(t => { const ok = openOf(t).some(Boolean); return '<button class="pbtn" data-a="sus-whom" data-v="' + t + '"' + (ok ? '' : ' disabled') + '>' + av(t, 34) + '<span>' + N(t) + '<small>' + (ok ? 'verdächtigen' : cloaked(t) ? 'Tarnkappe: in diesem Akt geschützt' : hasSecret(t) ? 'Schon alles aufgeflogen' : 'Hat in diesem Akt keinen Auftrag') + '</small></span></button>'; }).join('') +
+      others(m.a).map(t => { const ok = openOf(t).some(Boolean); return '<button class="pbtn" data-a="sus-whom" data-v="' + t + '"' + (ok ? '' : ' disabled') + '>' + av(t, 34) + '<span>' + N(t) + '<small>' + (ok ? 'verdächtigen' : cloaked(t) ? 'Tarnkappe: geschützt' : hasSecret(t) ? 'Schon aufgeflogen' : 'Kein Auftrag') + '</small></span></button>'; }).join('') +
       '</div><div class="row">' + backBtn('sus-back') + '</div>';
   } else if (m.stage === 'type') {
     const a = m.a, t = m.t, [om, or] = openOf(t);
-    h = '<h2>' + N(a) + ' verdächtigt ' + N(t) + '</h2>' + lookAway(t) + '<p><b>' + N(a) + '</b>, tipp ein, was du vermutest. Eins reicht, beides geht auch.</p>' +
+    h = '<h2>' + N(a) + ' verdächtigt ' + N(t) + '</h2>' + lookAway(t) + '<p>Was vermutest du?' + (om && or ? ' Eins reicht.' : '') + '</p>' +
       (om ? '<label class="lab-in" for="sg-m">Mission von ' + N(t) + '</label><input type="text" id="sg-m" maxlength="140" autocomplete="off" placeholder="z. B. will, dass ich „Pizza“ sage" value="' + esc(m.gm || '') + '">' : '') +
       (or ? '<label class="lab-in" for="sg-r">Rolle von ' + N(t) + '</label><input type="text" id="sg-r" maxlength="140" autocomplete="off" placeholder="z. B. heimlich beleidigt" value="' + esc(m.gr || '') + '">' : '') +
-      '<p class="muted">Jeder richtige Tipp: +2 für ' + N(a) + ', die Sache fliegt auf. Jeder falsche: +1 für ' + N(t) + '.</p><div class="row">' + backBtn('sus-back') + btn('sus-check', 'Fertig, ' + N(t) + ' prüft', 'pri') + '</div>';
+      '<p class="muted">Richtig: <b>+2</b> für ' + N(a) + ', doppelt so viel wie am Aktende. Falsch: +1 für ' + N(t) + '.</p><div class="row">' + backBtn('sus-back') + btn('sus-check', 'Fertig, ' + N(t) + ' prüft', 'pri') + '</div>';
   } else if (m.stage === 'check') {
     const a = m.a, t = m.t, all = m.g.every(g => g.ok !== null);
-    h = '<h2>' + N(t) + ' prüft</h2>' + lookAwayFor(t) + '<p><b>' + N(t) + '</b>, halte gedrückt und vergleiche mit deiner Akte. Im Kern richtig reicht.</p>' + holdBox(secretHtml(t), 'Geheimakte') +
+    h = '<h2>' + N(t) + ' prüft</h2>' + lookAwayFor(t) + '<p>Vergleich mit deiner Akte. Ungefähr richtig reicht.</p>' + holdBox(secretHtml(t), 'Geheimakte') +
       m.g.map((g, i) => '<div class="gq"><p class="lab">Tipp zur ' + (g.kind === 'mis' ? 'Mission' : 'Rolle') + '</p><p class="q">„' + esc(g.text) + '“</p><div class="opts">' +
         '<button class="opt' + (g.ok === true ? ' on' : '') + '" data-a="sus-mark" data-v="' + i + ',1" aria-pressed="' + (g.ok === true) + '">Richtig</button>' +
         '<button class="opt' + (g.ok === false ? ' on' : '') + '" data-a="sus-mark" data-v="' + i + ',0" aria-pressed="' + (g.ok === false) + '">Falsch</button></div></div>').join('') +
@@ -5531,7 +5500,7 @@ function applyWheel() {
         else { addPts(k, 2); res.n = 2; res.why = 'Doppelauftrag, aber ' + (S.mis[k] ? 'deine Mission ist schon durch' : 'du hast gerade keine Mission') + '. Dafür +2 sofort.'; }
       } else { fl.boost = k; res.why = 'Aura-Boost: Deine nächsten Agentenpunkte aus einer Runde zählen doppelt.'; }
       break;
-    case 'handi': { const t = WHEEL_HC[w.sub % WHEEL_HC.length] || WHEEL_HC[0]; fl.hc.push({k, ri: S.ri + 1, text: t}); res.hc = t; res.why = 'Die ganze nächste Runde gilt für dich: ' + t + '. Von „So geht’s“ bis zur Auswertung, auch mitten im Spiel. Passt es nicht zum Spiel, steht dort eine Ersatzregel für dich.'; break; }
+    case 'handi': { const t = WHEEL_HC[w.sub % WHEEL_HC.length] || WHEEL_HC[0]; fl.hc.push({k, ri: S.ri + 1, text: t}); res.hc = t; res.why = 'Nächste Runde gilt für dich: ' + t + '.'; break; }
     case 'group':
       res.why = w.sub === 'squat' ? 'Alle anderen machen jetzt 10 Kniebeugen. Wer verweigert: −1.' :
         w.sub === 'compl' ? 'Jede Person sagt dir ein ehrliches Kompliment. Pro Kompliment +1 Wir-Punkt.' :
@@ -5779,8 +5748,8 @@ function vWheel() {
   let body = '';
   if (st === 'intro') {
     body = '<div class="wh-call"><div class="wh-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 6h28a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#fff4cf" stroke="#2b1238" stroke-width="4"/><rect x="18" y="14" width="28" height="32" rx="2" fill="#7cd4ff" stroke="#2b1238" stroke-width="3"/><circle cx="32" cy="52" r="3" fill="#2b1238"/></svg></div>' +
-      '<p class="wh-kicker">Zentrale ruft an</p><div class="pav">' + av(k, 120) + '</div><h2 class="wh-h">' + N(k) + ', dein Glücksrad!</h2><p>' + (S.wheel.at.some(x => x < 0) ? 'Die Zentrale hat dich ausgelost.' : 'Einmal pro Partie dreht jede Person.') + ' 12 Felder: Punkte rauf oder runter, Chaos, ein Vorteil, Handicaps und eine Aufgabe für alle.</p>' +
-      (wOpt().wild ? '<p class="wh-wild">Wildes Rad: bis ±' + am.big + ' Punkte. Das kann die Partie drehen.</p>' : '') +
+      '<p class="wh-kicker">Zentrale ruft an</p><div class="pav">' + av(k, 120) + '</div><h2 class="wh-h">' + N(k) + ', dein Glücksrad!</h2>' +
+      (wOpt().wild ? '<p class="wh-wild">Wildes Rad: bis ±' + am.big + ' Punkte</p>' : '') +
       '<div class="row">' + btn('wheel-spin', 'Drehen', 'pri wh-spin') + '</div></div>';
   } else if (st === 'spin') {
     body = '<div class="wh-spin"><p class="wh-kicker">' + N(k) + ' dreht …</p>' + wheelSvg(w, false) + '<p class="muted wh-hint">Alle gucken! Tippen überspringt.</p></div>';
@@ -5797,20 +5766,20 @@ function vWheel() {
         '<div class="row">' + btn('wheel-go', nextLabel, 'pri') + '</div>', 'cel wres c-' + cat + (neg ? ' neg' : '') + (animNow ? ' anim' : '')) +
       (animNow && neg && !reduced() ? '<div class="wh-flash" aria-hidden="true"></div>' : '');
   } else if (st === 'task') {
-    if (w.sub === 'squat') body = card('<h2>10 Kniebeugen, los!</h2><p>Alle außer ' + N(k) + '. ' + N(k) + ' zählt laut mit und tippt an, wer sich drückt.</p><div class="col wh-list">' +
+    if (w.sub === 'squat') body = card('<h2>10 Kniebeugen, los!</h2><p>Alle außer ' + N(k) + '. Antippen, wer sich drückt.</p><div class="col wh-list">' +
       others(k).map(i => '<button class="' + (w.ref && w.ref[i] ? 'nope on' : '') + '" data-a="wheel-tog" data-v="' + i + '" aria-pressed="' + !!(w.ref && w.ref[i]) + '">' + av(i, 30) + ' ' + N(i) + '<small>' + (w.ref && w.ref[i] ? 'verweigert (−1)' : 'gemacht') + '</small></button>').join('') +
       '</div><div class="row">' + btn('wheel-squat', 'Fertig', 'pri') + '</div>');
-    else if (w.sub === 'compl') body = card('<h2>Kompliment-Dusche</h2><p>Reihum: Jede Person sagt ' + N(k) + ' ein ehrliches Kompliment. Kein Witz, kein Aber.</p><p class="muted">Pro Kompliment gibt es +1 Wir-Punkt, also bis zu ' + (NP() - 1) + '.</p>' +
+    else if (w.sub === 'compl') body = card('<h2>Kompliment-Dusche</h2><p>Jede Person sagt ' + N(k) + ' ein ehrliches Kompliment.</p>' +
       '<div class="row">' + btn('wheel-compl', 'Alle haben (+' + (NP() - 1) + ' Wir)', 'pri', 1) + '</div><div class="row">' + btn('wheel-compl', 'Keiner wollte', 'nope', 0) + '</div>');
     else if (w.sub === 'crash') {
       const secs = Math.round(wTaskMs('crash') / 1000);
-      body = card('<h2>Crashout!</h2><p>' + N(k) + ', ' + secs + ' Sekunden theatralisch ausrasten. Über irgendwas. Richtig Drama.</p>' + wheelTimerHtml(w, 'Ausrasten') +
-        (w.endAt ? '<p class="muted">Daumen der anderen: Alle lachen → +2 Wir. Mehrheit gähnt → −1 Wir. Tipp an, wer gähnt.</p><div class="col wh-list">' +
+      body = card('<h2>Crashout!</h2><p>' + N(k) + ', ' + secs + ' Sekunden ausrasten. Richtig Drama!</p>' + wheelTimerHtml(w, 'Ausrasten') +
+        (w.endAt ? '<p class="muted">Alle lachen: +2 Wir. Mehrheit gähnt: −1 Wir. Antippen, wer gähnt.</p><div class="col wh-list">' +
           others(k).map(i => '<button class="' + (w.ref && w.ref[i] ? 'nope on' : '') + '" data-a="wheel-tog" data-v="' + i + '" aria-pressed="' + !!(w.ref && w.ref[i]) + '">' + av(i, 30) + ' ' + N(i) + '<small>' + (w.ref && w.ref[i] ? '👎 gähnt' : '👍 lacht') + '</small></button>').join('') +
           '</div><div class="row">' + btn('wheel-crash', 'Auswerten', 'pri') + '</div>' : '<div class="row">' + btn('wheel-timer', 'Timer starten', 'pri') + '</div>'));
     } else {
       const secs = Math.round(wTaskMs('confess') / 1000);
-      body = card('<h2>Beichte</h2><p>' + N(k) + ', erzähl ' + secs + ' Sekunden lang eine peinliche Geschichte. Die anderen entscheiden, ob sie zählt.</p>' + wheelTimerHtml(w, 'Zeit') +
+      body = card('<h2>Beichte</h2><p>' + N(k) + ', erzähl ' + secs + ' Sekunden etwas Peinliches.</p>' + wheelTimerHtml(w, 'Zeit') +
         (w.endAt ? '<div class="row">' + btn('wheel-confess', 'Erzählt', 'pri', 1) + btn('wheel-confess', 'Gekniffen (−2)', 'nope', 0) + '</div>' : '<div class="row">' + btn('wheel-timer', 'Timer starten', 'pri') + '</div><div class="row">' + btn('wheel-confess', 'Gekniffen (−2)', 'nope', 0) + '</div>'));
     }
   } else if (st === 'end') {
@@ -5831,22 +5800,22 @@ const DU_ARROW = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 8
 /* dur = Sekunden pro Spiel (bei nacheinander: pro Person); mit S.opt.slowT × 1,5. Texte mit {s} bekommen die echte Sekundenzahl.
    lbl = eigene Daueranzeige, wenn „x s“ nicht passt (Reaktion: drei Runden; Merk dich: Zeit startet nach jeder Folge neu). */
 const DU_G = {
-  tap: {name: 'Tipp-Schlacht', one: '{s} Sekunden lang so oft tippen wie möglich.', dur: 5, sim: true, unit: 'Tipps', dec: 0,
-    how: ['Auf „Jetzt!“ geht es los.', 'Tipp {s} Sekunden lang so oft du kannst in deine Hälfte.', 'Wer öfter getippt hat, gewinnt.']},
-  react: {name: 'Reaktion', one: 'Drei Runden: Warten, bis es grün wird. Wer zuerst tippt, holt die Runde. Zu früh heißt Runde weg.', dur: 15, lbl: '3 Runden', sim: true, unit: 'Runden', dec: 0,
-    how: ['Beide Hälften sind rot: Finger bereit, aber nicht tippen.', 'Irgendwann wird es grün. Wer dann zuerst tippt, holt die Runde; wer zu früh tippt, schenkt sie her.', 'Es gibt drei Runden. Wer mehr Runden holt, gewinnt.']},
-  rope: {name: 'Seilziehen', one: 'Beide tippen wie wild. Zieh den Knoten über deine Linie.', dur: 10, sim: true, unit: 'Züge', dec: 0,
-    how: ['Jeder Tipp zieht den Knoten ein Stück zu dir.', 'Zieh ihn über deine gestrichelte Linie.', 'Nach {s} Sekunden gewinnt, wer den Knoten auf seiner Seite hat.']},
-  swipe: {name: 'Wisch-Duell', one: 'Pfeile zeigen Richtungen. {s} Sekunden mitwischen, mehr richtige gewinnt.', dur: 8, sim: true, unit: 'richtig', dec: 0,
-    how: ['In deiner Hälfte zeigt ein Pfeil in eine Richtung.', 'Wisch genau in diese Richtung, dann kommt der nächste Pfeil.', '{s} Sekunden: Mehr richtige Wischer gewinnen.']},
-  stop: {name: 'Stoppuhr', one: 'Halten und bei genau {t} Sekunden loslassen. Ohne Uhr. Näher dran gewinnt.', dur: 8, lbl: 'ein Versuch pro Person', sim: false, unit: 's daneben', dec: 2, low: true, show: 'time',
-    how: ['Drück auf den Knopf und halte ihn.', 'Lass genau bei {t} Sekunden los, ohne Uhr, nur nach Gefühl.', 'Wer näher dran ist, gewinnt.']},
-  nums: {name: 'Zahlenjagd', one: 'Tipp 1 bis 9 in der richtigen Reihenfolge an. Schneller gewinnt.', dur: 10, sim: false, unit: 's', dec: 2, low: true,
-    how: ['Neun Zahlen liegen durcheinander.', 'Tipp 1, 2, 3 … bis 9 der Reihe nach an.', 'Falsche Zahl kostet eine halbe Sekunde; schneller gewinnt.']},
-  memory: {name: 'Merk dich', one: 'Eine Farbfolge aufleuchten sehen und nachtippen. Längere Folge gewinnt.', dur: 10, lbl: '{s} s je Folge', sim: false, unit: 'Farben', dec: 0,
-    how: ['Vier Farbfelder leuchten nacheinander auf.', 'Tipp die Folge in derselben Reihenfolge nach. Dafür hast du {s} Sekunden.', 'Klappt es, wird die Folge länger und die Zeit startet neu. Die längere Folge gewinnt.']},
-  sprint: {name: 'Sprint', one: 'Der Lauf aus der Lobby, {s} Sekunden pro Person. Wer weiter kommt, gewinnt.', dur: 8, sim: false, unit: 'm', dec: 0,
-    how: ['Tipp zum Starten und zum Springen, wie in der Lobby.', 'Du hast {s} Sekunden; ein Hindernis beendet den Lauf früher.', 'Wer weiter kommt, gewinnt.']}
+  tap: {name: 'Tipp-Schlacht', one: 'Wer tippt schneller?', dur: 5, sim: true, unit: 'Tipps', dec: 0,
+    how: ['{s} Sekunden lang so schnell tippen, wie du kannst.']},
+  react: {name: 'Reaktion', one: 'Bei Grün zuerst tippen.', dur: 15, lbl: '3 Runden', sim: true, unit: 'Runden', dec: 0,
+    how: ['Bei Grün zuerst tippen.', 'Zu früh = Runde weg. Drei Runden.']},
+  rope: {name: 'Seilziehen', one: 'Tippen und den Knoten rüberziehen.', dur: 10, sim: true, unit: 'Züge', dec: 0,
+    how: ['Jeder Tipp zieht den Knoten zu dir.', 'Über deine Linie = gewonnen.']},
+  swipe: {name: 'Wisch-Duell', one: 'In Pfeilrichtung wischen.', dur: 8, sim: true, unit: 'richtig', dec: 0,
+    how: ['Wisch in Pfeilrichtung.', '{s} Sekunden, mehr Richtige gewinnen.']},
+  stop: {name: 'Stoppuhr', one: 'Bei genau {t} Sekunden loslassen.', dur: 8, lbl: 'ein Versuch pro Person', sim: false, unit: 's daneben', dec: 2, low: true, show: 'time',
+    how: ['Knopf halten.', 'Bei genau {t} Sekunden loslassen.']},
+  nums: {name: 'Zahlenjagd', one: 'Schnell von 1 bis 9 tippen.', dur: 10, sim: false, unit: 's', dec: 2, low: true,
+    how: ['Tipp 1 bis 9 der Reihe nach.', 'Falsch = halbe Sekunde Strafe.']},
+  memory: {name: 'Merk dich', one: 'Farbfolge merken und nachtippen.', dur: 10, lbl: '{s} s je Folge', sim: false, unit: 'Farben', dec: 0,
+    how: ['Farben merken und nachtippen.', 'Längere Folge gewinnt.']},
+  sprint: {name: 'Sprint', one: 'Spring über alles. Wer kommt weiter?', dur: 15, sim: false, unit: 'm', dec: 0,
+    how: ['Tippen = springen.', 'Wer weiter kommt, gewinnt.']}
 };
 let D = null, duShown = '', duShow = {timers: []};
 const duHasRunner = () => typeof Runner === 'object' && !!Runner && typeof Runner.mount === 'function';
@@ -5987,12 +5956,12 @@ function duView() {
   const inner = d.stage === 'intro' ? duIntro() : d.stage === 'champ' ? duChamp() : d.stage === 'pick' ? duPick() : d.stage === 'how' ? duHow() : d.stage === 'pass' ? duPass() : duResult();
   return '<div class="du-scr du-' + d.stage + '"><div class="du-head"><button class="mini du-backbtn" data-a="undo"' + (H.length ? '' : ' disabled') + ' aria-label="Zurück: letzten Schritt rückgängig machen">‹ Zurück</button><span class="du-tag">Duell</span></div><section class="card du-card">' + inner + '</section></div>';
 }
-const duCoinBtn = () => '<div class="row">' + btn('duel-coin', 'Kein Bock, Münze entscheidet', 'du-coinbtn') + '</div>';
+const duCoinBtn = () => '<div class="row">' + btn('duel-coin', 'Lieber Münze werfen', 'du-coinbtn') + '</div>';
 const duSideBox = s => '<div class="du-side s' + s + '"><span class="du-sl">' + duSideName(s) + '</span><div class="du-avs">' + S.duel[s].map(k => av(k, 44)).join('') + '</div><b>' + (S.duel[s].length ? listN(S.duel[s]) : 'niemand') + '</b><span class="du-claim">' + duClaim(s) + '</span></div>';
 function duIntro() {
   const d = S.duel, p = duPicker();
-  const los = duNeedChamp().length ? 'Das Los bestimmt den Champion ' + (duNeedChamp().length > 1 ? 'jeder Seite. ' : 'von ' + duSideName(duNeedChamp()[0]) + '. ') : '';
-  const rule = los + (p.k !== null ? N(p.k) + ' hat die Rückfahrkarte: tritt selbst an und wählt das Spiel. ' : d.a.length === d.b.length ? 'Seite A wählt das Spiel. ' : 'Die kleinere Seite wählt das Spiel. ') + 'Ein Spiel, keine Revanche. Sieger-Champion +1, Verliererseite ' + (Math.max(d.a.length, d.b.length) > 1 ? 'je ' : '') + '−1.';
+  const los = duNeedChamp().length ? 'Das Los bestimmt, wer antritt. ' : '';
+  const rule = los + (p.k !== null ? N(p.k) + ' wählt das Spiel. ' : listN(d[p.s]) + (d[p.s].length > 1 ? ' wählen' : ' wählt') + ' das Spiel. ') + 'Sieg +1, Niederlage −1.';
   return '<h1 class="du-title">' + esc(d.title) + '</h1>' + (d.why ? '<p class="du-why">' + esc(d.why) + '</p>' : '') +
     '<div class="du-vs">' + duSideBox('a') + '<span class="du-vsx">gegen</span>' + duSideBox('b') + '</div>' +
     '<p class="muted">' + rule + '</p>' +
@@ -6010,27 +5979,27 @@ function duChamp() {
 function duPick() {
   const d = S.duel, p = duPicker(), s = p.s;
   const dur = g => g.lbl ? duTxt(g.lbl, g) : g.sim ? duDur(g) + ' s' : '2 × ' + duDur(g) + ' s';
-  const who = p.k !== null ? '<p>' + av(p.k, 24) + ' <b>' + N(p.k) + '</b> hat die Rückfahrkarte, tritt an und sucht das Spiel aus.</p>' : '<p>' + listN(d[s]) + (d[s].length > 1 ? ', sucht euch eins aus.' : ', such dir eins aus.') + '</p>';
+  const who = p.k !== null ? '<p>' + av(p.k, 24) + ' <b>' + N(p.k) + '</b> sucht aus.</p>' : '<p>' + listN(d[s]) + (d[s].length > 1 ? ' suchen aus.' : ' sucht aus.') + '</p>';
   return '<p class="du-kicker">' + duSideName(s) + ' · ' + duClaim(s) + '</p><h2>Welches Spiel?</h2>' + who +
     '<div class="col du-games">' + d.offer.map(id => { const g = DU_G[id]; if (!g) return ''; return '<button class="du-game" data-a="duel-pick" data-v="' + id + '"><b>' + g.name + '</b><span>' + duTxt(g.one, g) + '</span><em class="' + (g.sim ? 'sim' : 'seq') + '"><i></i>' + (g.sim ? 'gleichzeitig' : 'nacheinander') + ' · ' + dur(g) + '</em></button>'; }).join('') + '</div>' + duCoinBtn();
 }
 function duHow() {
-  const d = S.duel, g = DU_G[d.game], ca = d.champ.a, cb = d.champ.b, A = ca === null ? duSideName('a') : N(ca), B = cb === null ? duSideName('b') : N(cb), C = duCols();
+  const d = S.duel, g = DU_G[d.game], ca = d.champ.a, cb = d.champ.b, A = ca === null ? duSideName('a') : N(ca), C = duCols();
   const who = (k, s) => (k === null ? '' : av(k, 30) + ' ') + (k === null ? duSideName(s) : N(k));
-  const ctrl = g.sim ?
-    '<div class="du-prev"><div class="pv b" style="--c:' + C.b + '">' + who(cb, 'b') + '</div><div class="pv a" style="--c:' + C.a + '">' + who(ca, 'a') + '</div></div>' +
-    '<p><b>' + B + '</b> sitzt gegenüber und nimmt die Hälfte, die richtig herum vor ' + B + ' liegt; <b>' + A + '</b> die andere.</p><p class="muted">Am PC: Taste <b>A</b> für ' + A + ', Taste <b>L</b> für ' + B + '. Im Querformat liegen die Hälften nebeneinander.</p>' :
-    '<div class="du-prev seq"><div class="pv a" style="--c:' + C.a + '"><small>1.</small>' + who(ca, 'a') + '</div><div class="pv b" style="--c:' + C.b + '"><small>2.</small>' + who(cb, 'b') + '</div></div>' +
-    '<p>Erst <b>' + A + '</b>, dann <b>' + B + '</b>: gleiche Aufgabe, gleiche Zeit, dazwischen wird das Gerät weitergegeben.</p><p class="muted">Am PC: ' + (d.game === 'nums' ? 'Zifferntasten oder Maus' : d.game === 'memory' ? 'Tasten 1 bis 4 oder Maus' : 'Leertaste oder Maus') + '.</p>';
-  return '<p class="du-kicker">' + (g.sim ? 'Gleichzeitig' : 'Nacheinander') + ' · ' + (g.lbl ? duTxt(g.lbl, g) : duDur(g) + ' s' + (g.sim ? '' : ' pro Person')) + '</p><h2>' + g.name + '</h2><ol class="how">' + g.how.map(x => '<li>' + duTxt(x, g) + '</li>').join('') + '</ol>' + ctrl +
-    '<div class="row">' + btn('duel-go', g.sim ? 'Countdown starten' : A + ' startet', 'pri') + '</div>' +
-    '<div class="row">' + btn('duel-flip', g.sim ? '⇄ Seiten tauschen' : '⇄ Reihenfolge tauschen') + '</div>' + duCoinBtn();
+  /* Seitentausch steht bei jedem Duell zwischen den beiden Namen (Feedback 30.12.2026: war unter dem Text nicht zu finden). */
+  const flip = '<button class="du-flip" data-a="duel-flip" aria-label="' + (g.sim ? 'Seiten tauschen' : 'Reihenfolge tauschen') + '">⇄<small>Tauschen</small></button>';
+  const key = s => g.sim && matchMedia('(hover:hover) and (pointer:fine)').matches ? '<small class="du-kb">' + (d.game === 'swipe' ? (s === 'a' ? 'W A S D' : 'Pfeiltasten') : 'Taste ' + (s === 'a' ? 'A' : 'L')) + '</small>' : '';
+  const pv = (k, s, i) => '<div class="pv ' + s + '" style="--c:' + C[s] + '">' + (g.sim ? '' : '<small>' + i + '.</small>') + '<span class="du-pn">' + who(k, s) + '</span>' + key(s) + '</div>';
+  /* Gleichzeitig: wie das Feld selbst, am Handy hochkant übereinander, quer nebeneinander. */
+  const ctrl = '<div class="du-prev ' + (g.sim ? 'sim' : 'seq') + '">' + pv(ca, 'a', 1) + flip + pv(cb, 'b', 2) + '</div>';
+  return '<p class="du-kicker">' + (g.sim ? 'Gleichzeitig' : 'Nacheinander') + '</p><h2>' + g.name + '</h2><ol class="how">' + g.how.map(x => '<li>' + duTxt(x, g) + '</li>').join('') + '</ol>' + ctrl +
+    '<div class="row">' + btn('duel-go', g.sim ? 'Los geht’s' : A + ' startet', 'pri') + '</div>' + duCoinBtn();
 }
 const duScoreTxt = (sc, g) => sc && typeof sc.v === 'number' && isFinite(sc.v) ? (g.show === 'time' && sc.t ? esc(sc.t) + ' (' + duNum(sc.v, g.dec) + ' ' + g.unit + ')' : duNum(sc.v, g.dec) + ' ' + g.unit + (sc.t ? ' (' + esc(sc.t) + ')' : '')) : esc(sc && sc.t || '—');
 function duPass() {
   const d = S.duel, g = DU_G[d.game], kb = d.champ.b, ka = d.champ.a;
   return '<div class="pav">' + (kb === null ? '' : av(kb, 96)) + '</div><h2>Gib das Gerät an ' + (kb === null ? duSideName('b') : N(kb)) + '</h2>' +
-    '<p>' + (ka === null ? duSideName('a') : N(ka)) + ' hat vorgelegt: <b>' + duScoreTxt(d.sc && d.sc.a, g) + '</b>.</p><p class="muted">' + duTxt(g.one, g) + '</p>' +
+    '<p>' + (ka === null ? duSideName('a') : N(ka)) + ': <b>' + duScoreTxt(d.sc && d.sc.a, g) + '</b></p>' +
     '<div class="row">' + btn('duel-pass', 'Ich bin ' + (kb === null ? 'dran' : N(kb)) + ', los', 'pri') + '</div>' + duCoinBtn();
 }
 function duBarW(s) {
@@ -6379,13 +6348,13 @@ const DU_GAMES = {
   }},
   sprint: {mount(el, c) {
     const g = DU_G.sprint, k = duTurnK();
-    el.innerHTML = duSolo('<div class="du-run" id="du-run"></div><p class="du-hint2">Tipp zum Starten, tipp zum Springen.</p>');
+    el.innerHTML = duSolo('<div class="du-run" id="du-run"></div><p class="du-hint2">Tippen = springen</p>');
     el.classList.add('noclock');
     let ended = false;
     const end = s => { if (ended || !D || D.done) return; ended = true; D.done = true; const v = Math.max(0, Math.round(+s || 0)); duT(() => c.done({v, t: null}), 700); };
     if (!duHasRunner()) { D.done = true; duT(() => c.done({v: null, t: 'kein Lauf'}), 10); return; }
     try {
-      Runner.mount(document.getElementById('du-run'), {agentId: agOf(k === null ? 0 : k), seconds: duDur(g), onEnd: end});
+      Runner.mount(document.getElementById('du-run'), {agentId: agOf(k === null ? 0 : k), seconds: duDur(g), seed: (S.duel.seed || 1) % 1e9 + 1, onEnd: end});
       D.unmount = () => { try { Runner.unmount(); } catch (e) { /* egal */ } };
     } catch (e) { console.error('Sprint', e); end(0); return; }
     /* Hartes Ende: Lauf plus Zeit zum Starten. Nie gestartet: 0 m. */
@@ -6490,9 +6459,9 @@ function xdChasePair() {
 function xdStart(kind, a, b) {
   S.xd.act = S.act; S.xd.pairs.push(xdKey(a, b)); S.xd.n++;
   S.xd.pend = {kind, a, b, ri: S.ri, act: S.act};
-  const why = kind === 'tie' ? xdName(a) + ' und ' + xdName(b) + ' stehen beide bei ' + fmt(S.pts[a]) + '. Das Duell trennt die beiden.' :
-    kind === 'chase' ? xdName(a) + ' liegt mit ' + fmt(S.pts[a]) + ' hinten und fordert ' + xdName(b) + ' (' + fmt(S.pts[b]) + ') heraus.' :
-    'Unentschieden an der Spitze: Das Stichduell entscheidet die Partie.';
+  const why = kind === 'tie' ? xdName(a) + ' und ' + xdName(b) + ': beide ' + fmt(S.pts[a]) + ' Punkte.' :
+    kind === 'chase' ? xdName(a) + ' fordert ' + xdName(b) + ' heraus.' :
+    'Wer gewinnt die Partie?';
   startDuel({a: [a], b: [b], la: xdName(a) + ' vorn', lb: xdName(b) + ' vorn', title: XD_TITLE[kind] || 'Duell!', why, ret: 'xd',
     seed: ((S.obj && S.obj.seed) || 7) + S.ri * 131 + S.act * 17 + a * 7 + b * 3 + S.xd.n * 1009});
   fx = {snd: hammer, buzz: [60, 40, 60]};
@@ -6542,7 +6511,7 @@ function endExtra() {
   const top = Math.max(...S.pts), champs = ids().filter(i => S.pts[i] === top);
   if (champs.length < 2) return '';
   return '<div class="row end-row xd-end"><button class="buzzer" data-a="xd-end">⚔️ Stichduell: ' + N(champs[0]) + ' gegen ' + N(champs[1]) + '</button></div>' +
-    '<p class="muted xd-hint">Unentschieden? Ein Duell entscheidet: Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '.' + (champs.length > 2 ? ' Erst die beiden, danach kommt der Knopf wieder, falls es noch unentschieden ist.' : '') + '</p>';
+    '<p class="muted xd-hint">Sieg +' + DUEL_WIN + ', Niederlage ' + fmt(DUEL_LOSS) + '</p>';
 }
 onAct('xd-end', () => {
   if (!xdOn() || S.phase !== 'end' || !S.xd) return false;
